@@ -1,0 +1,7 @@
+gap: A-2
+gap_detail:
+  unblocks: iOS and iPadOS builds for estate cells
+  obtaining: Apple Developer Program enrollment (organization, $99/yr), after A-1
+  todo: Enroll Amor Fati Labs LLC in the Apple Developer Program once the DUNS number (A-1) lands
+  chain: [A-1, A-2, A-3]
+questions: {}

@@ -1,0 +1,5 @@
+cells:
+  - path: rust/template
+    ref: rust/v0.1.0
+  - path: rust/templates/none/ios-app
+    ref: rust/v0.1.0

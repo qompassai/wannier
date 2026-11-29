@@ -1,0 +1,45 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_skip_if_exists:
+  - local-notes.txt
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+_publish:
+  ecosystem: crates-io
+  identity: Qompass AI
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name
+    default: demo
+  port:
+    type: int
+    help: Listen port
+    default: 8080
+  use_ci:
+    type: bool
+    help: Include the CI file
+    default: true
+  ci_provider:
+    type: str
+    help: CI provider
+    default: github
+    when: "{{ use_ci }}"
+  license_kind:
+    type: str
+    help: License
+    choices: [MIT, Apache-2.0]
+    default: MIT
+  greeting:
+    type: str
+    help: Greeting line
+    default: "hello {{ project_name }}"
+  api_key:
+    type: str
+    help: API key
+    secret: true
