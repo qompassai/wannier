@@ -25,6 +25,9 @@ cells:
   - path: cells/dns-template
     ref: 3770265530b4afad2832b05094714a957decb13d
     source: qompassai/dns-template@e953312db55afd8e74ccee25b9bced4642ab4779
+  - path: cells/game_templates
+    ref: 76710c9a2cebdc5b4c544610aed2c32df80895a5
+    source: NTRanch/game_templates@b40cc1eacddd338a664fd2a872cd41ce42c36227
   - path: cells/git-template
     ref: e04ca905c74d866fe389aa21ca2357ef85f93104
     source: qompassai/git-template@7f772f44c4533af5ee0b919a67601ac049dda919
