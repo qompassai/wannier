@@ -108,3 +108,17 @@ Primo local mirrors under ~/.GH/Qompass/ were not touched by this commission and
 recovery net for the deleted repos; every deleted repo's full tree is also preserved in wannier
 under its cell, and the cached source trees used for verification are in the workspace record
 directory (trees/).
+
+## Addendum — 2026-11-30: NTRanch/game_templates folded (Owner SFW classification)
+
+- **Classification ruling:** NTRanch/game_templates was HELD from the original fold as
+  unclassified NTRanch-origin material. On 2026-11-30 the Owner classified it **SFW**
+  (reclassification act under Bloch law), clearing its fold into qompassai/wannier and its
+  deletion under the same discipline as the 48 repos above. NTRanch/page-templates remains
+  HELD and was not touched.
+- **Fold:** NTRanch/game_templates @ b40cc1eacddd338a664fd2a872cd41ce42c36227 → cells/game_templates
+  (170 files, complete source tree byte-identical under template/; wannier.yml + README.md
+  at the cell root), fold commit 76710c9a2cebdc5b4c544610aed2c32df80895a5, catalogue commit
+  04ff0e0cce9fec417b6a18d0578abe2728d8a600 (catalogue.yml entry pinned to the fold commit).
+- **Verification (the deletion gate):** PASS at the fold HEAD and PASS again at the catalogue
+  HEAD — zero missing, zero extra, zero differing blobs (path + blob sha + mode).
