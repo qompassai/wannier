@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/obs-template
+  source_head: cf7656d0fcdac6ef8ed34e377174bd0d1120a16e
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone template repo into wannier
+    (Owner order 2026-11-30). Template files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
