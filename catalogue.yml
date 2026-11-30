@@ -1,0 +1,147 @@
+# Wannier cell catalogue — folded standalone template repos (2026-11-30).
+# ref = the wannier commit that introduced the cell (pinned, per SPEC E-1.5).
+cells:
+  - path: cells/android-template
+    ref: 0a6903ce2e560e7fb4cef1c2cf8ab2430559c3cc
+    source: qompassai/android-template@c3a4c7821c0c14c0bb1f4ff03cfdc3ad290b8d44
+  - path: cells/angle-template
+    ref: 9fa0e69f9b4eef1abdb5ec05e614c76eb0b1968f
+    source: qompassai/angle-template@0bbfb417bc063259ffdb5801721432631849dfc0
+  - path: cells/ansible-template
+    ref: 36f71e730111357ee54ce42b252fb431cd07512b
+    source: qompassai/ansible-template@19b0c8efb0ad00d29f34aa3d547852da320180e8
+  - path: cells/azure-template
+    ref: 4fe7cc540e9989225d8bad65545d6210ff3c9aa9
+    source: qompassai/azure-template@ef846cb0aaa91900c9010fe580affb78608f9342
+  - path: cells/containers-template
+    ref: b47729561c2199f6ef7288b005cb588ea43b6850
+    source: qompassai/containers-template@9e6a61a5edbfef244e3663f154c8350afbf7f774
+  - path: cells/cuda-template
+    ref: 886f0531089d00a690636f59fdbf497c4b5b5497
+    source: qompassai/cuda-template@fa9d7893058fe132c32738420dd362d001375874
+  - path: cells/deno-template
+    ref: e339e5fbfcf5b40544daae0be73d38d674ea1118
+    source: qompassai/deno-template@c3025a126208a3a0cb3e435960015a663f12fa0d
+  - path: cells/dns-template
+    ref: 3770265530b4afad2832b05094714a957decb13d
+    source: qompassai/dns-template@e953312db55afd8e74ccee25b9bced4642ab4779
+  - path: cells/git-template
+    ref: e04ca905c74d866fe389aa21ca2357ef85f93104
+    source: qompassai/git-template@7f772f44c4533af5ee0b919a67601ac049dda919
+  - path: cells/gnupg-template
+    ref: e32a8e6fa256522abb30a6468fbee2334ea04256
+    source: qompassai/gnupg-template@6b5c9bab8e026fd604ae4fa1a88a53e70990c57b
+  - path: cells/gtemplate
+    ref: d561344cec23c25d12fa08aaa9c01668b481c3d6
+    source: qompassai/gtemplate@0aa01375166f91f431252fee45434515991efa22
+  - path: cells/gtk-template
+    ref: 18cbc4b1f21527fe0cc47a27e7075c5c350ad254
+    source: qompassai/gtk-template@b86edb66066c84bb6bdb6e2ae7533dec7d548b51
+  - path: cells/hyprland-template
+    ref: c14886a07a0f497126b0d7672ad0c61723f523f6
+    source: qompassai/hyprland-template@4f097eb79ee6b9d3cfb4596e78ba21e1407ba71c
+  - path: cells/k8s-template
+    ref: a94f3ceeaa85594676b058d6fd93be493c727b6a
+    source: qompassai/k8s-template@98cd72e61c3c78980b51a5c47daa2bfab459b1ac
+  - path: cells/language-template
+    ref: 7cdfdb3ab94ab7839d0c2e4a5dc27f5d2ec502a0
+    source: qompassai/language-template@2606a551b4dee9ec2e1294715ef0238b73e89bf8
+  - path: cells/mariadb-template
+    ref: b0cd0de3109fe19d8845859d11d0ebbf7932483b
+    source: qompassai/mariadb-template@58e327313c8eb6581f9e0905635c11ee7036a932
+  - path: cells/maven-template
+    ref: fe3eb2b6a951b549383c186577772e96af4aec33
+    source: qompassai/maven-template@90b0c65b1cec2060b853230cb732f904a293985a
+  - path: cells/mesa-template
+    ref: c9e22c6a9a7793406f58a8e7e2e835bc7a8e3b94
+    source: qompassai/mesa-template@99c2c7146b6efa14374aba016d9dab811f95af51
+  - path: cells/mojo-template
+    ref: 5962479c8f1db8da9ec161430dd8b0d52f4418a9
+    source: qompassai/mojo-template@e0b29f3f6ccbe95b07ac5f7c33d375bb47ab584f
+  - path: cells/mtemplate
+    ref: 68d2ce9234cd660b29aca1883be3466d7321c568
+    source: qompassai/mtemplate@f7b07e74e0392e1fb8357358c92bb6913ebad0f3
+  - path: cells/mysql-template
+    ref: 878f0abc9755402bf0710c1669a07dcbff78df2a
+    source: qompassai/mysql-template@a4d4bd411875e0c0cddc0dd307253836b2c0cceb
+  - path: cells/neomutt-template
+    ref: bfceb06bace37195093509a11af0651a6d9fc341
+    source: qompassai/neomutt-template@8200ef6d1a140728da03136e2de6643287b51714
+  - path: cells/network-template
+    ref: 7d182160071f68fc63e2a289019efc4dd2955e62
+    source: qompassai/network-template@a004534a49a4c6d8880b60beff9ace169b7ed422
+  - path: cells/nginx-template
+    ref: b9f56f76a4cd2021206f7153cf1c9beecde04d57
+    source: qompassai/nginx-template@ae82a8282863c413eb03227ead2c49a97ec5ff9e
+  - path: cells/obs-template
+    ref: c406772062b4e2c2e4e192ae726e20e405c73588
+    source: qompassai/obs-template@cf7656d0fcdac6ef8ed34e377174bd0d1120a16e
+  - path: cells/pam-template
+    ref: 66c443db74d955a6a4ed9d7e4790ea0c4fc4658c
+    source: qompassai/pam-template@f9f77a0a9cbc58a0103a6ae336455c551c176856
+  - path: cells/pipewire-template
+    ref: 13763e7e485480d0f395c9bdbfac2fbaf4207891
+    source: qompassai/pipewire-template@736be5712a6d72f483b888ad8e6d96d017d88759
+  - path: cells/psql-template
+    ref: 2858d64e9890f7499c64eace77e124a471b89cb8
+    source: qompassai/psql-template@d660ee464a65cbfbd90be139c6feb95ef74df8e8
+  - path: cells/pub_template
+    ref: 10a0377f3911fa205474f2e156b5001c1d252edd
+    source: qompassai/pub_template@762ab4a982682e133ebbef5a05c5006a4e267310
+  - path: cells/qompass-template
+    ref: 310d1260c48c066d1bad897bbb638d88ea02ec33
+    source: qompassai/Qompass-Template@3751caf8bd23711bd96b5aae0249d415861dd929
+  - path: cells/qtemplate
+    ref: 58fae30c597741522567a5ad502398f6361eac20
+    source: qompassai/qtemplate@f5950b7978bc1ec30eb8dffff95cf1b3dc2fe59f
+  - path: cells/rstemplate
+    ref: c97db4e45b2f35121b265d87189a1aa28c59eada
+    source: qompassai/rstemplate@8627a74b0ef4f45b37c7d8de0d1df1062bb114a0
+  - path: cells/rtemplate
+    ref: 185056f2ac3f3149e2e90637e5e491613ff673d6
+    source: qompassai/rtemplate@a8be0c6249d060e509006942574a5f5b5e936a64
+  - path: cells/salesforce-template
+    ref: 4ffdaef2cc00955bb4150fb4c31e12c47d0e97c8
+    source: qompassai/salesforce-template@ed7e22f8d5fff69fb0be55c203fd7f201ae8cb8f
+  - path: cells/sqlite-template
+    ref: f9f7f45c37c1de7efd3b8097f271cc68fe08dccb
+    source: qompassai/sqlite-template@a1c16a30948087317921d7509cc43e8b9590551f
+  - path: cells/tauri-template
+    ref: b0c02cea570b3c5dfa37750d39f226f24c284243
+    source: qompassai/tauri-template@0b16efad345a44d55ddc63fa33cae4347e4c1a5f
+  - path: cells/templates
+    ref: 053963458f7a4363693fc609563919c346eec083
+    source: qompassai/templates@6022968f1bc2d7d0eb9e01f333f74e66b180abe7
+  - path: cells/terraform-template
+    ref: 77e1e84605f3d92d49662e6c060b47aa28c6d682
+    source: qompassai/terraform-template@c7898f65ffe8cbc33678a7adda2dede62d6ad970
+  - path: cells/tor-template
+    ref: d3d6d62d3f48026dc658449c6ef8b6e866a2fcbe
+    source: qompassai/tor-template@b29cbd9db6298f4abcf0d03826fa5447ca1e02d5
+  - path: cells/typescript-template
+    ref: 7003178f9f89564f92c60ba706f0271ac84cfa41
+    source: qompassai/typescript-template@757ae0e7b10fa06aa82c547b9817e85059da7ad2
+  - path: cells/unreal-template
+    ref: 9316fbb0026429d7fd2642d947c6f6fd072eabe1
+    source: qompassai/unreal-template@9010ea0aa7c8c2c58587a79c651269b71ec1d0db
+  - path: cells/valkey-template
+    ref: d48874ec0720e6f8f2354c2df77041000d91ab75
+    source: qompassai/valkey-template@671f4bc99356058bfdc84ea9072e0bffa4b750a2
+  - path: cells/vite-template
+    ref: 580d73b91f9d7b8ce9f293a2dd27f7de1710ec4b
+    source: qompassai/vite-template@fd6543433b3099b175948c528583f0a5ce2dba87
+  - path: cells/volta-template
+    ref: 50f6b99e7d94b2b48b0f4d6441d914536a02604f
+    source: qompassai/volta-template@b93b1a8dfc57564a25b1c0ab4e38b7a5a31e07f9
+  - path: cells/vulkan-template
+    ref: 9406c16dd3c6bccd1f2cba0a8dfe9de42efe4626
+    source: qompassai/vulkan-template@0ee08d72e1875a2eef5eb3da72deb7bd38365a0d
+  - path: cells/wasm-template
+    ref: f57c6ae93ac8101cfd57a932ef22d5d6ff27e8c0
+    source: qompassai/wasm-template@7fdf861807ac04f3770b71e05c16f1b4a61be5dc
+  - path: cells/wayland-template
+    ref: dbf0843bfde1b551a5d5937851b63b33b5b53180
+    source: qompassai/wayland-template@df457c5f736e38900bc5edf9bcbfaad8bc978575
+  - path: cells/ztemplate
+    ref: d4382464aae6fc67f2ac62e48cf6a75bbcdd8d82
+    source: qompassai/ztemplate@932d5786973568dc0373ff001689e8a75fa1b7d3
