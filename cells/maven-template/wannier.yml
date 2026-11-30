@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/maven-template
+  source_head: 90b0c65b1cec2060b853230cb732f904a293985a
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone template repo into wannier
+    (Owner order 2026-11-30). Template files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
