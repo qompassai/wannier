@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/azure-template
+  source_head: ef846cb0aaa91900c9010fe580affb78608f9342
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone template repo into wannier
+    (Owner order 2026-11-30). Template files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
