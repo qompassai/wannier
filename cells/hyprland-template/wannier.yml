@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/hyprland-template
+  source_head: 4f097eb79ee6b9d3cfb4596e78ba21e1407ba71c
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone template repo into wannier
+    (Owner order 2026-11-30). Template files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
