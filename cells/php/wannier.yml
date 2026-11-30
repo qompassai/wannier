@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/php
+  source_head: 3c05fdf975812e90b3e84149c615fa9ce73de2c9
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone language repo into wannier
+    (Owner order 2026-11-30). Language files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
