@@ -122,3 +122,60 @@ directory (trees/).
   04ff0e0cce9fec417b6a18d0578abe2728d8a600 (catalogue.yml entry pinned to the fold commit).
 - **Verification (the deletion gate):** PASS at the fold HEAD and PASS again at the catalogue
   HEAD — zero missing, zero extra, zero differing blobs (path + blob sha + mode).
+
+## Addendum — 2026-11-30: language repos folded (Owner language-consolidation order)
+
+- **Order:** Owner, 2026-11-30 14:22 PT — fold the language-specific repos of the qompassai
+  org (e.g. yaml, Lua) into wannier and remove the folded repos, under the same discipline
+  as the template fold above. Census of the full org: 202 repos; classification
+  23 FOLD / 17 HELD / 162 EXCLUDED (full census + per-repo basis in the local record,
+  ~/workspace/wannier-language-fold-20261130/CENSUS.md).
+- **Fold:** 23 repos, one commit each, complete source trees byte-identical under
+  cells/<name>/template/ with wannier.yml + README.md at each cell root; catalogue commit
+  84fd64054b652f8a522c6392ff69f27defce9a0e registers all 23 cells (72 entries total), refs pinned to the
+  fold commits (SPEC E-1.5).
+- **Verification (the deletion gate):** mechanical blob-map comparison (path + blob sha +
+  mode) run twice — at the fold HEAD (49f4ecb4aad0bb72d123556cf08b47c80d881479) and again at
+  the catalogue HEAD (84fd64054b652f8a522c6392ff69f27defce9a0e): **23 PASS, 0 FAIL** both runs, zero
+  missing / zero extra / zero differing blobs for every repo.
+- **DOI disclosure:** all 23 repos carry .zenodo.json furniture and 21 of 23 carry GitHub
+  releases (c- none; json and qgo one each), but **no repo carries a DOI**: no README DOI
+  badges, and CITATION.cff / citation.bib / .zenodo.json record no DOI for any of them (the
+  bib files are auto-generated with an empty doi field; qgo's states "Not yet indexed by
+  Zenodo"). A direct Zenodo API query from the execution environment was refused
+  (HTTP 403), so a deposit not referenced from its repo cannot be fully excluded; by the
+  template-fold precedent (the only deposit found there, qtemplate's, was the one repo
+  carrying a README DOI badge) no deposit is expected for any of these 23. GitHub releases
+  themselves do not survive repo deletion; their content (tags at release time) is the
+  source tree folded here at HEAD.
+- **HELD (not folded, not deleted):** latex (personal CV/résumé material), svg (SVG icon
+  asset library), hyprlua / luamake / luarocks / qluv (real tool/product codebases), nix
+  (live NixOS host configuration), qpy (purpose unverifiable), turbo (unclassified), and
+  the open-issue repos Diver, current, light-show, qompass, qompass.ai, radar, rose-archive,
+  vongola. Full per-repo reasons in the local census record.
+
+| Source repo | Source HEAD | Cell | Files | Fold commit | Verdict | Deleted |
+|---|---|---|---|---|---|---|
+| qompassai/c | 76497be | cells/c | 41 | f3960ec | PASS | (deleted after this record — see the local record) |
+| qompassai/c- | 1bc512d | cells/c- | 35 | 7f91340 | PASS | (deleted after this record — see the local record) |
+| qompassai/cpp | d19c6d0 | cells/cpp | 41 | 517da0a | PASS | (deleted after this record — see the local record) |
+| qompassai/css | 8c0120d | cells/css | 42 | 5d13ad2 | PASS | (deleted after this record — see the local record) |
+| qompassai/go | 0884efe | cells/go | 50 | 045e16d | PASS | (deleted after this record — see the local record) |
+| qompassai/haskell | d53fe0b | cells/haskell | 43 | 5bd3871 | PASS | (deleted after this record — see the local record) |
+| qompassai/html | 9ec4b6c | cells/html | 43 | 8e5ba52 | PASS | (deleted after this record — see the local record) |
+| qompassai/java | 13b63ed | cells/java | 41 | 06d787a | PASS | (deleted after this record — see the local record) |
+| qompassai/js | 8dc03c2 | cells/js | 47 | 72e6590 | PASS | (deleted after this record — see the local record) |
+| qompassai/json | ee9491c | cells/json | 35 | c14418a | PASS | (deleted after this record — see the local record) |
+| qompassai/Lua | e813e9f | cells/lua | 142 | 3fd45d1 | PASS | (deleted after this record — see the local record) |
+| qompassai/markdown | 9b35b1e | cells/markdown | 18 | 75fb693 | PASS | (deleted after this record — see the local record) |
+| qompassai/Mojo | f2bd509 | cells/mojo | 63 | 4b96b8a | PASS | (deleted after this record — see the local record) |
+| qompassai/php | 3c05fdf | cells/php | 44 | a4607a0 | PASS | (deleted after this record — see the local record) |
+| qompassai/Python | f5a8214 | cells/python | 90 | fcabd88 | PASS | (deleted after this record — see the local record) |
+| qompassai/qgo | 079f977 | cells/qgo | 18 | a9c29b1 | PASS | (deleted after this record — see the local record) |
+| qompassai/Rust | 332c1ee | cells/rust | 239 | cc14c45 | PASS | (deleted after this record — see the local record) |
+| qompassai/scala | 0f9af0c | cells/scala | 103 | e826eae | PASS | (deleted after this record — see the local record) |
+| qompassai/Shell | a674648 | cells/shell | 119 | 268f711 | PASS | (deleted after this record — see the local record) |
+| qompassai/typescript | cb77051 | cells/typescript | 17 | 5078c53 | PASS | (deleted after this record — see the local record) |
+| qompassai/wasm | 7c950fd | cells/wasm | 19 | bd83026 | PASS | (deleted after this record — see the local record) |
+| qompassai/yaml | 2692b8a | cells/yaml | 140 | a0f6830 | PASS | (deleted after this record — see the local record) |
+| qompassai/Zig | 35ea745 | cells/zig | 55 | 49f4ecb | PASS | (deleted after this record — see the local record) |
