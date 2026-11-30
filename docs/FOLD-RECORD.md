@@ -1,0 +1,110 @@
+# Template fold record — 2026-11-30
+
+Owner order (2026-11-30 13:30 PT): every repo with 'template' in its name is folded into
+qompassai/wannier, and each repo whose fold verifies is then deleted.
+Execution: coordinator-gated, Git Data API via the legacy-github-personal connector.
+Own-repo clone pre-clearance (2026-11-30) covered processing of the Owner's repos; no execution-risk flag required a stop in this run.
+
+## Method
+
+- Census: CENSUS.md beside this file (50 candidates: 48 qompassai, 2 NTRanch, 0 PhaedrusFlow personal).
+- Cell format (wannier SPEC / fixture conventions): each source repo's complete default-branch tree
+  sits byte-identical under `cells/<name>/template/`; the cell root carries exactly two format
+  additions — `wannier.yml` (manifest with fold provenance) and `README.md` (provenance note).
+  These two files per cell are the only exceptions to blob-for-blob equality, and they are additions,
+  never transformations: no source file was altered, renamed, or dropped.
+- One commit per source repo (message names source + HEAD sha); `catalogue.yml` at the wannier root
+  registers all 48 cells, each ref pinned to its fold commit (SPEC E-1.5).
+- Verification (the deletion gate): mechanical comparison of each source tree's blob map
+  (path + blob sha + mode, GitHub trees API) against wannier's pushed tree at the catalogue HEAD
+  (`925425aec59c95c70599ef03b4fd585c4f0e1fec`). PASS requires zero missing, zero extra, zero differing.
+
+## DOI / release-carrying repos — named before any deletion
+
+- **qompassai/qtemplate carried a live Zenodo DOI** — version DOI 10.5281/zenodo.16298503,
+  concept DOI 10.5281/zenodo.16170099 (record verified via the Zenodo API, created 2025-07-22).
+  The Zenodo record persists independently of the GitHub deletion below.
+- All 48 folded repos carried `.zenodo.json` furniture; repos with GitHub releases:
+  Qompass-Template (2), angle-template (1), ansible-template (1), azure-template (1), containers-template (1), cuda-template (1), deno-template (1), dns-template (1), git-template (1), gnupg-template (1), gtemplate (27), gtk-template (1), hyprland-template (1), k8s-template (1), mariadb-template (1), maven-template (1), mesa-template (1), mojo-template (27), mysql-template (1), neomutt-template (1), network-template (1), nginx-template (1), obs-template (1), pam-template (1), pipewire-template (1), psql-template (1), pub_template (27), qtemplate (27), rtemplate (27), salesforce-template (1), sqlite-template (1), tauri-template (1), templates (26), terraform-template (1), tor-template (1), typescript-template (1), unreal-template (1), valkey-template (1), vite-template (1), volta-template (1), vulkan-template (1), wasm-template (1), wayland-template (1), ztemplate (27).
+  No README besides qtemplate's carried a DOI badge, and Zenodo public-API spot checks found no
+  other deposits. GitHub releases themselves do not survive repo deletion; their content (tags at
+  release time) is the source tree folded here at HEAD.
+
+## Per-repo verdicts and deletions
+
+| Source repo | Source HEAD | Cell | Files | Fold commit | Verdict | Deleted (DELETE / GET-after) |
+|---|---|---|---|---|---|---|
+| qompassai/android-template | c3a4c78 | cells/android-template | 29 | 0a6903c | PASS | 204 / 404 |
+| qompassai/angle-template | 0bbfb41 | cells/angle-template | 21 | 9fa0e69 | PASS | 204 / 404 |
+| qompassai/ansible-template | 19b0c8e | cells/ansible-template | 23 | 36f71e7 | PASS | 204 / 404 |
+| qompassai/azure-template | ef846cb | cells/azure-template | 21 | 4fe7cc5 | PASS | 204 / 404 |
+| qompassai/containers-template | 9e6a61a | cells/containers-template | 22 | b477295 | PASS | 204 / 404 |
+| qompassai/cuda-template | fa9d789 | cells/cuda-template | 22 | 886f053 | PASS | 204 / 404 |
+| qompassai/deno-template | c3025a1 | cells/deno-template | 22 | e339e5f | PASS | 204 / 404 |
+| qompassai/dns-template | e953312 | cells/dns-template | 22 | 3770265 | PASS | 204 / 404 |
+| qompassai/git-template | 7f772f4 | cells/git-template | 22 | e04ca90 | PASS | 204 / 404 |
+| qompassai/gnupg-template | 6b5c9ba | cells/gnupg-template | 22 | e32a8e6 | PASS | 204 / 404 |
+| qompassai/gtemplate | 0aa0137 | cells/gtemplate | 20 | d561344 | PASS | 204 / 404 |
+| qompassai/gtk-template | b86edb6 | cells/gtk-template | 22 | 18cbc4b | PASS | 204 / 404 |
+| qompassai/hyprland-template | 4f097eb | cells/hyprland-template | 21 | c14886a | PASS | 204 / 404 |
+| qompassai/k8s-template | 98cd72e | cells/k8s-template | 22 | a94f3ce | PASS | 204 / 404 |
+| qompassai/language-template | 2606a55 | cells/language-template | 30 | 7cdfdb3 | PASS | 204 / 404 |
+| qompassai/mariadb-template | 58e3273 | cells/mariadb-template | 22 | b0cd0de | PASS | 204 / 404 |
+| qompassai/maven-template | 90b0c65 | cells/maven-template | 21 | fe3eb2b | PASS | 204 / 404 |
+| qompassai/mesa-template | 99c2c71 | cells/mesa-template | 21 | c9e22c6 | PASS | 204 / 404 |
+| qompassai/mojo-template | e0b29f3 | cells/mojo-template | 29 | 5962479 | PASS | 204 / 404 |
+| qompassai/mtemplate | f7b07e7 | cells/mtemplate | 12 | 68d2ce9 | PASS | 204 / 404 |
+| qompassai/mysql-template | a4d4bd4 | cells/mysql-template | 22 | 878f0ab | PASS | 204 / 404 |
+| qompassai/neomutt-template | 8200ef6 | cells/neomutt-template | 21 | bfceb06 | PASS | 204 / 404 |
+| qompassai/network-template | a004534 | cells/network-template | 21 | 7d18216 | PASS | 204 / 404 |
+| qompassai/nginx-template | ae82a82 | cells/nginx-template | 22 | b9f56f7 | PASS | 204 / 404 |
+| qompassai/obs-template | cf7656d | cells/obs-template | 21 | c406772 | PASS | 204 / 404 |
+| qompassai/pam-template | f9f77a0 | cells/pam-template | 21 | 66c443d | PASS | 204 / 404 |
+| qompassai/pipewire-template | 736be57 | cells/pipewire-template | 21 | 13763e7 | PASS | 204 / 404 |
+| qompassai/psql-template | d660ee4 | cells/psql-template | 22 | 2858d64 | PASS | 204 / 404 |
+| qompassai/pub_template | 762ab4a | cells/pub_template | 57 | 10a0377 | PASS | 204 / 404 |
+| qompassai/Qompass-Template | 3751caf | cells/qompass-template | 18 | 310d126 | PASS | 204 / 404 |
+| qompassai/qtemplate | f5950b7 | cells/qtemplate | 19 | 58fae30 | PASS | 204 / 404 |
+| qompassai/rstemplate | 8627a74 | cells/rstemplate | 14 | c97db4e | PASS | 204 / 404 |
+| qompassai/rtemplate | a8be0c6 | cells/rtemplate | 24 | 185056f | PASS | 204 / 404 |
+| qompassai/salesforce-template | ed7e22f | cells/salesforce-template | 22 | 4ffdaef | PASS | 204 / 404 |
+| qompassai/sqlite-template | a1c16a3 | cells/sqlite-template | 21 | f9f7f45 | PASS | 204 / 404 |
+| qompassai/tauri-template | 0b16efa | cells/tauri-template | 22 | b0c02ce | PASS | 204 / 404 |
+| qompassai/templates | 6022968 | cells/templates | 23 | 0539634 | PASS | 204 / 404 |
+| qompassai/terraform-template | c7898f6 | cells/terraform-template | 23 | 77e1e84 | PASS | 204 / 404 |
+| qompassai/tor-template | b29cbd9 | cells/tor-template | 22 | d3d6d62 | PASS | 204 / 404 |
+| qompassai/typescript-template | 757ae0e | cells/typescript-template | 22 | 7003178 | PASS | 204 / 404 |
+| qompassai/unreal-template | 9010ea0 | cells/unreal-template | 21 | 9316fbb | PASS | 204 / 404 |
+| qompassai/valkey-template | 671f4bc | cells/valkey-template | 21 | d48874e | PASS | 204 / 404 |
+| qompassai/vite-template | fd65434 | cells/vite-template | 21 | 580d73b | PASS | 204 / 404 |
+| qompassai/volta-template | b93b1a8 | cells/volta-template | 22 | 50f6b99 | PASS | 204 / 404 |
+| qompassai/vulkan-template | 0ee08d7 | cells/vulkan-template | 22 | 9406c16 | PASS | 204 / 404 |
+| qompassai/wasm-template | 7fdf861 | cells/wasm-template | 22 | f57c6ae | PASS | 204 / 404 |
+| qompassai/wayland-template | df457c5 | cells/wayland-template | 21 | dbf0843 | PASS | 204 / 404 |
+| qompassai/ztemplate | 932d578 | cells/ztemplate | 20 | d438246 | PASS | 204 / 404 |
+
+Wannier catalogue commit: 925425aec59c95c70599ef03b4fd585c4f0e1fec. Final wannier HEAD also carries this record at docs/FOLD-RECORD.md.
+
+## The `templates` repo (aggregation check)
+
+qompassai/templates (23 files): 11 files share blobs with other folded repos (org spine / .ai memory
+furniture also present in Qompass-Template, pub_template, gtemplate) and 12 files are unique blobs.
+Its complete tree was folded verbatim like every other repo, so nothing unique was lost and no
+de-duplication was performed inside its cell.
+
+## HELD — not folded, not deleted
+
+- **NTRanch/game_templates** (170 files, Godot game scaffolding, HEAD b40cc1e) and
+  **NTRanch/page-templates** (5 files, HEAD fb7e497; contains an explicit `nsfw/` subtree):
+  NTRanch-origin content is unclassified, and Bloch law defaults unclassified NTRanch-origin
+  material to NSFW; reclassification is a gated Owner act. Folding either into the public
+  qompassai/wannier would breach the lane wall, and this commission's deletion route names only
+  qompassai repos. Both await an Owner classification ruling (and, if ruled SFW, a fold+delete
+  follow-up; if NSFW, their fold target would be an NTRanch-side home, not wannier).
+
+## Recovery net
+
+Primo local mirrors under ~/.GH/Qompass/ were not touched by this commission and remain the
+recovery net for the deleted repos; every deleted repo's full tree is also preserved in wannier
+under its cell, and the cached source trees used for verification are in the workspace record
+directory (trees/).
