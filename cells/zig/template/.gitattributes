@@ -1,0 +1,5 @@
+*.zig linguist-language=Zig
+*.md linguist-language=Markdown
+docs/** linguist-documentation
+vendor/** linguist-vendored
+scripts/*.sh linguist-language=Shell
