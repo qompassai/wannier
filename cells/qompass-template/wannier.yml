@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/Qompass-Template
+  source_head: 3751caf8bd23711bd96b5aae0249d415861dd929
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone template repo into wannier
+    (Owner order 2026-11-30). Template files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
