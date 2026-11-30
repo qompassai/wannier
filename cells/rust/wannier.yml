@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/Rust
+  source_head: 332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone language repo into wannier
+    (Owner order 2026-11-30). Language files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
