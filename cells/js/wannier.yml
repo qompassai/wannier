@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/js
+  source_head: 8dc03c21a1956c58520aff833b89a5506262a80d
+  folded_on: 2026-11-30
+  note: Verbatim fold of the standalone language repo into wannier
+    (Owner order 2026-11-30). Language files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
