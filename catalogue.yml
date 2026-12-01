@@ -217,3 +217,12 @@ cells:
   - path: cells/ztemplate
     ref: d4382464aae6fc67f2ac62e48cf6a75bbcdd8d82
     source: qompassai/ztemplate@932d5786973568dc0373ff001689e8a75fa1b7d3
+  - path: cells/vulkan
+    ref: 098ef20d7a18b0e85317056c9aa6d60ececb4fdc
+    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
+  - path: cells/vulkan-game-env
+    ref: 9d30c2a5da26ad3f62d74accddf91ba1ed27a01d
+    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
+  - path: cells/vulkan-vkconfig
+    ref: 51f411ec8625667be79cf96f4998ab1b6e2fe2ed
+    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
