@@ -179,3 +179,60 @@ directory (trees/).
 | qompassai/wasm | 7c950fd | cells/wasm | 19 | bd83026 | PASS | (deleted after this record — see the local record) |
 | qompassai/yaml | 2692b8a | cells/yaml | 140 | a0f6830 | PASS | (deleted after this record — see the local record) |
 | qompassai/Zig | 35ea745 | cells/zig | 55 | 49f4ecb | PASS | (deleted after this record — see the local record) |
+
+## Vulkan fold — qompassai/Vulkan (2026-12-01)
+
+Owner order (2026-12-01 07:23 PT): fold qompassai/vulkan into wannier, with
+templates for SFW game/animation assets. Execution: Git Data API via the
+legacy-github-personal connector, same machinery and discipline as the folds
+above. Full record: `~/workspace/wannier-vulkan-fold-20261201/RECORD.md`.
+
+- **Census:** qompassai/Vulkan @ `d35dc7d420445f3eb703378fc4cb136db952d23f`
+  (branch `main`), 140 blobs, Apache-2.0, description "Qompass AI Vulkan
+  setup". Content is a Vulkan loader/SDK **environment** repo: an XDG config
+  tree (`.config/vulkan/**` — ICD manifests, layer manifests, device
+  profiles, vkconfig configurations, a vendored Khronos registry), a parallel
+  `vulkan/` tree (loader settings, vkconfig presets, host symlinks), setup
+  scripts, and org furniture. It contains **no shader sources and no game
+  code**, so the SFW game/animation templates below are environment/preset
+  templates — the material the repo actually carries; no shader content was
+  invented for it. No NSFW content anywhere in the source (Bloch check on the
+  full census); nothing from any NTRanch-side work entered these cells.
+- **cells/vulkan** — verbatim fold: complete source tree byte-identical under
+  `template/` (140 files) + `wannier.yml` + `README.md`. Fold commit
+  `098ef20d7a18b0e85317056c9aa6d60ececb4fdc`.
+- **cells/vulkan-game-env** — derived SFW game/animation environment template
+  (67 files): `.config/vulkan/**` + `.config/vk_layer_settings.txt` +
+  `scripts/quickstart.sh`. Exclusions: `.config/vulkan/registry/` (vendored
+  Khronos registry — preserved in the verbatim cell) and
+  `lunarg-vkconfig/vkconfig.jsonc` (vkconfig UI state carrying one machine's
+  local paths). Fold commit `9d30c2a5da26ad3f62d74accddf91ba1ed27a01d`.
+- **cells/vulkan-vkconfig** — derived vkconfig preset template (9 files):
+  `vulkan/lunarg-vkconfig/configurations/**` +
+  `vulkan/loader_settings.d/vk_loader_settings.json`; the `vkconfig.json`
+  state file excluded (machine-local paths). Fold commit
+  `51f411ec8625667be79cf96f4998ab1b6e2fe2ed`.
+- **Catalogue:** commit `7893e0acfa99de2055eb708f7a8d2c4f2c059f12` registers
+  all three cells, refs pinned to their fold commits (75 cells total).
+- **Verification:** mechanical blob-map comparison (path + blob sha + mode)
+  of each cell against the source tree / subset definition, at the fold HEAD
+  and again at the catalogue HEAD — PASS for all three cells (142 / 69 / 11
+  files incl. cell-root additions; zero missing, zero extra, zero differing).
+  Reference census over the derived cells: zero references to source paths
+  not carried (host/SDK paths in manifests are loader-resolved at run time);
+  a planted dangling reference in a scratch copy was caught by the census
+  before landing. Wannier gate suite (`cargo test --release`) re-measured:
+  baseline at `1d4fdd5` 18 passed / 0 failed; on the landed tree identical,
+  18 / 0. End-to-end control with the wannier tool itself: `copy` renders
+  cells/vulkan-game-env (67 files) and cells/vulkan-vkconfig (9 files)
+  cleanly; cells/vulkan refuses at copy time because the source tree carries
+  11 host symlinks under `template/vulkan/` and wannier refuses non-regular
+  files — fail-closed, and shared with the earlier folded cells/shell (35
+  symlinks), cells/js and cells/zig; the derived cells carry the usable
+  material as regular files.
+- **Source repo disposition:** NOT deleted, NOT archived (this lane's
+  instruction). qompassai/Vulkan carries 24 GitHub releases and `.zenodo.json`
+  furniture (no DOI found in the repo). Recommendation, for the Owner's
+  ruling: leave it live as the upstream of record for these cells; if
+  consolidation is later wanted, add a pointer README naming the wannier
+  cells first, then archive (archiving preserves releases and history).
