@@ -226,3 +226,12 @@ cells:
   - path: cells/vulkan-vkconfig
     ref: 51f411ec8625667be79cf96f4998ab1b6e2fe2ed
     source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
+  - path: cells/intel
+    ref: 4c39688049179898b5c6268addcced81bbb9f2f3
+    source: qompassai/intel@a359a2866218520f95b77ce640b15d6667912711
+  - path: cells/intel-oneapi
+    ref: 17d833cccf6b490f06cf932bd571f3731b4d241a
+    source: qompassai/intel@a359a2866218520f95b77ce640b15d6667912711
+  - path: cells/intel-openvino
+    ref: 67f20b410f477bcefd208dd46cd04e1a58801ce6
+    source: qompassai/intel@a359a2866218520f95b77ce640b15d6667912711
