@@ -236,3 +236,66 @@ above. Full record: `~/workspace/wannier-vulkan-fold-20261201/RECORD.md`.
   ruling: leave it live as the upstream of record for these cells; if
   consolidation is later wanted, add a pointer README naming the wannier
   cells first, then archive (archiving preserves releases and history).
+## Intel fold — qompassai/intel (2026-12-03)
+
+Owner order (2026-12-03 06:46 PT): fold what is applicable of qompassai/intel
+for NSFW work into NTRanch/boudoir and for SFW work into wannier, then delete
+the repo. Execution: Git Data API via the legacy-github-personal connector,
+same machinery and discipline as the folds above. Full record:
+`~/workspace/intel-fold-20261203/RECORD.md`.
+
+- **Census:** qompassai/intel @ `a359a2866218520f95b77ce640b15d6667912711`
+  (branch `main`), 29 files, Apache-2.0, description "Qompass AI on Intel".
+  Content is an Intel oneAPI/OpenVINO quickstart environment (flake.nix,
+  scripts/quickstart.sh, .envrc), OpenVINO worked examples adapted from the
+  upstream OpenVINO notebooks (openvino/: Hugging Face conversion, an MCP
+  agent on Qwen-Agent, Flex.2 image generation), and org-profile/furniture
+  material (profile README, FUNDING.yml, citation/Zenodo furniture, and the
+  shared hygiene-program .ai/memory + AGENTS.md — byte-identical blobs to
+  the same files already folded in cells/python). It contains no game code
+  and no NSFW content.
+- **Bloch split:** the NSFW-applicable set is EMPTY — the repo carries no
+  NSFW content, no NSFW-specific tooling, and no template material of
+  boudoir's kind (boudoir is the NSFW garment-template catalogue plus the
+  garment-build crates); nothing was folded into boudoir. The one dual-use
+  item, the Flex.2 image-generation notebook, is a generic upstream OpenVINO
+  tutorial — SFW mechanism — and folds to wannier as such. All applicable
+  material is SFW and lands in the three cells below.
+- **cells/intel** — verbatim fold: complete source tree byte-identical under
+  `template/` (29 files) + `wannier.yml` + `README.md`. Fold commit
+  `4c39688049179898b5c6268addcced81bbb9f2f3`.
+- **cells/intel-oneapi** — derived oneAPI/OpenVINO environment template
+  (3 files): `flake.nix` + `.envrc` + `scripts/quickstart.sh`. Fold commit
+  `17d833cccf6b490f06cf932bd571f3731b4d241a`.
+- **cells/intel-openvino** — derived OpenVINO examples template (8 files):
+  `openvino/**` complete. Fold commit
+  `67f20b410f477bcefd208dd46cd04e1a58801ce6`.
+- **Catalogue:** commit `fed706deaa91c93bd04042cb2d4350ac1fded31c` registers
+  all three cells, refs pinned to their fold commits (78 cells total).
+- **Verification:** mechanical blob-map comparison (path + blob sha + mode)
+  of each cell against the source tree / subset definition — PASS for all
+  three cells (31 / 5 / 10 files incl. cell-root additions; zero missing,
+  zero extra, zero differing). Wannier gate suite (`cargo test --release`)
+  re-measured on the landed tree: 18 passed / 0 failed, identical to the
+  pre-fold baseline. End-to-end control with the wannier tool itself: `copy`
+  renders all three cells cleanly (29 / 3 / 8 files) and `verify` on each
+  rendered tree exits 0 with every file reported identical. Reference census
+  over the derived cells: one reference to a path not carried —
+  `openvino/imagegen/README.md` links the source repo's root README
+  (preserved in the verbatim cell); it is noted in the cell README. The
+  notebooks' `notebook_utils`/`cmd_helper` imports are fetched from the
+  upstream openvino_notebooks repository at run time, as in the source.
+- **DOI / release-carrying — named before any deletion:** qompassai/intel
+  carries a LIVE Zenodo deposit — version DOI 10.5281/zenodo.24518684,
+  concept DOI 10.5281/zenodo.17620184 (record verified via the Zenodo API,
+  created 2026-11-25; it archives `intel-v2026-09-29.zip` and lists the
+  GitHub repo and its v2026-09-29 release as related identifiers). The repo
+  also carries 19 GitHub releases / 20 tags; releases do not survive repo
+  deletion (the v2026-09-29 release tree is the one archived on Zenodo).
+- **Source repo disposition:** NOT deleted by this lane. Under the fold-walk
+  F-12 rule, deletion is held for the Owner's explicit word knowing the DOI
+  consequence above. Precedent: qompassai/qtemplate, which carried a live
+  DOI, was deleted on the Owner's order in the 2026-11-30 fold with the
+  Zenodo record persisting independently — the same outcome is available
+  here on the Owner's word. The primo mirror (`~/.GH/Qompass/Intel`)
+  retains the full history locally regardless of the GitHub disposition.
