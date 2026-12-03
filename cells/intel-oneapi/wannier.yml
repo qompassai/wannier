@@ -1,0 +1,10 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/intel
+  source_head: a359a2866218520f95b77ce640b15d6667912711
+  folded_on: 2026-12-03
+  note: Derived oneAPI/OpenVINO environment template, folded from
+    qompassai/intel (Owner order 2026-12-03). Subset rule and
+    exclusions are stated in this cell's README.md; every carried
+    file is byte-identical to the same path in the source repo.
+questions: {}
