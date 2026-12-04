@@ -73,6 +73,9 @@ cells:
   - path: cells/json
     ref: c14418a82fe3e226e8d4b06542027fedbc83f0e9
     source: qompassai/json@ee9491c8098e371d6dde9d42541389fb53964e87
+  - path: cells/k8s
+    ref: 57c6c8403684144facc14086f61fb7c5b2d56e3e
+    source: qompassai/k8s@d9fc8636eca69b30c65d11fe3aab4e836078a8f1
   - path: cells/k8s-template
     ref: a94f3ceeaa85594676b058d6fd93be493c727b6a
     source: qompassai/k8s-template@98cd72e61c3c78980b51a5c47daa2bfab459b1ac
@@ -82,6 +85,9 @@ cells:
   - path: cells/lua
     ref: 3fd45d149d8dee2be7659956b82da2be5ace5411
     source: qompassai/Lua@e813e9f8771886c8832556119c7d9e98bd46a87a
+  - path: cells/mariadb
+    ref: 010e8024a78129c040a745314ab84fd72f36f728
+    source: qompassai/mariadb@ffa9a768fc3d0bf163d275fd27e059d41629e8e7
   - path: cells/mariadb-template
     ref: b0cd0de3109fe19d8845859d11d0ebbf7932483b
     source: qompassai/mariadb-template@58e327313c8eb6581f9e0905635c11ee7036a932
@@ -103,18 +109,30 @@ cells:
   - path: cells/mtemplate
     ref: 68d2ce9234cd660b29aca1883be3466d7321c568
     source: qompassai/mtemplate@f7b07e74e0392e1fb8357358c92bb6913ebad0f3
+  - path: cells/mysql
+    ref: 1789b5c2ef8170800c39b34bf8271f8835796329
+    source: qompassai/mysql@37c31cb1616d1a5c63923ebafaccadd6c56cf358
   - path: cells/mysql-template
     ref: 878f0abc9755402bf0710c1669a07dcbff78df2a
     source: qompassai/mysql-template@a4d4bd411875e0c0cddc0dd307253836b2c0cceb
+  - path: cells/neomutt
+    ref: 23af24c08cdcaf1820fa8585ceba14cc80e562b0
+    source: qompassai/neomutt@872772e92e801370e1cacde2bddf813d867f97f3
   - path: cells/neomutt-template
     ref: bfceb06bace37195093509a11af0651a6d9fc341
     source: qompassai/neomutt-template@8200ef6d1a140728da03136e2de6643287b51714
   - path: cells/network-template
     ref: 7d182160071f68fc63e2a289019efc4dd2955e62
     source: qompassai/network-template@a004534a49a4c6d8880b60beff9ace169b7ed422
+  - path: cells/nginx
+    ref: 1cbfb50483480c20ff8130bb8b27b7e3aca26a6e
+    source: qompassai/nginx@c952bd4419f0af00e401ace9ed3f6bd2e6c5000f
   - path: cells/nginx-template
     ref: b9f56f76a4cd2021206f7153cf1c9beecde04d57
     source: qompassai/nginx-template@ae82a8282863c413eb03227ead2c49a97ec5ff9e
+  - path: cells/nuxtjs
+    ref: 1cdee8fd02581fe6eec05da95d9ad01d16da4b18
+    source: qompassai/nuxtjs@742b80be0e67d1f2604ed5573a313d214771aafb
   - path: cells/obs-template
     ref: c406772062b4e2c2e4e192ae726e20e405c73588
     source: qompassai/obs-template@cf7656d0fcdac6ef8ed34e377174bd0d1120a16e
@@ -196,9 +214,18 @@ cells:
   - path: cells/volta-template
     ref: 50f6b99e7d94b2b48b0f4d6441d914536a02604f
     source: qompassai/volta-template@b93b1a8dfc57564a25b1c0ab4e38b7a5a31e07f9
+  - path: cells/vulkan
+    ref: 098ef20d7a18b0e85317056c9aa6d60ececb4fdc
+    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
+  - path: cells/vulkan-game-env
+    ref: 9d30c2a5da26ad3f62d74accddf91ba1ed27a01d
+    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
   - path: cells/vulkan-template
     ref: 9406c16dd3c6bccd1f2cba0a8dfe9de42efe4626
     source: qompassai/vulkan-template@0ee08d72e1875a2eef5eb3da72deb7bd38365a0d
+  - path: cells/vulkan-vkconfig
+    ref: 51f411ec8625667be79cf96f4998ab1b6e2fe2ed
+    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
   - path: cells/wasm
     ref: bd83026ce0bdf894eb8edfd3016a30b095685d54
     source: qompassai/wasm@7c950fda7c3c34b59a640f238397a8d8d9d5eda4
@@ -217,12 +244,3 @@ cells:
   - path: cells/ztemplate
     ref: d4382464aae6fc67f2ac62e48cf6a75bbcdd8d82
     source: qompassai/ztemplate@932d5786973568dc0373ff001689e8a75fa1b7d3
-  - path: cells/vulkan
-    ref: 098ef20d7a18b0e85317056c9aa6d60ececb4fdc
-    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
-  - path: cells/vulkan-game-env
-    ref: 9d30c2a5da26ad3f62d74accddf91ba1ed27a01d
-    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
-  - path: cells/vulkan-vkconfig
-    ref: 51f411ec8625667be79cf96f4998ab1b6e2fe2ed
-    source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
