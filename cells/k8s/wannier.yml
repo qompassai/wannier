@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/k8s
+  source_head: d9fc8636eca69b30c65d11fe3aab4e836078a8f1
+  folded_on: 2026-12-03
+  note: Verbatim fold of the standalone repo into wannier
+    (Owner order 2026-12-03). Template files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
