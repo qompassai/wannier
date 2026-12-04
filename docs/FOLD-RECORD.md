@@ -236,3 +236,41 @@ above. Full record: `~/workspace/wannier-vulkan-fold-20261201/RECORD.md`.
   ruling: leave it live as the upstream of record for these cells; if
   consolidation is later wanted, add a pointer README naming the wannier
   cells first, then archive (archiving preserves releases and history).
+
+## 2026-12-03 — Six environment repos folded (k8s, nuxtjs, mariadb, mysql, neomutt, nginx)
+
+Owner order 2026-12-03 (19:34 PT + 19:35 PT extension): fold
+qompassai/k8s and qompassai/nuxtjs, then qompassai/mariadb,
+qompassai/mysql, qompassai/neomutt and qompassai/nginx into wannier as
+template cells, then delete the source repos. Executed via the estate
+Git Data API route (identity PhaedrusFlow), following the 2026-11-30
+template fold + language fold and 2026-12-01 vulkan fold precedent:
+`cells/<name>/template/` byte-identical, cell root carries exactly
+`wannier.yml` (fold provenance) + `README.md`, catalogue refs pinned to
+fold commits.
+
+| Cell | Source HEAD | Files | Fold commit |
+|---|---|---|---|
+| cells/k8s | `d9fc8636eca69b30c65d11fe3aab4e836078a8f1` | 17 | `57c6c8403684144facc14086f61fb7c5b2d56e3e` |
+| cells/nuxtjs | `742b80be0e67d1f2604ed5573a313d214771aafb` | 17 | `1cdee8fd02581fe6eec05da95d9ad01d16da4b18` |
+| cells/mariadb | `ffa9a768fc3d0bf163d275fd27e059d41629e8e7` | 18 | `010e8024a78129c040a745314ab84fd72f36f728` |
+| cells/mysql | `37c31cb1616d1a5c63923ebafaccadd6c56cf358` | 18 | `1789b5c2ef8170800c39b34bf8271f8835796329` |
+| cells/neomutt | `872772e92e801370e1cacde2bddf813d867f97f3` | 24 | `23af24c08cdcaf1820fa8585ceba14cc80e562b0` |
+| cells/nginx | `c952bd4419f0af00e401ace9ed3f6bd2e6c5000f` | 21 | `1cbfb50483480c20ff8130bb8b27b7e3aca26a6e` |
+
+Catalogue commit `3897be66c3386375a2a44692752bdd16f7ea520d` registers
+all six cells (81 entries total). Verification: blob-map comparison of
+each landed cell against its source tree run twice (after the fold
+commits and again at the final HEAD) — 6/6 PASS, zero
+missing/extra/differing; wannier's own gates (`cargo test --release`)
+18 passed / 0 failed on both the pre-fold baseline and the landed tree;
+all six cells render end-to-end via the landed binary's
+`copy --defaults`.
+
+**Source disposition: deletions HELD for an Owner ruling.** Each source
+repo carries residue a cell cannot preserve: 25–26 GitHub releases and
+26–27 tags per repo, wired to Zenodo (`.zenodo.json` declares the
+latest release `isIdenticalTo` a Zenodo-archived version). The fold is
+complete and double-verified; the six source repos remain live until
+the Owner rules on the release/tag residue. Full record:
+`~/workspace/wannier-k8s-nuxtjs-fold-20261203/RECORD.md`.
