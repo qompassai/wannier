@@ -1,0 +1,9 @@
+_min_version: "0.1.0"
+fold:
+  source_repo: qompassai/nuxtjs
+  source_head: 742b80be0e67d1f2604ed5573a313d214771aafb
+  folded_on: 2026-12-03
+  note: Verbatim fold of the standalone repo into wannier
+    (Owner order 2026-12-03). Template files live under template/,
+    byte-identical to the source repo tree at the recorded HEAD.
+questions: {}
