@@ -1,0 +1,16 @@
+_min_version: "0.1.0"
+fold:
+  source: estate study instrument — game-character-re-studies-20261204,
+    vesper-isles/tools/vrm_census.py (Owner tooling tranche T7,
+    2026-12-04)
+  source_head: sha256 bc9d83c64b2f819c79a806e0734cc2c3220bc9b0aa8c919791dd61cfe582d5d9
+  folded_on: 2026-12-04
+  note: Fold of the estate-authored stdlib VRM census instrument into
+    wannier (Owner order 2026-12-04). The instrument lives under
+    template/; the census logic is unchanged from the source of
+    record, with one named fold change — fail-closed GLB framing
+    validation (a truncated or corrupt GLB exits with a named
+    vrm_census error message and exit code 2, never a traceback
+    and never a silent partial census). Cell-local gate
+    tests live under tests/ and are not part of the template payload.
+questions: {}
