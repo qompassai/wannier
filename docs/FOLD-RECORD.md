@@ -299,3 +299,51 @@ same machinery and discipline as the folds above. Full record:
   Zenodo record persisting independently — the same outcome is available
   here on the Owner's word. The primo mirror (`~/.GH/Qompass/Intel`)
   retains the full history locally regardless of the GitHub disposition.
+
+## vrm-census fold — estate VRM census instrument (2026-12-04)
+
+Owner tooling build-out tranche T7 (derivation of record:
+`~/workspace/game-character-re-studies-20261204/TOOLING-MAP.md` row T7;
+source finding: the Vesper Isles study's `ADAPTATION.md` §3 tooling
+gap). Unlike the repo folds above, the source is a single
+estate-authored instrument, not a repo: the study lane's stdlib
+VRM/glTF census + image-extraction tool
+(`game-character-re-studies-20261204/vesper-isles/tools/vrm_census.py`,
+sha256 `bc9d83c64b2f819c79a806e0734cc2c3220bc9b0aa8c919791dd61cfe582d5d9`;
+hash-verified copy in the primo seat
+`~/.local/share/pax/game-character-re-20261204/vesper-isles/`).
+
+- **cells/vrm-census** — `template/` carries the instrument
+  (`vrm_census.py`) and its docs (`README.md`); cell root carries
+  `wannier.yml` + `README.md` per the fold pattern, plus
+  `GATE-RESULTS.md` and the cell-local gate suite under `tests/`
+  (not part of the template payload). Fold commit
+  `324c5b0746e330191f65ee981747573fc91e1c5e`.
+- **Named fold change (the one deviation from byte-identity, stated
+  in the cell's `wannier.yml` and in the instrument's docstring):**
+  the census logic is unchanged, but GLB framing is now validated
+  fail-closed — a truncated or corrupt GLB exits with a named
+  `vrm_census: error: ...` message and exit code 2, never a
+  traceback and never a silent partial census (the study instrument
+  asserted/raised on such input), and `glb_consumed_bytes` now
+  reports the real consumed framing instead of a placeholder.
+- **Catalogue:** commit `c034b8f` registers the cell (79 cells
+  total), ref pinned to the fold commit.
+- **Verification:** cell test suite 6 passed / 0 failed (synthetic
+  VRM 1.0 + 0.x fixtures read exactly, incl. both spring-bone
+  generations on planted fixtures; truncated/bad-magic planted
+  controls fail closed). Estate-VRM gates PASS on seraphine.vrm,
+  seraphine_graded.vrm and vivienne.vrm, cross-checked against
+  lumen-factory's `inspect_vrm` with full agreement on every
+  overlapping field — full numbers in the cell's `GATE-RESULTS.md`.
+  Wannier gate suite (`cargo test --release`) re-measured on the
+  landed tree: 18 passed / 0 failed, identical to the pre-fold
+  baseline. End-to-end control with the wannier tool itself: `copy`
+  renders the cell (2 files) and `verify` on the rendered tree
+  exits 0, the rendered tool byte-identical to the cell's.
+- **Open gate (pending, not blocking):** the Main8.vrm census and
+  its reconciliation against lumen's readers await re-acquisition
+  of that file (deleted from primo before measurement; study
+  `CENSUS.md` §8). Re-acquisition is an Owner act.
+- **Source disposition:** the study tree is the record of the
+  study and is not deleted or altered; nothing was pushed.
