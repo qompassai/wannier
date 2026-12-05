@@ -54,3 +54,7 @@ Deferred by name (SPEC §5.2): migrations, validator expressions, the
 inline conflict mode, catalogue browsing. The bundled language-repo
 meta-template cell and the production `catalogue.yml` land with the
 templates migration programme, not with the tool build.
+
+## License
+
+This repository is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for the full text. Vendored third-party components in this repository remain under their own licences, as noted in their respective directories.
