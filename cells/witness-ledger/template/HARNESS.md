@@ -6,7 +6,7 @@
   "harness_name": "witness-ledger",
   "harness_version": "0.1.0",
   "harness_commit": "unpinned-template-instance",
-  "template": { "name": "T-LE-2", "spec_version": "1" },
+  "template": { "name": "T-LE-2", "spec_version": "2" },
   "suite": { "id": "witness-toy-corpus", "config": "arms.json", "split": "validation+adversarial", "revision": "toy-corpus-v1" },
   "scorer": { "name": "exact-match-vs-ledger", "version": "1", "normaliser": "verbatim string equality (no normalisation)" },
   "judge_ref": null,

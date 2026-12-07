@@ -22,6 +22,7 @@ UNVERIFIED / NOT_MEASURABLE 3 · NOT_RUN / usage / missing artefact 2.
 Stdlib only.
 """
 
+import hashlib
 import json
 import sys
 import time
@@ -42,7 +43,7 @@ HARNESS_IDENTITY = {
     "harness_name": "witness-ledger",
     "harness_version": "0.1.0",
     "harness_commit": "unpinned-template-instance",
-    "template": {"name": "T-LE-2", "spec_version": "1"},
+    "template": {"name": "T-LE-2", "spec_version": "2"},
     "suite": {
         "id": "witness-toy-corpus",
         "config": "arms.json",
@@ -135,8 +136,11 @@ def main(argv):
               file=sys.stderr)
         return 2
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "ledger.json").write_text(
-        json.dumps(ledger, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    ledger_text = json.dumps(ledger, indent=2, sort_keys=True) + "\n"
+    (out_dir / "ledger.json").write_text(ledger_text, encoding="utf-8")
+    # D6 (spec Revision 2): evidence_ref is the run-independent content hash
+    # of the banked ledger artefact; the file name is provenance.
+    ledger_ref = "sha256:" + hashlib.sha256(ledger_text.encode("utf-8")).hexdigest()
     (out_dir / "coverage.json").write_text(
         json.dumps(_coverage, indent=2, sort_keys=True) + "\n",
         encoding="utf-8")
@@ -179,7 +183,8 @@ def main(argv):
             "verdict": case_verdict,
             "measured": {"asked": asked, "correct": correct, "score": score},
             "thresholds": {"expected": want},
-            "evidence_ref": "ledger.json",
+            "evidence_ref": ledger_ref,
+            "evidence_path": "ledger.json",
         })
         axes.append({"axis": f"arm-{arm['arm_id']}-score", "value": score,
                      "ci_or_bound": None, "tier": "completed"})
