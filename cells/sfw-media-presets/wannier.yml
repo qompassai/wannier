@@ -1,0 +1,17 @@
+_min_version: "0.1.0"
+origin:
+  kind: estate-authored
+  source: Harness Programme Phase 3, lane B (2026-12-07) —
+    TEMPLATE-SPEC.md §8 (T-MQ-3). Preset values are the estate
+    media-QA gate's, copied from
+    custom-skills/local-media-qa-gate/scripts/media_qa.py (PRESETS)
+    and references/CHECKS.md; the gate is the source of record.
+  note: Estate-authored SFW template; no folded source repo. Payload
+    lives under template/ (presets.json, check-selection.json,
+    HARNESS.md). Cell-local gate tests live under tests/ and are not
+    part of the template payload.
+questions:
+  project_name:
+    type: str
+    help: Name of the deliverable programme this preset pack serves.
+    default: sfw-media

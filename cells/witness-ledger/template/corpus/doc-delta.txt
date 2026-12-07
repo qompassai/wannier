@@ -1,0 +1,4 @@
+# doc: doc-delta
+# Toy corpus document 4 of 4. States no facts on purpose: it is the
+# coverage fixture. It must appear in coverage.json's non_proposed
+# list — the negative externalised (Manuscript A1 lesson).

@@ -1,0 +1,16 @@
+_min_version: "0.1.0"
+origin:
+  kind: estate-authored
+  source: Harness Programme Phase 3, lane B (2026-12-07) —
+    TEMPLATE-SPEC.md §5 (T-LE-2), generalising the Manuscript witness
+    harness (GUIDE.md §5.1/§5.2)
+  note: Estate-authored SFW template; no folded source repo. Payload
+    lives under template/ (ledger_build parser, arms.json,
+    run_witness, HARNESS.md, toy corpus + pinned expected ledger).
+    Cell-local gate tests live under tests/ and are not part of the
+    template payload.
+questions:
+  project_name:
+    type: str
+    help: Name of the witness study this harness instance serves.
+    default: witness-study
