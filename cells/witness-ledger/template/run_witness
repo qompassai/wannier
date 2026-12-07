@@ -1,0 +1,5 @@
+#!/bin/sh
+# run_witness — one-command entry point (GUIDE §2.3).
+# Usage: run_witness OUT_DIR — builds the ledger, runs the arms,
+# writes verdict.json into OUT_DIR. Exit codes per TEMPLATE-SPEC §2 D5.
+exec python3 "$(dirname "$0")/run_witness.py" "$@"

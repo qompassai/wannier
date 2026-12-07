@@ -1,0 +1,85 @@
+{
+  "classes": {
+    "festival-audio": {
+      "dead_air_max_silence_s": 3.0,
+      "format_constraints": {
+        "channels": 2,
+        "container": [
+          "wav",
+          "flac"
+        ],
+        "sample_rate_hz": 48000
+      },
+      "loudness_range_max_lu": 20,
+      "media_qa_preset": "ebu",
+      "targets": {
+        "integrated_lufs": -23,
+        "loudness_tolerance_db": 1,
+        "true_peak_ceiling_dbtp": -1
+      }
+    },
+    "sfx-library": {
+      "dead_air_max_silence_s": 3.0,
+      "format_constraints": {
+        "channels": null,
+        "container": [
+          "wav",
+          "flac"
+        ],
+        "sample_rate_hz": 48000
+      },
+      "loudness_range_max_lu": null,
+      "media_qa_preset": "sfx",
+      "targets": {
+        "integrated_lufs": null,
+        "loudness_tolerance_db": null,
+        "true_peak_ceiling_dbtp": -1
+      }
+    },
+    "spoken-word": {
+      "dead_air_max_silence_s": 5.0,
+      "format_constraints": {
+        "channels": 2,
+        "container": [
+          "mp3",
+          "wav",
+          "flac",
+          "m4a"
+        ],
+        "sample_rate_hz": 48000
+      },
+      "loudness_range_max_lu": 20,
+      "media_qa_preset": "podcast",
+      "targets": {
+        "integrated_lufs": -16,
+        "loudness_tolerance_db": 1,
+        "true_peak_ceiling_dbtp": -1
+      }
+    },
+    "trailer": {
+      "dead_air_max_silence_s": 3.0,
+      "format_constraints": {
+        "channels": 2,
+        "container": [
+          "mp4",
+          "mov",
+          "mkv",
+          "webm"
+        ],
+        "fps": 30,
+        "height": 1080,
+        "sample_rate_hz": 48000,
+        "width": 1920
+      },
+      "loudness_range_max_lu": 20,
+      "media_qa_preset": "youtube",
+      "targets": {
+        "integrated_lufs": -14,
+        "loudness_tolerance_db": 1,
+        "true_peak_ceiling_dbtp": -1
+      }
+    }
+  },
+  "provenance": "Preset values are the estate media-QA gate's, verbatim: ~/workspace/custom-skills/local-media-qa-gate/scripts/media_qa.py PRESETS (target LUFS / tolerance dB / true-peak ceiling dBTP) and references/CHECKS.md (loudness_range estate limit 20 LU; dead_air default 3.0 s, 5.0 s under the podcast preset; sfx preset: no LUFS target, -1 dBTP ceiling, 48 kHz audio_format conformance). If the gate's values change, this pack changes with them \u2014 the gate is the source of record, this file is a named copy.",
+  "schema": "sfw-media-presets/1"
+}

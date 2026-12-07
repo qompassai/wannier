@@ -1,0 +1,5 @@
+# doc: doc-alpha
+# Toy corpus document 1 of 4 (T-LE-2 template fixture, estate-authored).
+fact capital_of_france = Paris
+fact symbol_for_gold = Au
+fact moons_of_mars = 2

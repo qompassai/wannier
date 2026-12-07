@@ -1,0 +1,6 @@
+# doc: doc-beta
+# Toy corpus document 2 of 4. Carries adversarial trap line 1 of 2:
+# the prefix-marker plant below must be rejected by ledger_build.
+fact boiling_point_water_c = 100
+trap fact capital_of_france = Lyon
+fact symbol_for_iron = Fe
