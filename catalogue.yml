@@ -244,3 +244,9 @@ cells:
   - path: cells/ztemplate
     ref: d4382464aae6fc67f2ac62e48cf6a75bbcdd8d82
     source: qompassai/ztemplate@932d5786973568dc0373ff001689e8a75fa1b7d3
+  - path: cells/witness-ledger
+    ref: 9f17e3292b3d2daf2af7470b0d06acab7e14c578
+    source: estate-authored harness-programme-20261207/TEMPLATE-SPEC.md §5 (T-LE-2)
+  - path: cells/sfw-media-presets
+    ref: 9f17e3292b3d2daf2af7470b0d06acab7e14c578
+    source: estate-authored harness-programme-20261207/TEMPLATE-SPEC.md §8 (T-MQ-3)
