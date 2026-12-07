@@ -238,3 +238,9 @@ cells:
   - path: cells/vrm-census
     ref: 324c5b0746e330191f65ee981747573fc91e1c5e
     source: estate-study game-character-re-studies-20261204/vesper-isles/tools/vrm_census.py@sha256:bc9d83c64b2f819c79a806e0734cc2c3220bc9b0aa8c919791dd61cfe582d5d9
+  - path: cells/witness-ledger
+    ref: a46c3a118b37f0cdead2f9b4d0d9538ac21969d5
+    source: estate-authored harness-programme-20261207/TEMPLATE-SPEC.md §5 (T-LE-2)
+  - path: cells/sfw-media-presets
+    ref: a46c3a118b37f0cdead2f9b4d0d9538ac21969d5
+    source: estate-authored harness-programme-20261207/TEMPLATE-SPEC.md §8 (T-MQ-3)
