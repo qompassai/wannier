@@ -1,0 +1,11 @@
+# wannier cell manifest — starter.
+#
+# A cell is a directory carrying this file and a template/ tree.
+# Files under template/ ending in .jinja render against the answers;
+# everything else copies verbatim. See README.md in this directory.
+_min_version: "0.1.0"
+questions:
+  project_name:
+    type: str
+    help: Name of the project this cell scaffolds.
+    default: my-project
