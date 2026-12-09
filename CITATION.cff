@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "wannier"
+abstract: "Estate scaffolder: deterministic template copy/update/verify with .rej conflicts."
+authors:
+  - name: "Qompass AI"
+version: 0.1.0
+date-released: 2026-12-08
+repository-code: "https://github.com/qompassai/wannier"
+license: Apache-2.0
