@@ -1,0 +1,38 @@
+// AppWindow — the hello surface.
+//
+// State split (Tiger Style Slint):
+//   * document state (the counter value's meaning) is owned by the
+//     Rust core in src/lib.rs; this file only holds view state and
+//     reports intent through the `increment` callback.
+//   * `greeting` is `in`: data the host hands down.
+//   * `counter` is `in-out` because the surface displays it while
+//     the host writes it; the write itself happens in Rust, in the
+//     `increment` handler — never in markup.
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "Hello";
+    preferred-width: 320px;
+    preferred-height: 200px;
+
+    in property <string> greeting: "Hello from Slint";
+    in-out property <int> counter: 0;
+    callback increment();
+
+    VerticalBox {
+        Text {
+            text: root.greeting;
+        }
+
+        Text {
+            text: "Count: " + root.counter;
+        }
+
+        Button {
+            text: "Increment";
+            clicked => {
+                root.increment();
+            }
+        }
+    }
+}

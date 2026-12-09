@@ -1,0 +1,40 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Rust Android application built on [Slint](https://slint.dev)
+(exact pin `=1.19.1`, feature `backend-android-activity-06`),
+rendered from the wannier Rust × Slint `android-app` template cell.
+
+## Check (host, NDK wired)
+
+```sh
+export ANDROID_NDK_HOME=/path/to/ndk
+cargo check --target aarch64-linux-android
+```
+
+## Build the APK (estate route)
+
+```sh
+scripts/build-android.sh apk          # add --dry-run to validate only
+```
+
+The script (from the estate's `cells/android-template`) detects the
+cargo-apk layout from `[package.metadata.android]` in `Cargo.toml`
+and runs `cargo apk build --release`.
+
+## Host tests and lint
+
+```sh
+cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+Host tests cover the pure core only; no window is constructed
+off-device. An APK build is not an on-device run — record each
+verification level separately.
+
+## License
+
+Licensed under {{ license_kind }}. See `LICENSE`.

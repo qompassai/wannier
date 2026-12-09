@@ -1,0 +1,50 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Rust desktop application built on [Slint](https://slint.dev)
+(exact pin `=1.19.1`), rendered from the wannier Rust × Slint
+`desktop-app` template cell.
+
+## Build
+
+```sh
+cargo build
+```
+
+## Test
+
+```sh
+cargo test
+```
+
+The suite includes a headless smoke test (`tests/smoke.rs`) that
+runs the hello surface on Slint's testing backend: no real window,
+no display server, no pixels rendered. It asserts the bound greeting
+property and one button interaction.
+
+## Lint gates
+
+```sh
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+## Release
+
+```sh
+cargo build --release
+```
+
+## Platform notes
+
+- **Wayland-first:** Slint's winit backend prefers Wayland on Linux;
+  under Hyprland the app is a native Wayland client.
+- **OS services:** file chooser / sharing integrations must use the
+  XDG desktop portal (xdg-desktop-portal-hyprland on the estate's
+  desktops), not toolkit-private dialogs.
+- A Nix dev shell is provided: `nix develop`.
+
+## License
+
+Licensed under {{ license_kind }}. See `LICENSE`.

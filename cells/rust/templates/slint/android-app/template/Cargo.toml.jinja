@@ -1,0 +1,34 @@
+[package]
+name = "{{ project_name }}"
+version = "0.1.0"
+edition = "2021"
+description = "{{ project_description }}"
+license = "{{ license_kind }}"
+authors = ["Qompass AI"]
+
+# Android apps built on the android-activity backend are libraries:
+# NativeActivity loads this cdylib and calls `android_main`
+# (src/lib.rs). Pattern per Slint 1.19's own Android guide.
+[lib]
+name = "{{ project_name | replace('-', '_') }}"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# Slint pin of record: 1.19.1 (estate's one game face). The
+# backend-android-activity-06 feature selects the android-activity
+# 0.6 backend; per the guide it is safe to enable unconditionally.
+[dependencies]
+slint = { version = "=1.19.1", features = ["backend-android-activity-06"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+# cargo-apk packaging (the estate Android route's cargo-apk layout,
+# see scripts/build-android.sh). The activity must be
+# android.app.NativeActivity — the only activity class the
+# android-activity backend supports.
+[package.metadata.android.application]
+label = "{{ project_name }}"
+
+[[package.metadata.android.application.activity]]
+name = "android.app.NativeActivity"

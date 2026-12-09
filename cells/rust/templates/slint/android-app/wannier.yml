@@ -1,0 +1,28 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - Cargo.toml
+    - README.md
+_publish:
+  ecosystem: android
+  identity: Qompass AI
+  cues:
+    - "scripts/build-android.sh apk --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (Cargo package name)
+    default: slint-android-demo
+  project_description:
+    type: str
+    help: One-line project description
+    default: "A Slint Android application"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0
