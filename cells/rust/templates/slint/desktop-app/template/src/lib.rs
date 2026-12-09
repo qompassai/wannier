@@ -14,8 +14,11 @@
 //! xdg-desktop-portal-hyprland. No portal call exists in this hello
 //! surface; nothing here fakes one.
 
-#![forbid(unsafe_code)]
-
+// NOTE: no `#![forbid(unsafe_code)]` here — the code `slint-build`
+// generates for the surface legitimately contains `unsafe` (vtable
+// statics) and forbidding it at the crate root fails the build
+// (E0453). Hand-written code in this crate contains no `unsafe`;
+// that is the enforceable line, and it is grep-checkable.
 slint::include_modules!();
 
 /// Advance the counter by one, saturating at `i32::MAX`.

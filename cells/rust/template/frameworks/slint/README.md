@@ -26,9 +26,9 @@
   on 2026-11-16) — project CHANGELOG,
   https://github.com/slint-ui/slint/blob/master/CHANGELOG.md ;
   releases at https://github.com/slint-ui/slint/releases
-- Default-branch activity: active — the project's master CHANGELOG
-  carries the 2026-11-24 release and the repository shows updates
-  through 2026-12-09 — https://github.com/slint-ui/slint
+- Default-branch activity: latest commit on the default branch
+  dated **2026-12-09** (GitHub API, checked 2026-12-09;
+  `pushed_at` 2026-12-09) — https://github.com/slint-ui/slint
 - Death flags: none found — repository not archived, no
   deprecated / EOL / unmaintained notice in repo or docs.
 - Governance: Slint Software (SixtyFPS GmbH), `slint-ui` GitHub

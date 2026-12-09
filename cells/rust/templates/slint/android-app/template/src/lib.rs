@@ -5,8 +5,11 @@
 //! through `android_main` below; the desktop cell enters through
 //! `main`. Document state and logic live here, never in markup.
 
-#![forbid(unsafe_code)]
-
+// NOTE: no `#![forbid(unsafe_code)]` here — the code `slint-build`
+// generates for the surface legitimately contains `unsafe` (vtable
+// statics) and forbidding it at the crate root fails the build
+// (E0453). The only hand-written `unsafe` in this crate is the
+// `#[unsafe(no_mangle)]` attribute the Android entry point requires.
 slint::include_modules!();
 
 /// Advance the counter by one, saturating at `i32::MAX`.

@@ -25,6 +25,6 @@ Currency evidence checked **2026-12-09** against primary sources.
 |---|---|
 | Latest release | v1.19.1 — 2026-11-24 (project CHANGELOG) |
 | crates.io pin exists | `slint` and `slint-build` at 1.19.1 on docs.rs/crates.io |
-| Default-branch activity | Repository active through 2026-12 (see frameworks entry) |
+| Default-branch activity | Latest default-branch commit 2026-12-09 (GitHub API, checked 2026-12-09); repo not archived |
 | Death flags | None: not archived, no EOL/deprecation notice |
 | Governance | Slint Software (SixtyFPS GmbH), `slint-ui` GitHub organisation |
