@@ -4,249 +4,416 @@ cells:
   - path: cells/android-template
     ref: 0a6903ce2e560e7fb4cef1c2cf8ab2430559c3cc
     source: qompassai/android-template@c3a4c7821c0c14c0bb1f4ff03cfdc3ad290b8d44
+    family: template
+    freeze: cd850ae23d01bba7f005c1b9d17e46377b018eadf388a6f783592555adbb5a71
   - path: cells/angle-template
     ref: 9fa0e69f9b4eef1abdb5ec05e614c76eb0b1968f
     source: qompassai/angle-template@0bbfb417bc063259ffdb5801721432631849dfc0
+    family: template
+    freeze: 8c6c02f5ff8a23905c4c6b8d78fe6b3c05358e695371a0dee27099f046598f4d
   - path: cells/ansible-template
     ref: 36f71e730111357ee54ce42b252fb431cd07512b
     source: qompassai/ansible-template@19b0c8efb0ad00d29f34aa3d547852da320180e8
+    family: template
+    freeze: 904009f1bf2362e5ab3aeb015ded723b1c2840d14f7cd496b71511a47fef205f
   - path: cells/azure-template
     ref: 4fe7cc540e9989225d8bad65545d6210ff3c9aa9
     source: qompassai/azure-template@ef846cb0aaa91900c9010fe580affb78608f9342
+    family: template
+    freeze: b018e3b2f7bfce451d8c5eaf4891ac77ad075efbb50e1ede0aa8ab1eaa197dfa
   - path: cells/c
     ref: f3960ecf63d32b0516c6d696ccf28f788cb9c52c
     source: qompassai/c@76497be2c0b23ee8c5c9dccaeed062b961c97793
+    family: language
+    freeze: c4a5cbcebb56e36c0ce2813cda80ff2194ce8927f319be749c5dd66e87d215ed
   - path: cells/c-
     ref: 7f91340da75c1dca2d25e6c4fb79036c4ddb535b
     source: qompassai/c-@1bc512d8ed39c28d237761358be3793f36b48478
+    family: language
+    freeze: 31612b2b3f59ed944c679ec083cf01d4c9b40ef0f6aaabe21df48f47f26b0f75
   - path: cells/containers-template
     ref: b47729561c2199f6ef7288b005cb588ea43b6850
     source: qompassai/containers-template@9e6a61a5edbfef244e3663f154c8350afbf7f774
+    family: template
+    freeze: f580ed7b93ec4c8f0e9e3bb38ffbfc6d8580345afed607ef1866eed8b3c2a1b3
   - path: cells/cpp
     ref: 517da0addf5caa356c2e621d8d186f49ee5f86e6
     source: qompassai/cpp@d19c6d0048515c9efc5c39270bc486e85047b357
+    family: language
+    freeze: f32cbc2391345a0e1b303a591113332ad2b12a4a9794782731e998887c701430
   - path: cells/css
     ref: 5d13ad276a010e34b6ef55be2b5d421845770ad5
     source: qompassai/css@8c0120db3600caacadd4f51fbeb51189176f1e89
+    family: language
+    freeze: 693cff6ac04b20ec8e8bae25754fe63c517a5e97d7237cd1436ec643c811575e
   - path: cells/cuda-template
     ref: 886f0531089d00a690636f59fdbf497c4b5b5497
     source: qompassai/cuda-template@fa9d7893058fe132c32738420dd362d001375874
+    family: template
+    freeze: b84707777a853ae7a70e2bd5e8e5201e4a655f2c6a12244d7fb2f6eda14437a6
   - path: cells/deno-template
     ref: e339e5fbfcf5b40544daae0be73d38d674ea1118
     source: qompassai/deno-template@c3025a126208a3a0cb3e435960015a663f12fa0d
+    family: template
+    freeze: 3df76b80e376d15f81ca68a906f9d74cab3f84d111f5b61a5d075e9c0a550178
   - path: cells/dns-template
     ref: 3770265530b4afad2832b05094714a957decb13d
     source: qompassai/dns-template@e953312db55afd8e74ccee25b9bced4642ab4779
+    family: template
+    freeze: e4da6bd6d4e777edaa96bd19b055e9322e28f7d0cbfd26b627be7f17f220f66d
   - path: cells/game_templates
     ref: 76710c9a2cebdc5b4c544610aed2c32df80895a5
     source: NTRanch/game_templates@b40cc1eacddd338a664fd2a872cd41ce42c36227
+    family: template
+    freeze: efdf2715810ced92c8c781ac8ab96cfc249e5b892d65a86558f307ebd4cad201
   - path: cells/git-template
     ref: e04ca905c74d866fe389aa21ca2357ef85f93104
     source: qompassai/git-template@7f772f44c4533af5ee0b919a67601ac049dda919
+    family: template
+    freeze: 703226a9ad12714dbd3beaf699f768784883b79c2c4f7c9afc185ca66c82f811
   - path: cells/gnupg-template
     ref: e32a8e6fa256522abb30a6468fbee2334ea04256
     source: qompassai/gnupg-template@6b5c9bab8e026fd604ae4fa1a88a53e70990c57b
+    family: template
+    freeze: 3a8331c5918cbf069ffcbf9389ed5b4b6d834d64614b5aca8ce2b383fa9fcac1
   - path: cells/go
     ref: 045e16d5c11dcd759f7f6e2b8aa9aeff38ac3455
     source: qompassai/go@0884efe0b766f7ae6bdc77007a31d56173c0791e
+    family: language
+    freeze: c5a5aa1ef006d6bdfa1f93ed3cadb31f5b33868316fa2535da35ab7cf1f210d8
   - path: cells/gtemplate
     ref: d561344cec23c25d12fa08aaa9c01668b481c3d6
     source: qompassai/gtemplate@0aa01375166f91f431252fee45434515991efa22
+    family: template
+    freeze: 12c1d2c1149afbb5fe31ecd5ba44b35685a5da0c42a563fb37fc6ab8410956a0
   - path: cells/gtk-template
     ref: 18cbc4b1f21527fe0cc47a27e7075c5c350ad254
     source: qompassai/gtk-template@b86edb66066c84bb6bdb6e2ae7533dec7d548b51
+    family: template
+    freeze: 60493199d38a188f0379652fbbcae53612d9d0e04eb362e91b240844d8eeec00
   - path: cells/haskell
     ref: 5bd38714046482d520e968d8c8543a721b8de5a2
     source: qompassai/haskell@d53fe0b108e2edc1c0a21df6b05b38214f45afbd
+    family: language
+    freeze: 4834475ab2ce7b25ab3cb41ccc4e763f9f5097862a4aee92e3c6e210423f4b1a
   - path: cells/html
     ref: 8e5ba52d2464ae7694bcbcdc95d8f951e2534297
     source: qompassai/html@9ec4b6c86ab8fd0c9bad09e8b026bd43e997522b
+    family: language
+    freeze: d1c367c9e4df87becd27b4ac4000f6683c505db5d93bd88ecd8dec6204829ec8
   - path: cells/hyprland-template
     ref: c14886a07a0f497126b0d7672ad0c61723f523f6
     source: qompassai/hyprland-template@4f097eb79ee6b9d3cfb4596e78ba21e1407ba71c
+    family: template
+    freeze: 3e189fc3f7a966c5eb8d6b0b20cf2b9da1a17b40126b180e35584d888d18d5af
   - path: cells/java
     ref: 06d787abd40f5a0a2e27a036d0d4cbd7bc6247b7
     source: qompassai/java@13b63ed914ad2306a237a2b93662227b61a6573d
+    family: language
+    freeze: 9fbc40238d506dd05ff0cf96159ed020b836a588b0e5bdab8d2bbd4a65601342
   - path: cells/js
     ref: 72e6590bd7d86508d1c1bfc6f080582b05c3048b
     source: qompassai/js@8dc03c21a1956c58520aff833b89a5506262a80d
+    family: language
+    freeze: 76014547f7750dc63fb1251e91a82c9e323cdc7267d110248c85fe2e00b4f71c
   - path: cells/json
     ref: c14418a82fe3e226e8d4b06542027fedbc83f0e9
     source: qompassai/json@ee9491c8098e371d6dde9d42541389fb53964e87
+    family: language
+    freeze: 860381165e83faaaf6855ecfd7d675b35b70f0827e304006898c5dd78f732815
   - path: cells/k8s
     ref: 57c6c8403684144facc14086f61fb7c5b2d56e3e
     source: qompassai/k8s@d9fc8636eca69b30c65d11fe3aab4e836078a8f1
+    family: language
+    freeze: b4df6c56d084b6dbbbb32ae97b6e92b38fd313ca5f2fa56cf11691251e00699d
   - path: cells/k8s-template
     ref: a94f3ceeaa85594676b058d6fd93be493c727b6a
     source: qompassai/k8s-template@98cd72e61c3c78980b51a5c47daa2bfab459b1ac
+    family: template
+    freeze: 41bccac4b8dcf70f76afa19770d7ffce23a56529df7d9dd52f84f6503701265d
   - path: cells/language-template
     ref: 7cdfdb3ab94ab7839d0c2e4a5dc27f5d2ec502a0
     source: qompassai/language-template@2606a551b4dee9ec2e1294715ef0238b73e89bf8
+    family: template
+    freeze: 60a12ec670fab3dc5e2356cb4518d5c306fec917a6887947730eeff459008b2e
   - path: cells/lua
     ref: 3fd45d149d8dee2be7659956b82da2be5ace5411
     source: qompassai/Lua@e813e9f8771886c8832556119c7d9e98bd46a87a
+    family: language
+    freeze: c2d4eae4675877e61a5974dc50303e85435279ea5afa76e374f13e6d03c80b96
   - path: cells/mariadb
     ref: 010e8024a78129c040a745314ab84fd72f36f728
     source: qompassai/mariadb@ffa9a768fc3d0bf163d275fd27e059d41629e8e7
+    family: language
+    freeze: b1ebd4693f3fdd681f9d146ee5787e2254c565a21e27ba2c9b2fce19b774cdd4
   - path: cells/mariadb-template
     ref: b0cd0de3109fe19d8845859d11d0ebbf7932483b
     source: qompassai/mariadb-template@58e327313c8eb6581f9e0905635c11ee7036a932
+    family: template
+    freeze: dbce56d63c3783151030d6b7ca8d79910ff175bf2907e6e44967b080d9c15f43
   - path: cells/markdown
     ref: 75fb693d89ad9111c02bebc64adecd33422b3350
     source: qompassai/markdown@9b35b1ee153109d35c33c5aa15508e7c0c697346
+    family: language
+    freeze: 0ee2b8335690aaefd024dca05a52a552437d392f564fef8e61e03628a4a15955
   - path: cells/maven-template
     ref: fe3eb2b6a951b549383c186577772e96af4aec33
     source: qompassai/maven-template@90b0c65b1cec2060b853230cb732f904a293985a
+    family: template
+    freeze: 7f265915fa0cbc845ceb654ff0d28ea78a6c56726df0a9b5a20623fc184f087e
   - path: cells/mesa-template
     ref: c9e22c6a9a7793406f58a8e7e2e835bc7a8e3b94
     source: qompassai/mesa-template@99c2c7146b6efa14374aba016d9dab811f95af51
+    family: template
+    freeze: eb8521fe30f25cfe1c3318624483cebd02957408a8f5d96dee79121caa3dd254
   - path: cells/mojo
     ref: 4b96b8aba4ab70502838102301b9ddf3d77fca7d
     source: qompassai/Mojo@f2bd5091655060372324dcbd14eda0616ddb0565
+    family: language
+    freeze: d8d87d4485d1f2b2c48225dd1866ae0bbd5795df7af13a1a43dfc9e98212420c
   - path: cells/mojo-template
     ref: 5962479c8f1db8da9ec161430dd8b0d52f4418a9
     source: qompassai/mojo-template@e0b29f3f6ccbe95b07ac5f7c33d375bb47ab584f
+    family: template
+    freeze: 522e7821143974903047739a9005af7f7eac044be22a4d44d0a2b2519a1d54e7
   - path: cells/mtemplate
     ref: 68d2ce9234cd660b29aca1883be3466d7321c568
     source: qompassai/mtemplate@f7b07e74e0392e1fb8357358c92bb6913ebad0f3
+    family: template
+    freeze: 415cc98925650b4a0a278620691c82a6f03ca4f280369d2975e4e490dc3527cf
   - path: cells/mysql
     ref: 1789b5c2ef8170800c39b34bf8271f8835796329
     source: qompassai/mysql@37c31cb1616d1a5c63923ebafaccadd6c56cf358
+    family: language
+    freeze: 460929cfff7e9588d9be675471c4b17d4c5c63cb5a2fbd16fa9c1de71404d309
   - path: cells/mysql-template
     ref: 878f0abc9755402bf0710c1669a07dcbff78df2a
     source: qompassai/mysql-template@a4d4bd411875e0c0cddc0dd307253836b2c0cceb
+    family: template
+    freeze: 7fc0ab045befd1b50c5963439828b0d202df7ebbe2920d1914cad4c6b5836a4c
   - path: cells/neomutt
     ref: 23af24c08cdcaf1820fa8585ceba14cc80e562b0
     source: qompassai/neomutt@872772e92e801370e1cacde2bddf813d867f97f3
+    family: language
+    freeze: 8548cf9dd70e6b5defaa234819dde555a0df2fb422a1e4e750b4608e60f4fc9e
   - path: cells/neomutt-template
     ref: bfceb06bace37195093509a11af0651a6d9fc341
     source: qompassai/neomutt-template@8200ef6d1a140728da03136e2de6643287b51714
+    family: template
+    freeze: c03db8c615c167e32a3e6d5051cbf8bf111a4234e916f432d7510c728d5bcb3f
   - path: cells/network-template
     ref: 7d182160071f68fc63e2a289019efc4dd2955e62
     source: qompassai/network-template@a004534a49a4c6d8880b60beff9ace169b7ed422
+    family: template
+    freeze: c4e2e1b6e248ceaadce975ec41b6a413d0d02680595f020c5b20909c7ffb80e0
   - path: cells/nginx
     ref: 1cbfb50483480c20ff8130bb8b27b7e3aca26a6e
     source: qompassai/nginx@c952bd4419f0af00e401ace9ed3f6bd2e6c5000f
+    family: language
+    freeze: b46ea5670cf9e4435f3b976574a10e393b40b24b5bd5cfdc6a8fda187c65b2eb
   - path: cells/nginx-template
     ref: b9f56f76a4cd2021206f7153cf1c9beecde04d57
     source: qompassai/nginx-template@ae82a8282863c413eb03227ead2c49a97ec5ff9e
+    family: template
+    freeze: b478e605f0e068a60baf898ce683b5cd85c91b3564700f9655e47c52f06b21b0
   - path: cells/nuxtjs
     ref: 1cdee8fd02581fe6eec05da95d9ad01d16da4b18
     source: qompassai/nuxtjs@742b80be0e67d1f2604ed5573a313d214771aafb
+    family: language
+    freeze: 4d6d17e66144c9cd71c2d1bda320b438b1f9e9869dd9c694bb9653bad33a60cb
   - path: cells/obs-template
     ref: c406772062b4e2c2e4e192ae726e20e405c73588
     source: qompassai/obs-template@cf7656d0fcdac6ef8ed34e377174bd0d1120a16e
+    family: template
+    freeze: 21300ff14a1b3b82a9f93d5702dfb83c31b2d811da4dec0cdfff56fb1c38a631
   - path: cells/pam-template
     ref: 66c443db74d955a6a4ed9d7e4790ea0c4fc4658c
     source: qompassai/pam-template@f9f77a0a9cbc58a0103a6ae336455c551c176856
+    family: template
+    freeze: a53c9c4ac40ac3e8ef39b396b461b3ed91946ddc4a59e1812c9c04098674d791
   - path: cells/php
     ref: a4607a050803ea7b6e9b5a9c042d3095ffabfbd3
     source: qompassai/php@3c05fdf975812e90b3e84149c615fa9ce73de2c9
+    family: language
+    freeze: e54b1daf85d3f145228cbde1c2123bec7ac457a0ce2815127793ac39ff9410a8
   - path: cells/pipewire-template
     ref: 13763e7e485480d0f395c9bdbfac2fbaf4207891
     source: qompassai/pipewire-template@736be5712a6d72f483b888ad8e6d96d017d88759
+    family: template
+    freeze: e7fe16977b7671a26b96cabbd6192ef6b75743b7adb4c644f331faa37c7c9355
   - path: cells/psql-template
     ref: 2858d64e9890f7499c64eace77e124a471b89cb8
     source: qompassai/psql-template@d660ee464a65cbfbd90be139c6feb95ef74df8e8
+    family: template
+    freeze: fc03f9b7643500d11f9aef38984b202728e122a175a9bec307337750615a69e1
   - path: cells/pub_template
     ref: 10a0377f3911fa205474f2e156b5001c1d252edd
     source: qompassai/pub_template@762ab4a982682e133ebbef5a05c5006a4e267310
+    family: template
+    freeze: dae496a22fc14e153ebb000b85481497f2aa8d276c755e2d62ab83032fa14625
   - path: cells/python
     ref: fcabd880eb0f66a8e27e87aebe9b4d1357cbe59c
     source: qompassai/Python@f5a82146c92aa40daf11bf704bf6852913478a4e
+    family: language
+    freeze: 8000539c5153ffa89147cf16f6574cf6db5ee66d44e5ec0814aab014368b0a77
   - path: cells/qgo
     ref: a9c29b18c0f2f4823da191d061b73699cce0e8e8
     source: qompassai/qgo@079f977172ecf8be20daad88245308c0174a6534
+    family: language
+    freeze: 3e8469862bc6126ca84195e695355e17d1c39192f6214b3de9039cb327d44084
   - path: cells/qompass-template
     ref: 310d1260c48c066d1bad897bbb638d88ea02ec33
     source: qompassai/Qompass-Template@3751caf8bd23711bd96b5aae0249d415861dd929
+    family: template
+    freeze: f4d354e699a78824b7e63601d75758e4ac9b3a2677f66440e44a30e38599c708
   - path: cells/qtemplate
     ref: 58fae30c597741522567a5ad502398f6361eac20
     source: qompassai/qtemplate@f5950b7978bc1ec30eb8dffff95cf1b3dc2fe59f
+    family: template
+    freeze: 6b9880bdd6686e58f317b0fad88bde2168b96ad53d5d8b0d1a82405dba23a792
   - path: cells/rstemplate
     ref: c97db4e45b2f35121b265d87189a1aa28c59eada
     source: qompassai/rstemplate@8627a74b0ef4f45b37c7d8de0d1df1062bb114a0
+    family: language
+    freeze: c72a1a1eec73785ffcf0f4080edc6ce7b34c062a6b701b287b19b8de9338b8e7
   - path: cells/rtemplate
     ref: 185056f2ac3f3149e2e90637e5e491613ff673d6
     source: qompassai/rtemplate@a8be0c6249d060e509006942574a5f5b5e936a64
+    family: template
+    freeze: 2f9792d4a3974051b14634f447a1f17994bed2e8f02ef937106abec26f7d2cf4
   - path: cells/rust
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
+    family: language
+    freeze: e8317dca8b7ad85f82373c56e218d638e2bc8aea65b99e597d140dcdbe3bacc6
   - path: cells/salesforce-template
     ref: 4ffdaef2cc00955bb4150fb4c31e12c47d0e97c8
     source: qompassai/salesforce-template@ed7e22f8d5fff69fb0be55c203fd7f201ae8cb8f
+    family: template
+    freeze: 5c0530baf2cd2928e77e25e0d1377ef8cb14b53c84639cc33a0eb248e6e6aea6
   - path: cells/scala
     ref: e826eae31cbf230134ddc189cd60f502570b487b
     source: qompassai/scala@0f9af0c9fc9dbbf9c8f772266b53f5d07eee1037
+    family: language
+    freeze: 395d4f5ab4ad06c653a08e6e0aeb21ff1907b27d276f65a523b55c01745162ac
   - path: cells/shell
     ref: 268f711a117e3b9ecb56e0aed08a11e663f9d3a2
     source: qompassai/Shell@a674648d10ed591919f36988ca8345c32d082ae5
+    family: language
+    freeze: c680aeeb52d79289b944dc8a0a71269033a2667645208fe6bc5a3945c41789c4
   - path: cells/sqlite-template
     ref: f9f7f45c37c1de7efd3b8097f271cc68fe08dccb
     source: qompassai/sqlite-template@a1c16a30948087317921d7509cc43e8b9590551f
+    family: template
+    freeze: e2f75ac035799e8f3dde9ac8a4fd37ddbc70ebbaf942fb2d48276a49842d213e
   - path: cells/tauri-template
     ref: b0c02cea570b3c5dfa37750d39f226f24c284243
     source: qompassai/tauri-template@0b16efad345a44d55ddc63fa33cae4347e4c1a5f
+    family: template
+    freeze: e7bd14dac6815b7e5d31941485d30b6bdcf5c0ae9b571691b1112d3549df077a
   - path: cells/templates
     ref: 053963458f7a4363693fc609563919c346eec083
     source: qompassai/templates@6022968f1bc2d7d0eb9e01f333f74e66b180abe7
+    family: template
+    freeze: 08d88d7151977b4d5f3f21eaafc82efe6c6af0112c0bca281735cf9bac8d7a61
   - path: cells/terraform-template
     ref: 77e1e84605f3d92d49662e6c060b47aa28c6d682
     source: qompassai/terraform-template@c7898f65ffe8cbc33678a7adda2dede62d6ad970
+    family: template
+    freeze: ff206c5ffc9f8ad08cd548fa3b6d6b2a16a486ba49da529b163b6574c14ced27
   - path: cells/tor-template
     ref: d3d6d62d3f48026dc658449c6ef8b6e866a2fcbe
     source: qompassai/tor-template@b29cbd9db6298f4abcf0d03826fa5447ca1e02d5
+    family: template
+    freeze: 94c7a5f490fe7fbeac3750617081e9593262309ddb837206ef4a4b1bf219fd0b
   - path: cells/typescript
     ref: 5078c53018f8e988f70fc4fd773b793c6ecd2ac0
     source: qompassai/typescript@cb77051809601974623bce98811481e361756b62
+    family: language
+    freeze: a377c03e20a5bde8d01f9793b1f9cbf984c00846a1cc7d9aafbc78661ebed90e
   - path: cells/typescript-template
     ref: 7003178f9f89564f92c60ba706f0271ac84cfa41
     source: qompassai/typescript-template@757ae0e7b10fa06aa82c547b9817e85059da7ad2
+    family: template
+    freeze: 72ffe526b47d33cac37ef8e70266848bdc4046eb038263e927181471f6ee5e5a
   - path: cells/unreal-template
     ref: 9316fbb0026429d7fd2642d947c6f6fd072eabe1
     source: qompassai/unreal-template@9010ea0aa7c8c2c58587a79c651269b71ec1d0db
+    family: template
+    freeze: 0b53a1bc0bfdb1217fe8be83b07ff52046346604693c53065a15415d7baab13a
   - path: cells/valkey-template
     ref: d48874ec0720e6f8f2354c2df77041000d91ab75
     source: qompassai/valkey-template@671f4bc99356058bfdc84ea9072e0bffa4b750a2
+    family: template
+    freeze: b5a86a502fdcdadbefd57819401d91894d43176cf839e588675faff80190109f
   - path: cells/vite-template
     ref: 580d73b91f9d7b8ce9f293a2dd27f7de1710ec4b
     source: qompassai/vite-template@fd6543433b3099b175948c528583f0a5ce2dba87
+    family: template
+    freeze: 6afa700aee16c631f1772975ddb38c6fb7f8cca46cd5350a291bc128bd625bdd
   - path: cells/volta-template
     ref: 50f6b99e7d94b2b48b0f4d6441d914536a02604f
     source: qompassai/volta-template@b93b1a8dfc57564a25b1c0ab4e38b7a5a31e07f9
+    family: template
+    freeze: 0fee3ede74539eb052933013f3e9fde92797d0f7635c4afaa3b621580707f92b
   - path: cells/vulkan
     ref: 098ef20d7a18b0e85317056c9aa6d60ececb4fdc
     source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
+    family: language
+    freeze: 9f6f51e881e747ce6b950de33843bf0dc38fba3c0c56178ae9e74b5fd68fa51d
   - path: cells/vulkan-game-env
     ref: 9d30c2a5da26ad3f62d74accddf91ba1ed27a01d
     source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
+    family: template
+    freeze: 3055f2c9cd32cff4f71f4c1d0ef3e7165cc64fc69ad70463decffec518336c79
   - path: cells/vulkan-template
     ref: 9406c16dd3c6bccd1f2cba0a8dfe9de42efe4626
     source: qompassai/vulkan-template@0ee08d72e1875a2eef5eb3da72deb7bd38365a0d
+    family: template
+    freeze: 0f4ef3442e290181f858007663b90b6af5e50a11c626d3770e15569f1f7c5540
   - path: cells/vulkan-vkconfig
     ref: 51f411ec8625667be79cf96f4998ab1b6e2fe2ed
     source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
+    family: template
+    freeze: 59ec5ba538cd33622c021993457481b6089451c8dea44eee0912724c04fe5d54
   - path: cells/wasm
     ref: bd83026ce0bdf894eb8edfd3016a30b095685d54
     source: qompassai/wasm@7c950fda7c3c34b59a640f238397a8d8d9d5eda4
+    family: language
+    freeze: 2542ee2eef5e079eaa503b6b746fa3aa6e8e489f22969730ac9daf672d08f5d6
   - path: cells/wasm-template
     ref: f57c6ae93ac8101cfd57a932ef22d5d6ff27e8c0
     source: qompassai/wasm-template@7fdf861807ac04f3770b71e05c16f1b4a61be5dc
+    family: template
+    freeze: a47b4a42ce391b64f35910192587302181f0c8d4a49e3bf5f347e8143b977a16
   - path: cells/wayland-template
     ref: dbf0843bfde1b551a5d5937851b63b33b5b53180
     source: qompassai/wayland-template@df457c5f736e38900bc5edf9bcbfaad8bc978575
+    family: template
+    freeze: 9546727b3256b3580df49b09ee36cb2326cd781568ffea1cb62ff0dd46a7f6e3
   - path: cells/yaml
     ref: a0f6830f0a35d72b168ed4703e8bf544e8bd9150
     source: qompassai/yaml@2692b8a2094ddd28fd3a8e5c65983772aa4de17e
+    family: language
+    freeze: 9da6377d9d52cbac00af754407500887fc26d0a2dda118d4abf9fb8a6fac4265
   - path: cells/zig
     ref: 49f4ecb4aad0bb72d123556cf08b47c80d881479
     source: qompassai/Zig@35ea7451969a759fd808a586cea87e6fc3e9018c
+    family: language
+    freeze: 54ff23c69e8f0a0c58e86318c6ec7a7639fefdc571a170ecfe99a47f3faec119
   - path: cells/ztemplate
     ref: d4382464aae6fc67f2ac62e48cf6a75bbcdd8d82
     source: qompassai/ztemplate@932d5786973568dc0373ff001689e8a75fa1b7d3
+    family: template
+    freeze: 893ae82626387bf2fa53a55eabd1e96d0f8ffd0805fd84ac6ec75aef984e95a8
   - path: cells/witness-ledger
     ref: 9f17e3292b3d2daf2af7470b0d06acab7e14c578
     source: estate-authored harness-programme-20261207/TEMPLATE-SPEC.md §5 (T-LE-2)
+    family: harness
+    freeze: 02cdcb4c333a545907aa9bff95aed54075048941ad2d14f7730f6695b72b3648
   - path: cells/sfw-media-presets
     ref: 9f17e3292b3d2daf2af7470b0d06acab7e14c578
     source: estate-authored harness-programme-20261207/TEMPLATE-SPEC.md §8 (T-MQ-3)
+
+    family: harness
+    freeze: d6711ad21bf38cc57577bbd154cf1e23f3eff48f37892e53b68ff5f1d00dea4a
