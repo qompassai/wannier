@@ -58,3 +58,25 @@ templates migration programme, not with the tool build.
 ## License
 
 This repository is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for the full text. Vendored third-party components in this repository remain under their own licences, as noted in their respective directories.
+
+## The MCP face (0.2.0)
+
+`wannier serve` exposes the fold catalogue as an rmcp MCP server
+(modern era only, 2026-07-28; sessions open with `server/discover`,
+legacy `initialize` gets the designed `-32022` refusal). Five tools
+mirror boudoir's registry pattern on the SFW side:
+
+| tool                | what it does                                                        |
+|---------------------|---------------------------------------------------------------------|
+| `catalogue_list`    | list catalogue entries (freeze pins, families, pending slots)       |
+| `catalogue_get`     | one cell as a freeze-verified `wannier-cell/1` document             |
+| `template_validate` | validate a document, or an enrolled id, under the catalogue law    |
+| `template_resolve`  | render a cell against answers → `resolved-scaffold/1` plan          |
+| `template_enrol`    | provenance-gated, census-checked enrolment of a tree-standing cell  |
+
+The same catalogue core serves the hand surface:
+`wannier catalogue list|get|validate|resolve|enrol`. The full law —
+freeze definition, families, enrolment, refusal codes — is
+[docs/CATALOGUE.md](docs/CATALOGUE.md). The catalogue root is the
+directory holding `catalogue.yml` + `cells/`: `--root <dir>`,
+`$WANNIER_ROOT`, or the nearest ancestor that carries one.
