@@ -1,6 +1,7 @@
 import {
   AmbientLight,
   BoxGeometry,
+  Clock,
   Color,
   DirectionalLight,
   Mesh,
@@ -11,7 +12,6 @@ import {
   Scene,
   TorusKnotGeometry,
   WebGLRenderer,
-  Clock,
 } from "three";
 
 // Bounded scene contract: every numeric domain is named and clamped.
