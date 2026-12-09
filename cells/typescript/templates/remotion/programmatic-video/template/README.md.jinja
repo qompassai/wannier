@@ -1,0 +1,69 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+{% if license_kind == "MIT" %}[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE){% else %}[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE){% endif %}
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+A deterministic, code-authored video project built with
+[Remotion](https://www.remotion.dev/): every frame is a pure
+function of its frame number, rendered from React components.
+The starter composition is `TitleCard` — a kinetic title card
+(1280×720, 30 fps, 150 frames).
+
+## Develop
+
+```sh
+npm ci            # install exactly what the lockfile pins
+npm run dev       # Remotion Studio (preview + visual editing)
+```
+
+## Verify
+
+```sh
+npm run versions  # lockstep audit: all Remotion packages equal
+npm run typecheck
+npm run lint
+npm run build     # typecheck + composition listing
+```
+
+## Render
+
+```sh
+npm run render    # out/title-card.mp4 (h264, yuv420p)
+npm run still     # out/title-card.png at frame 60
+```
+
+Render settings of record (PNG frame capture, yuv420p, h264)
+live in `remotion.config.ts` — renders are reproducible from
+the repo alone; do not override them with ad-hoc CLI flags.
+
+## Determinism rules
+
+- `random(seed)` only — never `Math.random()`.
+- The frame is the only clock: no wall-clock reads, no CSS
+  animations, no timer-driven motion.
+- Assets live in `public/`, referenced with `staticFile()`,
+  loaded through the Remotion media components. No remote
+  assets, no CDN.
+
+## Licence
+
+This project's code: see `LICENSE`. The Remotion framework
+itself is under the Remotion License (free for individuals
+and organisations with up to 3 people, commercial use
+included; a Company License is required above that) — a
+separate instrument from this project's own licence.
