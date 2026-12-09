@@ -10,13 +10,13 @@
 // statics) and forbidding it at the crate root fails the build
 // (E0453). The only hand-written `unsafe` in this crate is the
 // `#[unsafe(no_mangle)]` attribute the Android entry point requires.
+use slint::ComponentHandle;
+
 slint::include_modules!();
 
 /// Advance the counter by one, saturating at `i32::MAX`.
 /// The counter's only transition; saturation is the contract.
-pub fn next_counter(current: i32) -> i32 {
-    current.saturating_add(1)
-}
+pub fn next_counter(current: i32) -> i32 { current.saturating_add(1) }
 
 /// Construct the hello window and wire its callbacks to the core.
 pub fn create_app() -> Result<AppWindow, slint::PlatformError> {

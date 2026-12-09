@@ -19,12 +19,15 @@ fn hello_property_and_one_interaction() {
     assert_eq!(ui.get_greeting(), "Hello from Slint");
     assert_eq!(ui.get_counter(), 0);
 
-    let buttons = i_slint_backend_testing::ElementHandle::find_by_accessible_label(
-        &ui,
-        "Increment",
-    );
+    let buttons: Vec<_> =
+        i_slint_backend_testing::ElementHandle::find_by_accessible_label(&ui, "Increment")
+            .collect();
     assert_eq!(buttons.len(), 1, "exactly one Increment button");
     buttons[0].invoke_accessible_default_action();
 
-    assert_eq!(ui.get_counter(), 1, "one activation advances the counter once");
+    assert_eq!(
+        ui.get_counter(),
+        1,
+        "one activation advances the counter once"
+    );
 }

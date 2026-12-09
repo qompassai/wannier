@@ -26,9 +26,7 @@ slint::include_modules!();
 /// The counter is document state; this function is its only
 /// transition. Saturation (not wrapping, not panic) is the contract:
 /// a counter that cannot advance stays at its maximum.
-pub fn next_counter(current: i32) -> i32 {
-    current.saturating_add(1)
-}
+pub fn next_counter(current: i32) -> i32 { current.saturating_add(1) }
 
 /// Construct the hello window and wire its callbacks to the core.
 ///
