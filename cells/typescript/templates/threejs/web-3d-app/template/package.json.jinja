@@ -1,0 +1,28 @@
+{
+  "name": "{{ project_name }}",
+  "version": "0.1.0",
+  "description": "{{ project_description }}",
+  "license": "{{ license_kind }}",
+  "author": "Qompass AI",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome ci ."
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
