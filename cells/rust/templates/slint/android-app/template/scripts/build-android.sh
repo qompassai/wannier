@@ -4,7 +4,9 @@
 #
 # Layouts supported (auto-detected, override with BUILD_LAYOUT):
 #   cargo-apk  — pure-Rust app: [package.metadata.android] in Cargo.toml
-#                (e.g. Bevy games). Produces target/release/apk/<slug>.apk
+#                (the bare table or its sub-tables, e.g.
+#                [package.metadata.android.application]).
+#                Produces target/release/apk/<slug>.apk
 #   gradle     — Rust core + Gradle shell: <dir>/android/gradlew present.
 #                Builds .so via cargo-ndk, copies into jniLibs, runs Gradle.
 #
@@ -64,7 +66,7 @@ fail() { echo "✗ $*" >&2; exit 1; }
 # --- layout detection ------------------------------------------------------
 detect_layout() {
     if [ -n "${BUILD_LAYOUT:-}" ]; then echo "$BUILD_LAYOUT"; return; fi
-    if [ -n "${CARGO_APK_MANIFEST:-}" ] || grep -rl '^\[package\.metadata\.android\]' \
+    if [ -n "${CARGO_APK_MANIFEST:-}" ] || grep -rlE '^\[package\.metadata\.android(\]|\.)' \
         --include=Cargo.toml "$ROOT" 2>/dev/null | head -1 | grep -q .; then
         echo "cargo-apk"; return
     fi
@@ -86,9 +88,9 @@ need() { command -v "$1" >/dev/null 2>&1 || fail "$1 not found"; }
 case "$LAYOUT" in
 cargo-apk)
     need cargo
-    MANIFEST="${CARGO_APK_MANIFEST:-$(grep -rl '^\[package\.metadata\.android\]' \
+    MANIFEST="${CARGO_APK_MANIFEST:-$(grep -rlE '^\[package\.metadata\.android(\]|\.)' \
         --include=Cargo.toml "$ROOT" 2>/dev/null | head -1)}"
-    [ -n "$MANIFEST" ] || fail "cargo-apk layout but no [package.metadata.android] found"
+    [ -n "$MANIFEST" ] || fail "cargo-apk layout but no [package.metadata.android] (or sub-tables) found"
     command -v cargo-apk >/dev/null 2>&1 || {
         step "cargo-apk missing — would install: cargo install cargo-apk"
         [ "$DRY_RUN" -eq 1 ] || cargo install cargo-apk
@@ -153,7 +155,7 @@ gradle)
     fi
     ;;
 *)
-    fail "cannot detect build layout. Set BUILD_LAYOUT=cargo-apk|gradle, or add [package.metadata.android] / gradlew"
+    fail "cannot detect build layout. Set BUILD_LAYOUT=cargo-apk|gradle, or add [package.metadata.android] (or its sub-tables) / gradlew"
     ;;
 esac
 
