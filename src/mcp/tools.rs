@@ -72,6 +72,21 @@ fn opt_object(args: &Map<String, Value>, field: &str) -> Result<Map<String, Valu
 }
 
 fn catalogue_list(store: &Store, args: &Map<String, Value>) -> ToolResult {
+    let view = match args.get("mode") {
+        None | Some(Value::Null) => crate::catalogue::ListView::Index,
+        Some(Value::String(m)) if m == "index" => crate::catalogue::ListView::Index,
+        Some(Value::String(m)) if m == "full" => crate::catalogue::ListView::Full,
+        Some(Value::String(m)) => {
+            return Err(Failure::params(format!(
+                "unknown mode `{m}`; modes are: index, full"
+            )));
+        }
+        Some(_) => {
+            return Err(Failure::params(
+                "argument `mode` must be a string".to_string(),
+            ));
+        }
+    };
     let family = match args.get("family") {
         None | Some(Value::Null) => None,
         Some(v) => {
@@ -87,7 +102,7 @@ fn catalogue_list(store: &Store, args: &Map<String, Value>) -> ToolResult {
             Some(f)
         }
     };
-    Ok(store.list(family)?)
+    Ok(store.list(family, view)?)
 }
 
 fn catalogue_get(store: &Store, args: &Map<String, Value>) -> ToolResult {

@@ -9,7 +9,7 @@ use serde_json::{json, Map, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;
-use wannier::catalogue::{cell_files, freeze_of_manifest, validate_document, Store};
+use wannier::catalogue::{cell_files, freeze_of_manifest, validate_document, ListView, Store};
 use wannier::error::WnrError;
 
 // ------------------------------------------------------------ fixtures
@@ -117,9 +117,33 @@ fn code(err: &WnrError) -> &'static str {
 fn list_and_get_round_trip() {
     let (_tmp, root) = fixture();
     let store = Store::load(&root).unwrap();
-    let all = store.list(None).unwrap();
+    let all = store.list(None, ListView::Full).unwrap();
     assert_eq!(all["count"], json!(4));
-    let langs = store.list(Some("language")).unwrap();
+    assert!(all.get("mode").is_none(), "full view carries no mode key");
+    // S2 (CCR study, 2026-12-08): the index view is the
+    // compact routing projection — identity fields only,
+    // and an index id resolves through get_document with
+    // matching identity (negative control).
+    let index = store.list(None, ListView::Index).unwrap();
+    assert_eq!(index["mode"], json!("index"));
+    assert_eq!(index["count"], json!(4));
+    let index_entries = index["entries"].as_array().unwrap();
+    for e in index_entries {
+        for key in ["id", "family", "format", "content_label", "status"] {
+            assert!(e.get(key).is_some(), "index entry missing {key}: {e}");
+        }
+        for key in ["sha256", "provenance", "pending_source"] {
+            assert!(e.get(key).is_none(), "index entry carries {key}: {e}");
+        }
+    }
+    let probe = index_entries
+        .iter()
+        .find(|e| e["status"] == json!("enrolled"))
+        .expect("an enrolled entry in the index");
+    let (got_entry, _doc) = store.get_document(probe["id"].as_str().unwrap()).unwrap();
+    assert_eq!(got_entry.id, probe["id"].as_str().unwrap());
+    assert_eq!(got_entry.family, probe["family"].as_str().unwrap());
+    let langs = store.list(Some("language"), ListView::Full).unwrap();
     assert_eq!(langs["count"], json!(2)); // demo-lang + the pending slot
     let (entry, doc) = store.get_document("cells/demo-lang").unwrap();
     assert_eq!(entry.family, "language");
@@ -190,7 +214,10 @@ fn enrol_fresh_and_fulfil_pending() {
     store.get_document("cells/demo-new").unwrap();
     store.get_document("cells/demo-pending").unwrap();
     let reloaded = Store::load(&root).unwrap();
-    assert_eq!(reloaded.list(None).unwrap()["count"], json!(5));
+    assert_eq!(
+        reloaded.list(None, ListView::Full).unwrap()["count"],
+        json!(5)
+    );
     reloaded.census().unwrap();
 }
 
@@ -270,7 +297,10 @@ fn enrol_refuses_label_provenance_duplicate() {
     assert_eq!(code(&err), "WNR-DUPLICATE");
     // None of the refusals wrote anything.
     let reloaded = Store::load(&root).unwrap();
-    assert_eq!(reloaded.list(None).unwrap()["count"], json!(4));
+    assert_eq!(
+        reloaded.list(None, ListView::Full).unwrap()["count"],
+        json!(4)
+    );
 }
 
 #[test]
@@ -342,7 +372,7 @@ fn real_catalogue_pins_match() {
     let store = Store::load(&root).unwrap();
     assert_eq!(store.entries().len(), 83);
     store.census().unwrap();
-    let listed = store.list(None).unwrap();
+    let listed = store.list(None, ListView::Full).unwrap();
     assert_eq!(listed["count"], json!(83));
     // Spot-check one document end to end.
     let (_entry, doc) = store.get_document("cells/rust").unwrap();

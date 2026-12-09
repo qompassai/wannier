@@ -301,6 +301,29 @@ impl Entry {
             "pending_source": self.pending_source,
         })
     }
+
+    /// The index-view projection: identity + routing fields
+    /// only (no freeze hash, no provenance). The full entry
+    /// stays one `catalogue_get` away.
+    pub fn index(&self) -> Value {
+        json!({
+            "id": self.id,
+            "family": self.family,
+            "format": self.format(),
+            "content_label": self.content_label,
+            "status": self.status,
+        })
+    }
+}
+
+/// Which `catalogue_list` view a caller asked for.
+/// `Index` is the default everywhere (MCP tool and CLI):
+/// the compact routing view. `Full` is the historical
+/// summary listing, byte-for-byte unchanged.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ListView {
+    Index,
+    Full,
 }
 
 fn yaml_str(m: &serde_yaml::Mapping, key: &str) -> Option<String> {
@@ -425,8 +448,10 @@ impl Store {
         self.root.join(&entry.id)
     }
 
-    /// `catalogue_list`: summaries, optionally family-filtered.
-    pub fn list(&self, family: Option<&str>) -> WnrResult<Value> {
+    /// `catalogue_list`: the index view by default, the
+    /// full summaries under `ListView::Full`; optionally
+    /// family-filtered.
+    pub fn list(&self, family: Option<&str>, view: ListView) -> WnrResult<Value> {
         if let Some(f) = family {
             if !FAMILIES.contains(&f) {
                 return Err(WnrError::field(format!(
@@ -435,13 +460,20 @@ impl Store {
                 )));
             }
         }
-        let entries: Vec<Value> = self
+        let filtered = self
             .entries
             .iter()
-            .filter(|e| family.is_none_or(|f| e.family == f))
-            .map(Entry::summary)
-            .collect();
-        Ok(json!({"count": entries.len(), "entries": entries}))
+            .filter(|e| family.is_none_or(|f| e.family == f));
+        match view {
+            ListView::Full => {
+                let entries: Vec<Value> = filtered.map(Entry::summary).collect();
+                Ok(json!({"count": entries.len(), "entries": entries}))
+            }
+            ListView::Index => {
+                let entries: Vec<Value> = filtered.map(Entry::index).collect();
+                Ok(json!({"count": entries.len(), "mode": "index", "entries": entries}))
+            }
+        }
     }
 
     /// Fetch one entry's document, freeze-verified against

@@ -106,10 +106,13 @@ enum Cmd {
 
 #[derive(Subcommand)]
 enum CatCmd {
-    /// List catalogue entries; optional family filter.
+    /// List catalogue entries (index view by default;
+    /// --full for the full summaries); optional family filter.
     List {
         #[arg(long)]
         family: Option<String>,
+        #[arg(long)]
+        full: bool,
     },
     /// Fetch one enrolled cell document, freeze-verified.
     Get { id: String },
@@ -322,7 +325,16 @@ fn catalogue_cmd(root: Option<PathBuf>, op: CatCmd) -> Result<u8, wannier::Werr>
     let root = catalogue::find_root(root.as_deref()).map_err(wnr)?;
     let mut store = Store::load(&root).map_err(wnr)?;
     let payload = match op {
-        CatCmd::List { family } => store.list(family.as_deref()).map_err(wnr)?,
+        CatCmd::List { family, full } => store
+            .list(
+                family.as_deref(),
+                if full {
+                    catalogue::ListView::Full
+                } else {
+                    catalogue::ListView::Index
+                },
+            )
+            .map_err(wnr)?,
         CatCmd::Get { id } => {
             let (entry, document) = store.get_document(&id).map_err(wnr)?;
             serde_json::json!({
