@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/publish/build-android.sh — build the Android release artifacts.
+# scripts/build-android.sh — build the Android release artifacts.
 # One task: build. Nothing else. See README.md for the pipeline.
 #
 # Layouts supported (auto-detected, override with BUILD_LAYOUT):
@@ -22,7 +22,7 @@
 # Usage: build-android.sh [apk|aab|both] [--dry-run]
 #   --dry-run: validate tools/env and print exactly what would run. Changes nothing.
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 MODE="apk"
 DRY_RUN=0
