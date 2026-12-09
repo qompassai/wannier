@@ -25,7 +25,7 @@ export const SeededParticles: React.FC = () => {
         const opacity = 0.2 + 0.6 * (0.5 + 0.5 * Math.sin(frame * 0.08 + particle.phase));
         return (
           <div
-            key={i}
+            key={`${particle.x}:${particle.y}`}
             style={{
               position: 'absolute',
               left: particle.x,

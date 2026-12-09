@@ -37,7 +37,7 @@ export const CaptionTrack: React.FC<{captions: Caption[]}> = ({captions}) => {
     >
       {page.tokens.map((token, i) => (
         <span
-          key={i}
+          key={`${token.fromMs}:${token.text}`}
           style={{color: currentMs >= token.fromMs && currentMs < token.toMs ? '#ffd84d' : 'white'}}
         >
           {token.text}

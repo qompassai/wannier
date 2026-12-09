@@ -70,7 +70,7 @@ export const TitleCard: React.FC = () => {
         const twinkle = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(frame * 0.1 + spark.phase));
         return (
           <div
-            key={i}
+            key={`${spark.x}:${spark.y}`}
             style={{
               position: 'absolute',
               left: spark.x,
