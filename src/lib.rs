@@ -6,8 +6,11 @@
 //! (sorted keys), and git interaction shells out to the system git.
 
 pub mod answers;
+pub mod catalogue;
 pub mod config;
+pub mod error;
 pub mod gitx;
+pub mod mcp;
 pub mod ops;
 pub mod render;
 pub mod report;
