@@ -1,0 +1,45 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A self-contained Three.js 3D web application: TypeScript (strict) +
+Three.js + Vite. Every dependency is pinned exactly in `package.json`
+and installed from the committed `package-lock.json` — there is **no
+runtime CDN**; the built `dist/` directory is static and servable
+as-is.
+
+## Develop
+
+```sh
+npm ci            # install exactly what the lockfile pins
+npm run dev       # Vite dev server
+npm run typecheck # tsc --noEmit under the strict profile
+npm run lint      # Biome CI check
+npm run build     # typecheck + production build into dist/
+npm run preview   # serve the built dist/ locally
+```
+
+Or enter the Nix dev shell first (`nix develop`) for Node.js 22.
+
+## The scene contract
+
+`src/main.ts` builds a renderer, a perspective camera, ambient + key
+lighting with shadows, and two lit meshes over a ground plane. The
+animation loop clamps its frame delta, resize handling keeps the
+camera aspect and renderer size in sync, and all resources are
+disposed on `pagehide`.
+
+- After the **first frame actually renders**, the page sets
+  `document.documentElement.dataset.threeReady = "true"` and updates
+  the `#status` line to "Scene ready."
+- Startup failures are written to the `#error` element (via
+  `textContent`) and set `dataset.threeError = "true"`.
+
+## Release
+
+This package is `private` by default. To publish, remove `private`,
+set the version, and dry-run first: `npm publish --dry-run`.
+
+## License
+
+{{ license_kind }} — see `LICENSE`.
