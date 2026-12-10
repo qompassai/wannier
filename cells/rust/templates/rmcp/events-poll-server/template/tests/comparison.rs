@@ -1,6 +1,6 @@
 
 //! Comparison harness: plain whole-state read vs Events poll.
-use rmcp_events_poll_server::{plain_latest, Log};
+use events_core::{plain_latest, Log};
 
 #[test]
 fn comparison_plain_vs_events_poll() {
