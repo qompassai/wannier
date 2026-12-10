@@ -1,7 +1,7 @@
 
 //! Comparison harness: loose-directory distribution (plain) vs
 //! the MCPB bundle add-on for the same server.
-use mcpb_bundle_packaging::{plain_loose_dir, required_layout, validate_manifest};
+use mcpb_core::{plain_loose_dir, required_layout, validate_manifest};
 
 #[test]
 fn comparison_plain_vs_mcpb() {
