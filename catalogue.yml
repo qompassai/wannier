@@ -256,3 +256,5 @@ cells:
     ref: 46c7dc5f68c0f1f64f8a10c5db3bb126ea77ec6b
   - path: cells/go/templates/none/api-service
     ref: c9138cf1f58a6f8d1f747fcb072a492b867a3a16
+  - path: cells/typescript/templates/threejs/fleet-section-tour
+    ref: dc6436dfb0fe7518335de53d980866b15e4936e3

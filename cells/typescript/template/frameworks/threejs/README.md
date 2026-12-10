@@ -18,6 +18,11 @@
   in qompassai/wannier — strict TypeScript + Vite, exact pins,
   committed lockfile, gated snippets and a headless ready-marker
   smoke.
+- **Section-tour cell:** `cells/typescript/templates/threejs/fleet-section-tour`
+  in qompassai/wannier — the chaptered, scroll-scrubbed variant:
+  four vignettes on one eased camera path, scene state a pure
+  function of progress, intent ribbon, scan-mode inversion, and a
+  hotspot/callout annotation layer, on the same pins and gates.
 - **STACK-FIT:** no cell in STACK-FIT (the frameworks-research set
   carried no three.js file; this entry is the fresh record).
 

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ project_name }}</title>
+    <meta name="description" content="{{ project_description }}" />
+    <style>
+      :root {
+        --bg: #e8edf5;
+        --ink: #0a1633;
+        --accent: #2b50e0;
+        --clay: #eef1f6;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, sans-serif;
+        overflow: hidden;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+      }
+      #app canvas {
+        display: block;
+      }
+      #fade {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #typecol {
+        position: fixed;
+        left: 2.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 21rem;
+        max-width: 38vw;
+        pointer-events: none;
+      }
+      #typecol.swap {
+        animation: copyfade 0.45s ease;
+      }
+      @keyframes copyfade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      #kicker {
+        margin: 0 0 0.75rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      #headline {
+        margin: 0 0 1rem;
+        font-size: 2.6rem;
+        line-height: 1.05;
+        font-weight: 800;
+      }
+      #body {
+        margin: 0 0 1.5rem;
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+      .cta-button {
+        pointer-events: auto;
+        border: 2px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        padding: 0.6rem 1.2rem;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .cta-button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      #chrome {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 2.5rem;
+      }
+      #chrome .spacer {
+        flex: 1;
+      }
+      .nav-button {
+        width: 2.6rem;
+        height: 2.6rem;
+        border-radius: 50%;
+        border: 2px solid var(--ink);
+        background: var(--clay);
+        color: var(--ink);
+        font-size: 1.1rem;
+        cursor: pointer;
+      }
+      #pills {
+        display: flex;
+        gap: 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .pill {
+        border: 1.5px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .pill.active {
+        background: var(--ink);
+        color: var(--clay);
+      }
+      .pill.scan {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      #hotspots {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      .hotspot {
+        position: absolute;
+        width: 1.7rem;
+        height: 1.7rem;
+        margin: -0.85rem 0 0 -0.85rem;
+        border-radius: 50%;
+        border: 2px solid var(--accent);
+        background: rgba(238, 241, 246, 0.85);
+        color: var(--accent);
+        font-weight: 800;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      .hotspot.active {
+        background: var(--accent);
+        color: #ffffff;
+      }
+      #callout {
+        position: fixed;
+        right: 2.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 19rem;
+        max-width: 36vw;
+        background: var(--clay);
+        border: 1.5px solid var(--ink);
+        border-radius: 1rem;
+        padding: 1.25rem 1.25rem 1rem;
+        box-shadow: 0 18px 40px rgba(10, 22, 51, 0.18);
+      }
+      #callout-label {
+        margin: 0 2rem 0.5rem 0;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      #callout-body {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+      #callout-close {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.8rem;
+        border: none;
+        background: transparent;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: var(--ink);
+      }
+      body.scan {
+        --ink: #e8edf5;
+        --clay: #0a1c3f;
+      }
+      body.scan #kicker {
+        color: #7fd8ff;
+      }
+      body.scan #callout {
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      }
+      #status {
+        position: fixed;
+        right: 1rem;
+        top: 1rem;
+        margin: 0;
+        font-size: 0.8rem;
+        opacity: 0.7;
+      }
+      #error {
+        position: fixed;
+        left: 1rem;
+        top: 1rem;
+        max-width: 32rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid #b3261e;
+        border-radius: 0.5rem;
+        background: #fbeae8;
+        color: #5f1410;
+        white-space: pre-wrap;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app" aria-label="{{ project_description }}"></main>
+    <div id="fade" aria-hidden="true"></div>
+
+    <section id="typecol" aria-live="polite">
+      <p id="kicker"></p>
+      <h1 id="headline"></h1>
+      <p id="body"></p>
+      <button id="cta" class="cta-button" type="button"></button>
+    </section>
+
+    <div id="hotspots">
+      <button id="hotspot-0" class="hotspot" type="button" hidden aria-label="Hotspot 1">1</button>
+      <button id="hotspot-1" class="hotspot" type="button" hidden aria-label="Hotspot 2">2</button>
+      <button id="hotspot-2" class="hotspot" type="button" hidden aria-label="Hotspot 3">3</button>
+    </div>
+
+    <aside id="callout" hidden>
+      <p id="callout-label"></p>
+      <p id="callout-body"></p>
+      <button id="callout-close" type="button" aria-label="Close callout">×</button>
+    </aside>
+
+    <nav id="chrome" aria-label="Tour chapters">
+      <button id="prev" class="nav-button" type="button" aria-label="Previous chapter">‹</button>
+      <button id="next" class="nav-button" type="button" aria-label="Next chapter">›</button>
+      <ul id="pills">
+        <li><button id="pill-0" class="pill" type="button">The Medallion</button></li>
+        <li><button id="pill-1" class="pill" type="button">The Harbour</button></li>
+        <li><button id="pill-2" class="pill" type="button">The Census</button></li>
+        <li><button id="pill-3" class="pill" type="button">The Gate</button></li>
+      </ul>
+      <span class="spacer"></span>
+      <button id="primary-cta" class="cta-button primary" type="button"></button>
+    </nav>
+
+    <p id="status">Starting…</p>
+    <p id="error" role="alert" hidden></p>
+    <noscript>This application requires JavaScript and WebGL.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
