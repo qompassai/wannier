@@ -138,39 +138,25 @@ impl App {
     }
 
     /// The board's items, in display order.
-    pub fn items(&self) -> &[Item] {
-        &self.items
-    }
+    pub fn items(&self) -> &[Item] { &self.items }
 
     /// The selected row index, if the board is non-empty.
-    pub fn selected(&self) -> Option<usize> {
-        self.list_state.selected()
-    }
+    pub fn selected(&self) -> Option<usize> { self.list_state.selected() }
 
     /// Progress in percent, 0..=[`PROGRESS_MAX`].
-    pub fn progress(&self) -> u16 {
-        self.progress
-    }
+    pub fn progress(&self) -> u16 { self.progress }
 
     /// Ticks since start (one per event-loop timeout).
-    pub fn ticks(&self) -> u64 {
-        self.ticks
-    }
+    pub fn ticks(&self) -> u64 { self.ticks }
 
     /// Whether a quit key has been pressed.
-    pub fn should_quit(&self) -> bool {
-        self.should_quit
-    }
+    pub fn should_quit(&self) -> bool { self.should_quit }
 
     /// The current spinner frame.
-    pub fn spinner(&self) -> char {
-        SPINNER[(self.ticks as usize) % SPINNER.len()]
-    }
+    pub fn spinner(&self) -> char { SPINNER[(self.ticks as usize) % SPINNER.len()] }
 
     /// Advance time by one tick (the event loop's timeout beat).
-    pub fn tick(&mut self) {
-        self.ticks += 1;
-    }
+    pub fn tick(&mut self) { self.ticks += 1; }
 
     /// Apply one key event.
     ///
@@ -190,7 +176,10 @@ impl App {
             KeyCode::Char('k') | KeyCode::Up => self.select_previous(),
             KeyCode::Char(' ') | KeyCode::Enter => self.toggle_selected(),
             KeyCode::Char('+') | KeyCode::Right => {
-                self.progress = self.progress.saturating_add(PROGRESS_STEP).min(PROGRESS_MAX);
+                self.progress = self
+                    .progress
+                    .saturating_add(PROGRESS_STEP)
+                    .min(PROGRESS_MAX);
             }
             KeyCode::Char('-') | KeyCode::Left => {
                 self.progress = self.progress.saturating_sub(PROGRESS_STEP);
@@ -285,7 +274,10 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
         Some(item) => vec![
             Line::from(vec![
                 Span::raw("Selected: "),
-                Span::styled(item.label.clone(), Style::default().add_modifier(Modifier::BOLD)),
+                Span::styled(
+                    item.label.clone(),
+                    Style::default().add_modifier(Modifier::BOLD),
+                ),
             ]),
             Line::from(format!(
                 "State: {}",
@@ -308,9 +300,7 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
 mod tests {
     use super::*;
 
-    fn key(code: KeyCode) -> KeyEvent {
-        KeyEvent::new(code, KeyModifiers::NONE)
-    }
+    fn key(code: KeyCode) -> KeyEvent { KeyEvent::new(code, KeyModifiers::NONE) }
 
     fn board(labels: &[&str]) -> App {
         App::new(labels.iter().map(|label| Item::new(*label)).collect()).unwrap()
@@ -445,14 +435,17 @@ mod tests {
 
     #[test]
     fn a_list_at_the_bound_is_accepted() {
-        let items: Vec<Item> = (0..MAX_ITEMS).map(|i| Item::new(format!("item {i}"))).collect();
+        let items: Vec<Item> = (0..MAX_ITEMS)
+            .map(|i| Item::new(format!("item {i}")))
+            .collect();
         assert!(App::new(items).is_ok());
     }
 
     #[test]
     fn a_list_over_the_bound_is_refused_whole() {
-        let items: Vec<Item> =
-            (0..=MAX_ITEMS).map(|i| Item::new(format!("item {i}"))).collect();
+        let items: Vec<Item> = (0..=MAX_ITEMS)
+            .map(|i| Item::new(format!("item {i}")))
+            .collect();
         assert_eq!(
             App::new(items).unwrap_err(),
             AppError::TooManyItems {
