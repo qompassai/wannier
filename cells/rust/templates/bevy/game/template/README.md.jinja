@@ -1,0 +1,67 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{% if license_kind == "MIT" %}MIT{% else %}Apache--2.0{% endif %}-blue.svg)](LICENSE)
+
+<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/{{ "{{VERSIONS_INCLUDED}}" }}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/total)](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{ "{{OWNER}}" }}&repo={{ "{{REPO}}" }}&label=Visitors&color=blue)](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Top language](https://img.shields.io/github/languages/top/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Languages](https://img.shields.io/github/languages/count/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Latest release](https://img.shields.io/github/v/release/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+
+**Versions included:** {{ "{{VERSIONS_INCLUDED}}" }} · [all releases](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+-->
+
+**Versions included:** Bevy 0.20.1 · Rust toolchain per `rust-toolchain`
+
+A minimal-but-real Bevy 2D game: Rust + Bevy `=0.20.1` (exact pin,
+committed `Cargo.lock`). A windowed scene with a keyboard-steered
+player sprite and a free-moving orb that bounces off the playfield
+walls — real ECS code (components, systems, a plugin), no stubs.
+
+Bevy's dependency surface is trimmed: `default-features = false`
+with only `default_app`, `default_platform`, and `2d_bevy_render`
+enabled — the 3D, UI, and audio stacks are not compiled. See
+`Cargo.toml` for the full trim note.
+
+## Develop
+
+```sh
+cargo build --locked   # build exactly what the lockfile pins
+cargo run --locked     # open the window: arrows / WASD steer, the orb bounces
+cargo test --locked    # headless ECS tests (no window needed)
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+```
+
+Or enter the Nix dev shell first (`nix develop`) for the pinned
+toolchain plus the window/render system libraries.
+
+## The game contract
+
+- `src/main.rs` is the composition root: `DefaultPlugins` (with the
+  window titled `{{ project_name }}`) plus `GamePlugin`.
+- `src/game.rs` owns the game: `setup` spawns a `Camera2d`, the
+  `Player` sprite, and the `Orb` with a `Velocity`. `move_player`
+  steers with the arrow keys / WASD and clamps inside the
+  playfield; `move_orb` + `bounce_orb` keep the orb in play.
+- Every frame delta is clamped to `MAX_FRAME_DELTA_SECONDS`
+  (0.05 s), so a stalled frame cannot teleport an entity.
+- The tests are the headless smoke: they build the app with
+  `MinimalPlugins` (no window, no renderer), step real schedules,
+  and assert the spawn contract and the bounce invariant.
+
+## Release
+
+Dry-run first: `cargo publish --dry-run` (the publish cue of
+record; wannier never publishes).
+
+## License
+
+{{ license_kind }} — see `LICENSE`.

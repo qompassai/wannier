@@ -1,0 +1,23 @@
+//! Entry point: build the Bevy app with the default plugin group
+//! (window, renderer, input, assets) plus this game's own plugin,
+//! and run it. All game logic lives in `game.rs`; this file is the
+//! composition root only.
+
+mod game;
+
+use bevy::prelude::*;
+use game::GamePlugin;
+
+fn main() {
+    App::new()
+        .add_plugins(DefaultPlugins.set(WindowPlugin {
+            primary_window: Some(Window {
+                title: "{{ project_name }}".to_string(),
+                resolution: (960, 720).into(),
+                ..default()
+            }),
+            ..default()
+        }))
+        .add_plugins(GamePlugin)
+        .run();
+}
