@@ -10,7 +10,10 @@
 #   gradle     — Rust core + Gradle shell: <dir>/android/gradlew present.
 #                Builds .so via cargo-ndk, copies into jniLibs, runs Gradle.
 #
-# Modes: apk (unsigned release, F-Droid) | aab (Play bundle) | both
+# Modes: apk (release APK; signed with the configured keystore, or a
+# generated local development keystore when none is configured —
+# see the signing block in the cargo-apk branch) | aab (Play
+# bundle) | both
 # Env (all optional, sane defaults; override as needed):
 #   JAVA_HOME, ANDROID_HOME / ANDROID_SDK_ROOT, ANDROID_NDK_HOME / ANDROID_NDK_ROOT / NDK_HOME
 #   ANDROID_API_LEVEL (minSdk for the native build; default 26)
@@ -95,6 +98,40 @@ cargo-apk)
         step "cargo-apk missing — would install: cargo install cargo-apk"
         [ "$DRY_RUN" -eq 1 ] || cargo install cargo-apk
     }
+    # cargo-apk 0.10+ refuses to emit a release APK without signing
+    # configuration. A template cannot ship a real keystore, so when
+    # neither the manifest nor the environment configures one, fall
+    # back to a generated LOCAL DEVELOPMENT keystore (the Android
+    # debug-key convention: $ROOT/.android/debug.keystore, alias
+    # androiddebugkey, password "android" — public credentials for a
+    # throwaway local key, gitignored via the template .gitignore).
+    # Loud by design: an APK signed this way is for local installs
+    # only, never distribution. Configure a real key via
+    # [package.metadata.android.signing.release] in Cargo.toml or
+    # CARGO_APK_RELEASE_KEYSTORE / CARGO_APK_RELEASE_KEYSTORE_PASSWORD
+    # in the environment.
+    if ! grep -qE '^\[package\.metadata\.android\.signing\.' "$MANIFEST" \
+        && [ -z "${CARGO_APK_RELEASE_KEYSTORE:-}" ]; then
+        KS="$ROOT/.android/debug.keystore"
+        if [ "$DRY_RUN" -eq 1 ]; then
+            step "no release keystore configured — would generate a local development keystore at $KS"
+        else
+            if [ ! -f "$KS" ]; then
+                KEYTOOL="${JAVA_HOME:+$JAVA_HOME/bin/keytool}"
+                { [ -n "$KEYTOOL" ] && [ -x "$KEYTOOL" ]; } || KEYTOOL=keytool
+                need "$KEYTOOL"
+                step "no release keystore configured — generating a local development keystore at $KS"
+                mkdir -p "$(dirname "$KS")"
+                "$KEYTOOL" -genkeypair -keystore "$KS" -storepass android \
+                    -alias androiddebugkey -keypass android -keyalg RSA \
+                    -keysize 2048 -validity 10000 \
+                    -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+            fi
+            export CARGO_APK_RELEASE_KEYSTORE="$KS"
+            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="${CARGO_APK_RELEASE_KEYSTORE_PASSWORD:-android}"
+            echo "⚠ signing with the LOCAL DEVELOPMENT keystore ($KS) — local installs only, NOT for distribution" >&2
+        fi
+    fi
     step "cargo apk build --release --manifest-path $MANIFEST"
     run cargo apk build --release --manifest-path "$MANIFEST"
     APK_DIR="$(dirname "$MANIFEST")/target/release/apk"
