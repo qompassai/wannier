@@ -1,7 +1,7 @@
 
 //! Comparison harness: plain local-trust tool call vs the OAuth
 //! Client Credentials shape (JWT assertion) for the same tool.
-use rmcp_oauth_server::{plain_local_call, Claims, Validator};
+use oauth_core::{plain_local_call, Claims, Validator};
 
 #[test]
 fn comparison_plain_vs_oauth() {
