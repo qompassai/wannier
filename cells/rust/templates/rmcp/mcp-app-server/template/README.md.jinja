@@ -1,0 +1,95 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{{ license_kind | replace('-', '--') }}-blue.svg)](LICENSE)
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+**Versions included:** rmcp 3.8.0 · MCP protocol era 2026-07-28 · MCP Apps SEP-1865 (2026-01-26)
+
+An rmcp MCP server over stdio (modern era only, 2026-07-28) with
+one MCP Apps dashboard. The server advertises
+`io.modelcontextprotocol/ui`, serves the dashboard as a `ui://`
+resource rendered at read time from its live data document, and
+links it from the `dashboard_data` tool. The tool's text result
+is byte-identical whether or not the client declared the
+extension — the App is an enhancement, never the only path.
+
+## Run
+
+```sh
+cargo run -- [--data <file.json>] [serve | data]
+```
+
+- `serve` (default): the MCP server on stdio, fronted by the era
+  guard. `--data` names the data document
+  (`{title, items: [{name, state, detail}]}`); without it, an
+  embedded sample is served. The document is re-read on every
+  tool call and every resource read.
+- `data`: print the document as JSON — the same bytes the
+  `dashboard_data` tool returns (the CLI face of the dual surface).
+
+## Use it from a client
+
+Wire it into any stdio MCP client (pattern of record from the
+MCP reference-servers collection):
+
+```json
+{
+  "mcpServers": {
+    "{{ project_name }}": {
+      "command": "{{ project_name | replace('-', '_') }}",
+      "args": ["--data", "/path/to/data.json"]
+    }
+  }
+}
+```
+
+Run without a client, it opens no port and appears to hang —
+that is expected: a stdio server waits for a client on stdin.
+To try it without configuring a client, use the MCP Inspector:
+`npx @modelcontextprotocol/inspector {{ project_name | replace('-', '_') }}`.
+
+## Bundle it (MCPB)
+
+The project ships bundle-ready: `manifest.json` (MCPB manifest
+0.3, binary server type) describes the built binary at
+`server/{{ project_name | replace('-', '_') }}`. Build release,
+copy the binary there, then `mcpb pack` (see the mcpb repo's
+MANIFEST.md). The manifest's `tools` list is hand-maintained —
+update it in the same change that changes a tool.
+
+## Gates
+
+```sh
+cargo build
+cargo test            # unit tests + tests/apps.rs two-session protocol proof
+                      # + tests/comparison.rs two-shape comparison harness
+                      # (writes target/comparison-record.md)
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+The protocol proof drives the real binary over stdio in two
+sessions — one declaring the Apps extension (advertisement,
+resource list/read with live data, tool `_meta.ui` link), one
+withholding it (byte-identical text) — plus adversarial reads
+(unknown URI, URI-less read, markup-carrying data).
+
+## Release
+
+Dry-run only until publication is a deliberate act:
+`cargo publish --dry-run`.

@@ -1,0 +1,275 @@
+//! The MCP Apps template's protocol proof (SEP-1865) — the
+//! template's gate test.
+//!
+//! A scripted client drives the real binary over stdio through
+//! two sessions against a fixture data document:
+//! - Session A declares `io.modelcontextprotocol/ui` in its
+//!   client capabilities: discover must advertise the extension
+//!   back with the Apps MIME type, the dashboard must be listable
+//!   and readable as a `ui://` resource with the Apps MIME type
+//!   and the no-external-origins CSP meta, the rendered page must
+//!   carry the live fixture data, and `dashboard_data` must carry
+//!   the `_meta.ui.resourceUri` link in tools/list.
+//! - Session B withholds the extension: `dashboard_data` must
+//!   return byte-identical text — the App is an enhancement,
+//!   never the only path.
+//!
+//! Adversarial half: an unknown-URI read is a typed `-32602`
+//! refusal; a URI-less read is refused at the era guard with
+//! `-32602`; and the fixture item whose name carries markup
+//! cannot close the dashboard's embedded JSON block.
+//!
+//! Conformance mapping (modelcontextprotocol/conformance,
+//! read 2026-12-09): this proof folds in the applicable
+//! server scenarios by name — `server-initialize` (here the
+//! modern-era `server/discover` + capability advertisement,
+//! including the extensions map), `tools-list`, `tools-call-*`
+//! (the dashboard_data call in both sessions), and
+//! `resources-*` (list + read + the unknown-URI error case).
+//! The conformance runner itself drives servers over HTTP URLs
+//! (`conformance server --url …`); this template is stdio-only,
+//! so the scenarios are folded in as a scripted stdio proof
+//! rather than by running the TypeScript harness — that is a
+//! named limitation, not a silent substitution. If a rendered
+//! project later serves HTTP, run the harness with
+//! `--requirements 2026-07-28` and record any known failures in
+//! a `conformance-baseline.yml` expected-failures file (the
+//! conformance repo's baseline mechanism: a baselined failure
+//! is still a failure; the file only keeps CI honest about it).
+
+use std::io::{BufRead, BufReader, Write};
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::time::Duration;
+
+use serde_json::{Value, json};
+
+use {{ project_name | replace('-', '_') }}::app::{APP_MIME_TYPE, DASHBOARD_URI, UI_EXTENSION_ID};
+
+const TIMEOUT: Duration = Duration::from_secs(60);
+
+const MARKUP_NAME: &str = "</script><script>alert(1)</script>";
+
+fn fixture_data() -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("app-proof-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("data.json");
+    let doc = json!({
+        "title": "Fixture dashboard",
+        "items": [
+            {"name": "fixture-member", "state": "ok", "detail": "live fixture item"},
+            {"name": MARKUP_NAME, "state": "attention", "detail": "markup carrier"}
+        ]
+    });
+    std::fs::write(&path, serde_json::to_string_pretty(&doc).unwrap()).unwrap();
+    path
+}
+
+struct Session {
+    stdin: std::process::ChildStdin,
+    lines: mpsc::Receiver<String>,
+    next_id: i64,
+    _child: Child,
+}
+
+fn spawn_server(data: &PathBuf) -> Session {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"))
+        .arg("--data")
+        .arg(data)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn server");
+    let stdin = child.stdin.take().expect("stdin");
+    let stdout = child.stdout.take().expect("stdout");
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        let mut line = String::new();
+        loop {
+            line.clear();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    if tx.send(line.clone()).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+    Session {
+        stdin,
+        lines: rx,
+        next_id: 0,
+        _child: child,
+    }
+}
+
+fn meta(client_capabilities: Value) -> Value {
+    json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": client_capabilities,
+    })
+}
+
+fn apps_capabilities() -> Value {
+    json!({"extensions": {UI_EXTENSION_ID: {"mimeTypes": [APP_MIME_TYPE]}}})
+}
+
+impl Session {
+    fn rpc(&mut self, method: &str, params: Value) -> Value {
+        self.next_id += 1;
+        let id = self.next_id;
+        let frame = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        let mut line = serde_json::to_string(&frame).unwrap();
+        line.push('\n');
+        self.stdin.write_all(line.as_bytes()).unwrap();
+        self.stdin.flush().unwrap();
+        loop {
+            let line = self
+                .lines
+                .recv_timeout(TIMEOUT)
+                .unwrap_or_else(|_| panic!("no response to {method} within {TIMEOUT:?}"));
+            let frame: Value = serde_json::from_str(&line).expect("response is JSON");
+            if frame.get("id").and_then(Value::as_i64) == Some(id) {
+                return frame;
+            }
+        }
+    }
+
+    fn discover(&mut self, client_capabilities: Value) -> Value {
+        let frame = self.rpc(
+            "server/discover",
+            json!({"_meta": meta(client_capabilities)}),
+        );
+        assert!(frame.get("result").is_some(), "discover failed: {frame}");
+        frame["result"].clone()
+    }
+
+    fn call_data(&mut self, client_capabilities: &Value) -> String {
+        let frame = self.rpc(
+            "tools/call",
+            json!({
+                "name": "dashboard_data",
+                "arguments": {},
+                "_meta": meta(client_capabilities.clone()),
+            }),
+        );
+        let result = frame
+            .get("result")
+            .unwrap_or_else(|| panic!("tools/call failed: {frame}"));
+        assert_ne!(result["isError"], json!(true), "tool errored: {frame}");
+        result["content"][0]["text"]
+            .as_str()
+            .expect("text content")
+            .to_string()
+    }
+}
+
+#[test]
+fn session_a_negotiates_the_extension_and_reads_the_dashboard() {
+    let data = fixture_data();
+    let mut session = spawn_server(&data);
+    let caps = apps_capabilities();
+
+    // Advertisement: discover returns the extension + settings.
+    let info = session.discover(caps.clone());
+    let extensions = &info["capabilities"]["extensions"];
+    assert_eq!(
+        extensions[UI_EXTENSION_ID]["mimeTypes"],
+        json!([APP_MIME_TYPE]),
+        "extension advertisement missing: {info}"
+    );
+    assert!(
+        info["capabilities"].get("resources").is_some(),
+        "resources capability missing: {info}"
+    );
+
+    // Resource list: the dashboard, with Apps MIME + CSP meta.
+    let frame = session.rpc("resources/list", json!({"_meta": meta(caps.clone())}));
+    let resources = &frame["result"]["resources"];
+    assert_eq!(resources[0]["uri"], json!(DASHBOARD_URI), "list: {frame}");
+    assert_eq!(resources[0]["mimeType"], json!(APP_MIME_TYPE));
+    let ui = &resources[0]["_meta"]["ui"];
+    assert_eq!(ui["csp"]["connectDomains"], json!([]));
+    assert_eq!(ui["csp"]["resourceDomains"], json!([]));
+    assert_eq!(ui["permissions"], json!({}));
+
+    // Tool link: tools/list carries _meta.ui.resourceUri.
+    let frame = session.rpc("tools/list", json!({"_meta": meta(caps.clone())}));
+    let tools = &frame["result"]["tools"];
+    assert_eq!(tools[0]["name"], json!("dashboard_data"));
+    assert_eq!(tools[0]["_meta"]["ui"]["resourceUri"], json!(DASHBOARD_URI));
+
+    // Resource read: live fixture data in the rendered page, and
+    // the markup-carrying item cannot close the embedded block.
+    let frame = session.rpc(
+        "resources/read",
+        json!({"uri": DASHBOARD_URI, "_meta": meta(caps.clone())}),
+    );
+    let contents = &frame["result"]["contents"][0];
+    assert_eq!(contents["mimeType"], json!(APP_MIME_TYPE), "read: {frame}");
+    let html = contents["text"].as_str().expect("html text");
+    assert!(html.contains("fixture-member"), "live data missing: {html}");
+    assert!(html.contains("Fixture dashboard"));
+    assert_eq!(
+        html.matches("</script>").count(),
+        2,
+        "markup item broke the embedded block"
+    );
+    assert!(html.contains("\\u003c/script>"));
+}
+
+#[test]
+fn session_b_withholds_the_extension_and_gets_identical_text() {
+    let data = fixture_data();
+    let mut with_apps = spawn_server(&data);
+    let caps = apps_capabilities();
+    with_apps.discover(caps.clone());
+    let text_a = with_apps.call_data(&caps);
+
+    let mut without_apps = spawn_server(&data);
+    let plain = json!({});
+    without_apps.discover(plain.clone());
+    let text_b = without_apps.call_data(&plain);
+
+    assert_eq!(text_a, text_b, "text result must be byte-identical");
+    assert!(text_b.contains("fixture-member"));
+}
+
+#[test]
+fn adversarial_reads_are_typed_refusals() {
+    let data = fixture_data();
+    let mut session = spawn_server(&data);
+    let caps = apps_capabilities();
+    session.discover(caps.clone());
+
+    // Unknown URI: typed -32602 from the handler.
+    let frame = session.rpc(
+        "resources/read",
+        json!({"uri": "ui://{{ project_name }}/nope", "_meta": meta(caps.clone())}),
+    );
+    assert_eq!(
+        frame["error"]["code"],
+        json!(-32602),
+        "unknown URI: {frame}"
+    );
+
+    // URI-less read: refused at the era guard with -32602.
+    let frame = session.rpc("resources/read", json!({"_meta": meta(caps.clone())}));
+    assert_eq!(
+        frame["error"]["code"],
+        json!(-32602),
+        "URI-less read: {frame}"
+    );
+    assert!(
+        frame["error"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("uri"),
+        "guard message names the missing uri: {frame}"
+    );
+}
