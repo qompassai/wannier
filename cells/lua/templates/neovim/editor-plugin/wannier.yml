@@ -16,8 +16,8 @@ _publish:
   ecosystem: luarocks
   identity: Qompass AI
   cues:
-    - "luarocks lint {{ project_name }}-0.1.0-1.rockspec"
-    - "luarocks pack {{ project_name }}-0.1.0-1.rockspec"
+    - "luarocks lint *.rockspec"
+    - "luarocks pack *.rockspec"
 questions:
   project_name:
     type: str

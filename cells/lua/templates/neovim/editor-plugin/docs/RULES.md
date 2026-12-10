@@ -55,5 +55,5 @@ carries it.
 - **Severity:** medium
 - Carried by: `.luacheckrc`, `stylua.toml`, CI.
 - luacheck 1.2.0 reports zero warnings (the only ambient global is
-  a read-only `vim`); StyLua 2.6.0 `--check` is clean. A warning
+  `vim`, declared in .luacheckrc); StyLua 2.6.0 `--check` is clean. A warning
   suppressed in config instead of fixed in code is a defect.

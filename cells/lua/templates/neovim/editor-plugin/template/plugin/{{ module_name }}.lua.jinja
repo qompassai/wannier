@@ -4,10 +4,7 @@ end
 vim.g["loaded_{{ module_name }}"] = 1
 
 if vim.fn.has("nvim-0.10") ~= 1 then
-  vim.notify(
-    "{{ project_name }} requires Neovim >= 0.10.0 (found " .. tostring(vim.version()) .. ")",
-    vim.log.levels.ERROR
-  )
+  vim.notify("{{ project_name }} requires Neovim >= 0.10.0 (found " .. tostring(vim.version()) .. ")", vim.log.levels.ERROR)
   return
 end
 

@@ -1,8 +1,9 @@
 -- luacheck configuration for {{ project_name }}.
 -- Neovim plugins run inside the editor: `vim` is the one ambient
--- global, read-only at the top level (fields are assigned, the
--- global itself never is).
+-- global. It is declared mutable because plugins legitimately set
+-- fields on it (vim.g, vim.bo, vim.opt are assignment surfaces);
+-- the global itself is never reassigned in this codebase.
 std = "luajit"
-read_globals = { "vim" }
+globals = { "vim" }
 max_line_length = 120
 codes = true
