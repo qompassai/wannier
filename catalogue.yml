@@ -261,3 +261,5 @@ cells:
   - path: cells/typescript/templates/remotion/programmatic-video
     ref: 083fbe6984c2894f54d2129fcbe47c5501e2034f
     source: estate-authored wannier-framework-templates-20261209/REMOTION-INGESTION.md
+  - path: cells/rust/templates/rmcp/mcp-app-server
+    ref: 0cf9657bd7a469df2037be60f92952973b114ec8

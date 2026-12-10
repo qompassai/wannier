@@ -1,0 +1,42 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - CHANGELOG.md
+    - server.json
+    - manifest.json
+    - flake.nix
+    - .gitignore
+    - rust-toolchain
+    - src/main.rs
+    - src/lib.rs
+    - src/server.rs
+    - src/app.rs
+    - src/guard.rs
+    - tests/apps.rs
+    - tests/comparison.rs
+_publish:
+  ecosystem: crates-io
+  identity: Qompass AI
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (Cargo package name; lowercase, hyphens)
+    default: rmcp-app-server-demo
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "An rmcp MCP server with one MCP Apps dashboard (SEP-1865)"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0

@@ -1,0 +1,130 @@
+//! {{ project_name }} entry point.
+//!
+//! Two surfaces over one library (dual-usability):
+//! - bare `{{ project_name }}` (or `... serve`): the rmcp MCP
+//!   server on stdio, modern era only (2026-07-28), fronted by
+//!   the era guard in `guard.rs` — sessions open with
+//!   `server/discover`; legacy `initialize` contact is refused
+//!   at the guard with `-32022`.
+//! - `{{ project_name }} data`: print the data document as JSON
+//!   text — exactly what the `dashboard_data` tool returns.
+//!
+//! Stdout carries protocol frames in serve mode and nothing
+//! else; diagnostics go to stderr.
+//!
+//! Usage: `{{ project_name }} [--data <file.json>] [serve | data]`
+
+#![forbid(unsafe_code)]
+
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use rmcp::ServiceExt;
+use rmcp::transport::async_rw::AsyncRwTransport;
+use tokio::sync::Mutex;
+
+use {{ project_name | replace('-', '_') }}::guard;
+use {{ project_name | replace('-', '_') }}::server::AppServer;
+use {{ project_name | replace('-', '_') }}::{Config, data_text};
+
+const DUPLEX_BUFFER_BYTES: usize = 1024 * 1024;
+
+fn main() -> ExitCode {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let mut cfg = Config::default();
+    let mut rest: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < argv.len() {
+        match argv[i].as_str() {
+            "--data" => {
+                i += 1;
+                let Some(v) = argv.get(i) else {
+                    eprintln!("{{ project_name }}: --data needs a value");
+                    return ExitCode::from(2);
+                };
+                cfg.data_path = Some(v.into());
+            }
+            other => rest.push(other.to_string()),
+        }
+        i += 1;
+    }
+    match rest.first().map(String::as_str) {
+        None | Some("serve") => serve(cfg),
+        Some("data") => match data_text(&cfg) {
+            Ok(text) => {
+                println!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{{ project_name }}: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        Some(other) => {
+            eprintln!("{{ project_name }}: unknown command `{other}`");
+            eprintln!("usage: {{ project_name }} [--data <file.json>] [serve | data]");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn serve(cfg: Config) -> ExitCode {
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(e) => {
+            eprintln!("{{ project_name }}: cannot start runtime: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    match runtime.block_on(run(cfg)) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{{ project_name }}: serve loop ended: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn run(cfg: Config) -> std::io::Result<()> {
+    let (client_side, server_side) = tokio::io::duplex(DUPLEX_BUFFER_BYTES);
+    let (server_read, server_write) = tokio::io::split(server_side);
+    let (client_read, client_write) = tokio::io::split(client_side);
+    let stdout: guard::SharedStdout = Arc::new(Mutex::new(tokio::io::stdout()));
+
+    let ordering = guard::Ordering::new();
+    let handler = AppServer::new(cfg);
+    let serve = tokio::spawn(async move {
+        let transport = AsyncRwTransport::new_server(server_read, server_write);
+        match handler.serve(transport).await {
+            Ok(running) => running
+                .waiting()
+                .await
+                .map(|_| ())
+                .map_err(|e| std::io::Error::other(e.to_string())),
+            Err(rmcp::service::ServerInitializeError::ConnectionClosed(_)) => Ok(()),
+            Err(e) => Err(std::io::Error::other(e.to_string())),
+        }
+    });
+    let mut pump = tokio::spawn(guard::pump(
+        client_read,
+        Arc::clone(&stdout),
+        Arc::clone(&ordering),
+    ));
+
+    let guard_result = guard::run(tokio::io::stdin(), client_write, stdout, ordering).await;
+    let serve_result = match serve.await {
+        Ok(result) => result,
+        Err(e) => Err(std::io::Error::other(e.to_string())),
+    };
+    if tokio::time::timeout(std::time::Duration::from_secs(2), &mut pump)
+        .await
+        .is_err()
+    {
+        pump.abort();
+    }
+    guard_result.and(serve_result)
+}

@@ -1,0 +1,229 @@
+//! {{ project_name }} — core logic.
+//!
+//! The pure core: loading the dashboard data document. The MCP
+//! handler in `server.rs` and the Apps surface in `app.rs` are thin
+//! adapters over this module, so the data behaviour is testable
+//! without a transport, a runtime, or a client.
+//!
+//! The data document is re-read on every tool call and every
+//! resource read — that re-read is what makes the dashboard
+//! "rendered at read time from live server data": edit the file
+//! and the next read reflects it, with no restart and no cache.
+
+pub mod app;
+pub mod guard;
+pub mod server;
+
+use std::path::PathBuf;
+
+use serde_json::{Value, json};
+
+/// Hard bound on the data document, in bytes. The document is
+/// operator-supplied, but it is embedded whole into an HTML page;
+/// an unbounded embed is a memory hazard, so the bound is named
+/// and enforced before parsing.
+pub const MAX_DATA_BYTES: usize = 256 * 1024;
+
+/// The sample document served when no `--data` file is named.
+/// Real deployments point the server at their own document; the
+/// shape is the contract: `{title, items: [{name, state, detail}]}`.
+pub const SAMPLE_DATA: &str = r#"{
+  "title": "Example dashboard",
+  "items": [
+    {"name": "alpha", "state": "ok", "detail": "sample item one"},
+    {"name": "beta", "state": "attention", "detail": "sample item two"}
+  ]
+}"#;
+
+/// Where the server's data document lives, resolved from the
+/// `--data` argument. `None` means the embedded sample.
+#[derive(Debug, Clone, Default)]
+pub struct Config {
+    pub data_path: Option<PathBuf>,
+}
+
+/// Why a data load was refused.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DataError {
+    /// The document exceeded [`MAX_DATA_BYTES`].
+    TooLarge { bytes: usize, max: usize },
+    /// The document could not be read or parsed, or its shape is
+    /// not the dashboard contract.
+    Invalid { message: String },
+}
+
+impl std::fmt::Display for DataError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            DataError::TooLarge { bytes, max } => {
+                write!(
+                    f,
+                    "data document is {bytes} bytes; the limit is {max} bytes"
+                )
+            }
+            DataError::Invalid { message } => write!(f, "invalid data document: {message}"),
+        }
+    }
+}
+
+impl std::error::Error for DataError {}
+
+/// Load and validate the data document, fresh from disk on every
+/// call. Fails closed: an oversize, unparsable, or wrong-shaped
+/// document is refused whole, never partially rendered.
+pub fn load_data(cfg: &Config) -> Result<Value, DataError> {
+    let raw = match &cfg.data_path {
+        Some(path) => {
+            let bytes = std::fs::read(path).map_err(|e| DataError::Invalid {
+                message: format!("cannot read {}: {e}", path.display()),
+            })?;
+            if bytes.len() > MAX_DATA_BYTES {
+                return Err(DataError::TooLarge {
+                    bytes: bytes.len(),
+                    max: MAX_DATA_BYTES,
+                });
+            }
+            String::from_utf8(bytes).map_err(|e| DataError::Invalid {
+                message: e.to_string(),
+            })?
+        }
+        None => SAMPLE_DATA.to_string(),
+    };
+    let value: Value = serde_json::from_str(&raw).map_err(|e| DataError::Invalid {
+        message: e.to_string(),
+    })?;
+    validate_shape(&value)?;
+    Ok(value)
+}
+
+/// The dashboard contract: an object with a string `title` and an
+/// `items` array whose entries carry string `name` and `state`
+/// (`detail` optional, string when present). Anything else is
+/// refused by name rather than rendered approximately.
+fn validate_shape(value: &Value) -> Result<(), DataError> {
+    let invalid = |message: &str| DataError::Invalid {
+        message: message.to_string(),
+    };
+    let object = value
+        .as_object()
+        .ok_or_else(|| invalid("top level must be an object"))?;
+    if object.get("title").and_then(Value::as_str).is_none() {
+        return Err(invalid("`title` must be a string"));
+    }
+    let items = object
+        .get("items")
+        .and_then(Value::as_array)
+        .ok_or_else(|| invalid("`items` must be an array"))?;
+    for item in items {
+        let entry = item
+            .as_object()
+            .ok_or_else(|| invalid("each item must be an object"))?;
+        if entry.get("name").and_then(Value::as_str).is_none() {
+            return Err(invalid("each item needs a string `name`"));
+        }
+        if entry.get("state").and_then(Value::as_str).is_none() {
+            return Err(invalid("each item needs a string `state`"));
+        }
+        if let Some(detail) = entry.get("detail")
+            && !detail.is_string()
+        {
+            return Err(invalid("`detail` must be a string when present"));
+        }
+    }
+    Ok(())
+}
+
+/// The canonical text form of the data document — exactly what the
+/// `dashboard_data` tool returns. Pretty-printed, key order as
+/// authored. This function is the tool's whole behaviour; it does
+/// not know whether any client declared the Apps extension, which
+/// is what makes the degradation structural.
+pub fn data_text(cfg: &Config) -> Result<String, DataError> {
+    let value = load_data(cfg)?;
+    serde_json::to_string_pretty(&value).map_err(|e| DataError::Invalid {
+        message: e.to_string(),
+    })
+}
+
+/// The same document as a JSON value (the dashboard payload form).
+pub fn data_payload(cfg: &Config) -> Result<Value, DataError> {
+    let value = load_data(cfg)?;
+    Ok(json!({
+        "data": value,
+        "generated_by": "{{ project_name }} dashboard (MCP Apps template)",
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_cfg() -> Config {
+        Config::default()
+    }
+
+    // ---- validation ----
+
+    #[test]
+    fn sample_document_loads_and_renders() {
+        let text = data_text(&sample_cfg()).unwrap();
+        assert!(text.contains("\"alpha\""));
+        assert!(text.contains("\"title\": \"Example dashboard\""));
+    }
+
+    #[test]
+    fn payload_wraps_the_same_document() {
+        let payload = data_payload(&sample_cfg()).unwrap();
+        assert_eq!(payload["data"]["items"][0]["name"], json!("alpha"));
+    }
+
+    // ---- adversarial ----
+
+    #[test]
+    fn wrong_shaped_documents_are_refused() {
+        let dir = std::env::temp_dir().join(format!("app-data-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (tag, body) in [
+            ("no-title", r#"{"items": []}"#),
+            ("items-not-array", r#"{"title": "x", "items": {}}"#),
+            (
+                "item-missing-state",
+                r#"{"title": "x", "items": [{"name": "a"}]}"#,
+            ),
+            ("not-json", "hello"),
+        ] {
+            let path = dir.join(format!("{tag}.json"));
+            std::fs::write(&path, body).unwrap();
+            let cfg = Config {
+                data_path: Some(path),
+            };
+            assert!(load_data(&cfg).is_err(), "{tag} must be refused");
+        }
+    }
+
+    #[test]
+    fn oversize_documents_are_refused_whole() {
+        let dir = std::env::temp_dir().join(format!("app-data-big-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("big.json");
+        let body = serde_json::to_string(&json!({
+            "title": "x",
+            "items": [],
+            "pad": "a".repeat(MAX_DATA_BYTES),
+        }))
+        .unwrap();
+        std::fs::write(&path, &body).unwrap();
+        let cfg = Config {
+            data_path: Some(path),
+        };
+        assert!(matches!(load_data(&cfg), Err(DataError::TooLarge { .. })));
+    }
+
+    #[test]
+    fn a_missing_file_is_a_named_refusal_not_a_panic() {
+        let cfg = Config {
+            data_path: Some(PathBuf::from("/nonexistent/dashboard-data.json")),
+        };
+        assert!(load_data(&cfg).is_err());
+    }
+}
