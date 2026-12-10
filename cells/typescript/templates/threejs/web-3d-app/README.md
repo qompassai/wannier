@@ -57,6 +57,10 @@ pages, DOM-first UI, 3D as a surface inside the page), Three.js via
 this cell is the default. Escalate to branches 1–4 only when their
 checkable condition is actually met.
 
+If the branch lands here and the project ships real models, work
+`docs/ASSET-PIPELINE.md` before writing loaders — model bytes are
+decided there — and `docs/PERFORMANCE.md` when a scene runs slow.
+
 ## Gates (evidence of record, 2026-12-09)
 
 1. Renders via `wannier copy` with `--defaults` and with a named
@@ -79,5 +83,9 @@ Dry-run only (wannier never publishes): `npm publish --dry-run`
 
 - `docs/ARCHITECTURE.md` — module structure and render loop (Mermaid).
 - `docs/SNIPPETS.md` + `docs/snippets/` — gated code fragments.
+- `docs/ASSET-PIPELINE.md` — gltf-transform pipeline: inspect,
+  compress, and the loader wiring each output requires.
+- `docs/PERFORMANCE.md` — measurement discipline and the
+  draw-call / fill-rate / memory levers it justifies.
 - `docs/LINKS.md` — official links with dated currency evidence.
 - Framework entry: `cells/typescript/template/frameworks/threejs/README.md`.

@@ -235,3 +235,215 @@ export function addLightingRig(scene: Scene): LightingRig {
   return { keyLight, dispose };
 }
 ```
+
+## Asset-pipeline loaders — wiring for compressed glTF output
+
+The next three fragments come from the asset-pipeline and
+performance sections (`docs/ASSET-PIPELINE.md`,
+`docs/PERFORMANCE.md`), added 2026-12-09.
+
+File: `docs/snippets/asset-pipeline-loaders.ts`
+
+```ts
+import type { Group, Scene, WebGLRenderer } from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+
+const MODEL_URL_LENGTH_MAX = 2048;
+
+export interface PipelineLoaders {
+  readonly gltfLoader: GLTFLoader;
+  readonly dispose: () => void;
+}
+
+/**
+ * Loader wiring for gltf-transform output (see docs/ASSET-PIPELINE.md).
+ * The pipeline's `inspect` report names the extensions a file requires;
+ * each required extension maps to one piece of wiring here:
+ * KHR_draco_mesh_compression → DRACOLoader, EXT_meshopt_compression →
+ * MeshoptDecoder, KHR_texture_basisu → KTX2Loader. A missing piece
+ * throws at load time, so wire all three once and share them.
+ *
+ * At the cell pin (three 0.187.0) both decoders resolve from the
+ * three package itself — DRACOLoader's default decoder paths and
+ * KTX2Loader's default transcoder path are package-relative — so no
+ * setDecoderPath / setTranscoderPath call appears here. Call one only
+ * when self-hosting those files, and pin it to the shipped release.
+ *
+ * One KTX2Loader is created for the app and shared: each active
+ * instance loads its own transcoder and worker pool. detectSupport
+ * must run against the live renderer before the first KTX2 load.
+ * The caller owns the renderer; dispose releases the loaders only.
+ */
+export function createPipelineLoaders(renderer: WebGLRenderer): PipelineLoaders {
+  const dracoLoader = new DRACOLoader();
+  const ktx2Loader = new KTX2Loader().detectSupport(renderer);
+  const gltfLoader = new GLTFLoader()
+    .setDRACOLoader(dracoLoader)
+    .setMeshoptDecoder(MeshoptDecoder)
+    .setKTX2Loader(ktx2Loader);
+  const dispose = (): void => {
+    dracoLoader.dispose();
+    ktx2Loader.dispose();
+  };
+  return { gltfLoader, dispose };
+}
+
+/**
+ * Load a pipeline-produced model with the shared loaders and add it
+ * to the scene. Same URL discipline as docs/snippets/gltf-loading.ts:
+ * the URL is runtime input, length-bounded and non-empty before any
+ * network or parse work starts. KHR_mesh_quantization attributes,
+ * EXT_mesh_gpu_instancing batches, and WebP / AVIF textures need no
+ * wiring — GLTFLoader and the browser handle them as they arrive.
+ */
+export async function loadPipelineModel(
+  loaders: PipelineLoaders,
+  url: string,
+  scene: Scene,
+): Promise<Group> {
+  if (url.length === 0 || url.length > MODEL_URL_LENGTH_MAX) {
+    throw new Error(`Model URL length must be 1..${MODEL_URL_LENGTH_MAX} characters`);
+  }
+  const gltf = await loaders.gltfLoader.loadAsync(url);
+  scene.add(gltf.scene);
+  return gltf.scene;
+}
+```
+
+## Performance measurement — renderer.info, read after render
+
+File: `docs/snippets/performance-info.ts`
+
+```ts
+import { Timer, type WebGLRenderer } from "three";
+
+const SAMPLE_WINDOW_FRAMES = 60;
+
+export interface FrameSample {
+  readonly callsPerRender: number;
+  readonly trianglesPerRender: number;
+  readonly geometries: number;
+  readonly textures: number;
+  readonly programs: number;
+  readonly frameMilliseconds: number;
+}
+
+export interface FrameSampler {
+  /** Call once per frame, after the frame's last render() call. */
+  readonly sample: () => FrameSample | null;
+  readonly dispose: () => void;
+}
+
+/**
+ * Frame measurement discipline (see docs/PERFORMANCE.md): renderer.info
+ * counters reset at the start of every render() while info.autoReset
+ * is on (the default), so they are read after the frame's last
+ * render() and describe that render — shadow passes included. Single
+ * frames jitter too much to compare, so samples average over a
+ * window of SAMPLE_WINDOW_FRAMES frames and sample() returns null
+ * until a window completes. The Timer interval never drops below
+ * one display refresh, so it shows dropped frames, not headroom;
+ * memory counters count uploads, not bytes, and drop as dispose()
+ * runs. The caller owns the renderer and the render loop.
+ */
+export function createFrameSampler(renderer: WebGLRenderer): FrameSampler {
+  const timer = new Timer();
+  timer.connect(document);
+  let calls = 0;
+  let triangles = 0;
+  let intervalSeconds = 0;
+  let frames = 0;
+  const sample = (): FrameSample | null => {
+    timer.update();
+    intervalSeconds += timer.getDelta();
+    calls += renderer.info.render.calls;
+    triangles += renderer.info.render.triangles;
+    frames += 1;
+    if (frames < SAMPLE_WINDOW_FRAMES) {
+      return null;
+    }
+    const result: FrameSample = {
+      callsPerRender: calls / frames,
+      trianglesPerRender: triangles / frames,
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs?.length ?? 0,
+      frameMilliseconds: (intervalSeconds / frames) * 1000,
+    };
+    calls = 0;
+    triangles = 0;
+    intervalSeconds = 0;
+    frames = 0;
+    return result;
+  };
+  const dispose = (): void => {
+    timer.disconnect();
+  };
+  return { sample, dispose };
+}
+```
+
+## Instancing — many repeats, one draw call
+
+File: `docs/snippets/instancing.ts`
+
+```ts
+import { ConeGeometry, InstancedMesh, MeshStandardMaterial, Object3D, type Scene } from "three";
+
+const INSTANCE_COUNT_MAX = 100_000;
+const GRID_SPACING = 2.5;
+const CONE_RADIUS = 0.5;
+const CONE_HEIGHT = 2;
+
+export interface InstancedRepeats {
+  readonly instancedMesh: InstancedMesh;
+  readonly dispose: () => void;
+}
+
+/**
+ * Draw-call reduction by instancing (see docs/PERFORMANCE.md): one
+ * geometry drawn `count` times with per-instance transforms costs
+ * one draw call. Placement here is a deterministic grid — a template
+ * snippet renders the same scene on every machine. Culling tests a
+ * single sphere around all instances, so the whole set draws
+ * whenever that sphere touches the view; computeBoundingSphere()
+ * sizes it from the placed instances, and after any later instance
+ * move it must be called again (with instanceMatrix.needsUpdate set)
+ * or the stale sphere culls wrongly. The count is bounded before
+ * any allocation happens.
+ */
+export function addInstancedRepeats(scene: Scene, count: number): InstancedRepeats {
+  if (!Number.isInteger(count) || count < 1 || count > INSTANCE_COUNT_MAX) {
+    throw new Error(`Instance count must be an integer in 1..${INSTANCE_COUNT_MAX}`);
+  }
+  const geometry = new ConeGeometry(CONE_RADIUS, CONE_HEIGHT, 6);
+  const material = new MeshStandardMaterial({ color: 0x7fb069, roughness: 0.6 });
+  const instancedMesh = new InstancedMesh(geometry, material, count);
+  const placement = new Object3D();
+  const columns = Math.ceil(Math.sqrt(count));
+  for (let index = 0; index < count; index += 1) {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    placement.position.set(
+      (column - columns / 2) * GRID_SPACING,
+      CONE_HEIGHT / 2,
+      (row - columns / 2) * GRID_SPACING,
+    );
+    placement.updateMatrix();
+    instancedMesh.setMatrixAt(index, placement.matrix);
+  }
+  instancedMesh.instanceMatrix.needsUpdate = true;
+  instancedMesh.computeBoundingSphere();
+  scene.add(instancedMesh);
+  const dispose = (): void => {
+    scene.remove(instancedMesh);
+    geometry.dispose();
+    material.dispose();
+    instancedMesh.dispose();
+  };
+  return { instancedMesh, dispose };
+}
+```
