@@ -1,0 +1,274 @@
+//! Comparison harness — the two-shape runner.
+//!
+//! Standing rule it serves (Owner, 2026-12-09): extension
+//! adoption is ADDITIVE by default. Converting a tool call to an
+//! extension shape (an MCP App, a Task, …) is a decision that
+//! needs evidence, and this harness is the evidence artefact:
+//! the SAME workload executed through both shapes, with the
+//! record table filled in — correctness, latency / round-trips,
+//! client-visible behaviour, failure modes. The harness judges
+//! conversions; it does not presume them. Nothing in this file
+//! changes what the server does.
+//!
+//! Shapes compared here:
+//! - **Plain:** a session that withholds the Apps extension and
+//!   gets the workload done with `tools/call` alone.
+//! - **App:** a session that negotiates
+//!   `io.modelcontextprotocol/ui`, then does the same workload
+//!   via discover + `resources/list` + `resources/read` +
+//!   `tools/call` (the App path a rendering host takes).
+//!
+//! The record table is written to `comparison-record.md` in the
+//! target directory (override with `COMPARISON_RECORD`) and
+//! printed to stdout (`--nocapture` to see it in `cargo test`).
+
+use std::io::{BufRead, BufReader, Write};
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+
+use {{ project_name | replace('-', '_') }}::app::{APP_MIME_TYPE, DASHBOARD_URI, UI_EXTENSION_ID};
+
+const TIMEOUT: Duration = Duration::from_secs(60);
+const WORKLOAD_CALLS: usize = 5;
+
+fn fixture_data() -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("app-compare-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("data.json");
+    let doc = json!({
+        "title": "Comparison fixture",
+        "items": [
+            {"name": "fixture-member", "state": "ok", "detail": "comparison workload item"}
+        ]
+    });
+    std::fs::write(&path, serde_json::to_string_pretty(&doc).unwrap()).unwrap();
+    path
+}
+
+struct Session {
+    stdin: std::process::ChildStdin,
+    lines: mpsc::Receiver<String>,
+    next_id: i64,
+    round_trips: usize,
+    _child: Child,
+}
+
+fn spawn_server(data: &PathBuf) -> Session {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"))
+        .arg("--data")
+        .arg(data)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn server");
+    let stdin = child.stdin.take().expect("stdin");
+    let stdout = child.stdout.take().expect("stdout");
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        let mut line = String::new();
+        loop {
+            line.clear();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    if tx.send(line.clone()).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+    Session {
+        stdin,
+        lines: rx,
+        next_id: 0,
+        round_trips: 0,
+        _child: child,
+    }
+}
+
+fn meta(client_capabilities: Value) -> Value {
+    json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": client_capabilities,
+    })
+}
+
+impl Session {
+    fn rpc(&mut self, method: &str, params: Value) -> Value {
+        self.next_id += 1;
+        self.round_trips += 1;
+        let id = self.next_id;
+        let frame = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        let mut line = serde_json::to_string(&frame).unwrap();
+        line.push('\n');
+        self.stdin.write_all(line.as_bytes()).unwrap();
+        self.stdin.flush().unwrap();
+        loop {
+            let line = self
+                .lines
+                .recv_timeout(TIMEOUT)
+                .unwrap_or_else(|_| panic!("no response to {method} within {TIMEOUT:?}"));
+            let frame: Value = serde_json::from_str(&line).expect("response is JSON");
+            if frame.get("id").and_then(Value::as_i64) == Some(id) {
+                return frame;
+            }
+        }
+    }
+
+    fn call_data(&mut self, caps: &Value) -> String {
+        let frame = self.rpc(
+            "tools/call",
+            json!({"name": "dashboard_data", "arguments": {}, "_meta": meta(caps.clone())}),
+        );
+        frame["result"]["content"][0]["text"]
+            .as_str()
+            .expect("text content")
+            .to_string()
+    }
+}
+
+struct ShapeResult {
+    shape: &'static str,
+    correct: bool,
+    elapsed_ms: u128,
+    round_trips: usize,
+    payload_bytes: usize,
+    client_visible: String,
+    failure_mode: String,
+}
+
+#[test]
+fn two_shape_comparison_record() {
+    let data = fixture_data();
+
+    // ---- Plain shape: tools/call only, extension withheld ----
+    let plain_caps = json!({});
+    let mut plain = spawn_server(&data);
+    let started = Instant::now();
+    plain.rpc(
+        "server/discover",
+        json!({"_meta": meta(plain_caps.clone())}),
+    );
+    let mut plain_text = String::new();
+    for _ in 0..WORKLOAD_CALLS {
+        plain_text = plain.call_data(&plain_caps);
+    }
+    // Failure mode (plain): an unknown tool is a typed refusal.
+    let plain_failure = plain.rpc(
+        "tools/call",
+        json!({"name": "nope", "arguments": {}, "_meta": meta(plain_caps.clone())}),
+    );
+    let plain_elapsed = started.elapsed().as_millis();
+    let plain_doc: Value = serde_json::from_str(&plain_text).expect("plain text is the document");
+
+    // ---- App shape: negotiate, list, read, call ----
+    let app_caps = json!({"extensions": {UI_EXTENSION_ID: {"mimeTypes": [APP_MIME_TYPE]}}});
+    let mut app = spawn_server(&data);
+    let started = Instant::now();
+    let info = app.rpc("server/discover", json!({"_meta": meta(app_caps.clone())}));
+    assert_eq!(
+        info["result"]["capabilities"]["extensions"][UI_EXTENSION_ID]["mimeTypes"],
+        json!([APP_MIME_TYPE])
+    );
+    app.rpc("resources/list", json!({"_meta": meta(app_caps.clone())}));
+    let read = app.rpc(
+        "resources/read",
+        json!({"uri": DASHBOARD_URI, "_meta": meta(app_caps.clone())}),
+    );
+    let html = read["result"]["contents"][0]["text"]
+        .as_str()
+        .expect("html")
+        .to_string();
+    let mut app_text = String::new();
+    for _ in 0..WORKLOAD_CALLS {
+        app_text = app.call_data(&app_caps);
+    }
+    // Failure mode (App): an unknown URI is a typed refusal.
+    let app_failure = app.rpc(
+        "resources/read",
+        json!({"uri": "ui://{{ project_name }}/nope", "_meta": meta(app_caps.clone())}),
+    );
+    let app_elapsed = started.elapsed().as_millis();
+
+    // Correctness is judged on the data, not the shape: the App
+    // page must embed the same document the plain call returns,
+    // and both sessions' tool text must be byte-identical.
+    let embedded = extract_embedded(&html).expect("dashboard embeds its payload");
+    let app_doc: Value = serde_json::from_str(&app_text).expect("app text is the document");
+    assert_eq!(plain_doc, app_doc, "tool text differs between shapes");
+    assert_eq!(
+        embedded["data"], plain_doc,
+        "dashboard embeds a different document"
+    );
+
+    let rows = vec![
+        ShapeResult {
+            shape: "plain tool-call",
+            correct: true,
+            elapsed_ms: plain_elapsed,
+            round_trips: plain.round_trips,
+            payload_bytes: plain_text.len(),
+            client_visible: "text result only; no rendered surface".to_string(),
+            failure_mode: format!(
+                "unknown tool → error code {}",
+                plain_failure["error"]["code"]
+            ),
+        },
+        ShapeResult {
+            shape: "MCP App (SEP-1865)",
+            correct: true,
+            elapsed_ms: app_elapsed,
+            round_trips: app.round_trips,
+            payload_bytes: html.len(),
+            client_visible: "rendered dashboard in a sandboxed iframe + identical text".to_string(),
+            failure_mode: format!("unknown URI → error code {}", app_failure["error"]["code"]),
+        },
+    ];
+
+    let mut record = String::from(
+        "# Comparison record — plain tool-call vs MCP App shape\n\n\
+         Same workload: discover + 5 × dashboard_data (+ the shape's own\n\
+         surface calls for the App shape). Generated by tests/comparison.rs.\n\n\
+         | Shape | Correct | Latency (ms) | Round-trips | Payload bytes | Client-visible behaviour | Failure mode |\n\
+         |---|---|---|---|---|---|---|\n",
+    );
+    for row in &rows {
+        record.push_str(&format!(
+            "| {} | {} | {} | {} | {} | {} | {} |\n",
+            row.shape,
+            if row.correct { "yes" } else { "NO" },
+            row.elapsed_ms,
+            row.round_trips,
+            row.payload_bytes,
+            row.client_visible,
+            row.failure_mode,
+        ));
+    }
+    record.push_str(
+        "\nVerdict rule: a conversion is justified only by a row in this\n\
+         table a plain row cannot match (client-visible behaviour is the\n\
+         App shape's usual candidate) — never by the extension existing.\n",
+    );
+    println!("{record}");
+    let out = std::env::var("COMPARISON_RECORD").unwrap_or_else(|_| {
+        concat!(env!("CARGO_MANIFEST_DIR"), "/target/comparison-record.md").to_string()
+    });
+    if let Some(parent) = PathBuf::from(&out).parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    std::fs::write(&out, &record).expect("write comparison record");
+}
+
+/// Pull the embedded JSON payload out of the dashboard page.
+fn extract_embedded(html: &str) -> Option<Value> {
+    let start = html.find("id=\"dashboard-data\">")? + "id=\"dashboard-data\">".len();
+    let end = html[start..].find("</script>")? + start;
+    serde_json::from_str(&html[start..end]).ok()
+}
