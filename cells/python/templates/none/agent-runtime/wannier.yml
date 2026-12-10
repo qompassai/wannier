@@ -1,0 +1,39 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - pyproject.toml
+    - flake.nix
+    - .gitignore
+    - src/agent_runtime/__init__.py
+    - src/agent_runtime/loop.py
+    - src/agent_runtime/model.py
+    - src/agent_runtime/runtime.py
+    - scripts/smoke.py
+    - tests/test_validation.py
+    - tests/test_adversarial.py
+_publish:
+  ecosystem: pypi
+  identity: Qompass AI
+  cues:
+    - "python -m build --wheel"
+    - "twine check dist/*"
+questions:
+  project_name:
+    type: str
+    help: Project name (distribution name; lowercase, hyphens)
+    default: agent-runtime
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A bounded planner-coder-reviewer agent runtime in plain Python"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0
