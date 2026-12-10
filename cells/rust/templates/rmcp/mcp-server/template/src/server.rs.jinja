@@ -4,10 +4,9 @@
 //! onto MCP error codes.
 
 use rmcp::{
-    ErrorData as McpError, ServerHandler,
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
     model::*,
-    schemars, tool, tool_handler, tool_router,
+    schemars, tool, tool_handler, tool_router, ErrorData as McpError, ServerHandler,
 };
 use serde::Deserialize;
 
@@ -32,13 +31,14 @@ pub struct WordCountParams {
 /// parameters, so one instance serves any number of calls.
 #[derive(Debug, Clone)]
 pub struct McpServer {
+    // Read by the tool_handler macro's generated dispatch, which the
+    // dead-code lint cannot see; the field is the router's owner.
+    #[allow(dead_code)]
     tool_router: ToolRouter<McpServer>,
 }
 
 impl Default for McpServer {
-    fn default() -> Self {
-        Self::new()
-    }
+    fn default() -> Self { Self::new() }
 }
 
 #[tool_router]
@@ -52,10 +52,7 @@ impl McpServer {
     /// Liveness and echo check: the first tool every client calls,
     /// and the cheapest possible proof the server is up and speaking.
     #[tool(description = "Ping the server; replies pong, echoing an optional message")]
-    fn ping(
-        &self,
-        Parameters(params): Parameters<PingParams>,
-    ) -> Result<CallToolResult, McpError> {
+    fn ping(&self, Parameters(params): Parameters<PingParams>) -> Result<CallToolResult, McpError> {
         Ok(CallToolResult::success(vec![ContentBlock::text(
             ping_reply(params.message.as_deref()),
         )]))
@@ -71,9 +68,7 @@ impl McpServer {
         Parameters(params): Parameters<WordCountParams>,
     ) -> Result<CallToolResult, McpError> {
         let counts = count_text(&params.text).map_err(|error| match error {
-            CountError::TooLarge { .. } => {
-                McpError::invalid_params(error.to_string(), None)
-            }
+            CountError::TooLarge { .. } => McpError::invalid_params(error.to_string(), None),
         })?;
         let body = serde_json::to_string(&counts)
             .map_err(|error| McpError::internal_error(error.to_string(), None))?;
@@ -87,15 +82,13 @@ impl ServerHandler for McpServer {
         // Fleet standard D-113: modern protocol era only
         // (2026-07-28). The server advertises exactly that era; it
         // does not offer legacy-era negotiation.
-        ServerConfig::new(
-            ServerCapabilities::builder().enable_tools().build(),
-        )
-        .with_server_info(Implementation::from_build_env())
-        .with_protocol_version(ProtocolVersion::V_2026_07_28)
-        .with_instructions(
-            "Tools: ping (liveness/echo) and word_count (exact char, \
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+            .with_server_info(Implementation::from_build_env())
+            .with_protocol_version(ProtocolVersion::V_2026_07_28)
+            .with_instructions(
+                "Tools: ping (liveness/echo) and word_count (exact char, \
              byte, line, and word counts for a text up to 64 KiB)."
-                .to_string(),
-        )
+                    .to_string(),
+            )
     }
 }

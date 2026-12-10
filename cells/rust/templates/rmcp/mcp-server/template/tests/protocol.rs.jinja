@@ -70,12 +70,14 @@ async fn tools_list_names_both_tools() {
 async fn ping_replies_pong() {
     let client = connect().await;
     let result = client
-        .call_tool(CallToolRequestParams::new("ping").with_arguments(
-            serde_json::json!({ "message": "hello" })
-                .as_object()
-                .unwrap()
-                .clone(),
-        ))
+        .call_tool(
+            CallToolRequestParams::new("ping").with_arguments(
+                serde_json::json!({ "message": "hello" })
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            ),
+        )
         .await
         .unwrap();
     assert_eq!(first_text(&result), "pong: hello");
@@ -86,16 +88,17 @@ async fn ping_replies_pong() {
 async fn word_count_returns_exact_counts() {
     let client = connect().await;
     let result = client
-        .call_tool(CallToolRequestParams::new("word_count").with_arguments(
-            serde_json::json!({ "text": "the quick brown fox\njumps" })
-                .as_object()
-                .unwrap()
-                .clone(),
-        ))
+        .call_tool(
+            CallToolRequestParams::new("word_count").with_arguments(
+                serde_json::json!({ "text": "the quick brown fox\njumps" })
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            ),
+        )
         .await
         .unwrap();
-    let counts: serde_json::Value =
-        serde_json::from_str(&first_text(&result)).unwrap();
+    let counts: serde_json::Value = serde_json::from_str(&first_text(&result)).unwrap();
     assert_eq!(counts["words"], 5);
     assert_eq!(counts["lines"], 2);
     client.cancel().await.unwrap();
@@ -106,12 +109,14 @@ async fn word_count_refuses_oversize_input() {
     let client = connect().await;
     let oversize = "a".repeat({{ project_name | replace('-', '_') }}::MAX_TEXT_BYTES + 1);
     let outcome = client
-        .call_tool(CallToolRequestParams::new("word_count").with_arguments(
-            serde_json::json!({ "text": oversize })
-                .as_object()
-                .unwrap()
-                .clone(),
-        ))
+        .call_tool(
+            CallToolRequestParams::new("word_count").with_arguments(
+                serde_json::json!({ "text": oversize })
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            ),
+        )
         .await;
     // Either a protocol error or an isError tool result is a correct
     // refusal; a successful count of truncated input is not.
