@@ -1,0 +1,78 @@
+# {{ project_name }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{{ "Apache--2.0" if license_kind == "Apache-2.0" else "MIT" }}-blue.svg)](LICENSE)
+
+<!-- BADGE KIT — activate on GitHub publication: substitute
+     qompassai/{{ project_name }}/Go 1.27.5, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/qompassai/{{ project_name }})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/qompassai/{{ project_name }}/total)](https://github.com/qompassai/{{ project_name }}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username=qompassai&repo={{ project_name }}&label=Visitors&color=blue)](https://github.com/qompassai/{{ project_name }})
+[![Top language](https://img.shields.io/github/languages/top/qompassai/{{ project_name }})](https://github.com/qompassai/{{ project_name }})
+[![Languages](https://img.shields.io/github/languages/count/qompassai/{{ project_name }})](https://github.com/qompassai/{{ project_name }})
+[![Latest release](https://img.shields.io/github/v/release/qompassai/{{ project_name }})](https://github.com/qompassai/{{ project_name }}/releases)
+
+**Versions included:** Go 1.27.5 · [all releases](https://github.com/qompassai/{{ project_name }}/releases)
+-->
+
+{{ project_description }}
+
+A minimal HTTP API service built on the Go standard library alone —
+`net/http`, `log/slog`, `encoding/json`. **No third-party
+dependencies:** `go.mod` requires nothing, so the build is hermetic
+and the supply chain is the Go toolchain itself.
+
+## Develop
+
+```sh
+go build ./...        # build
+go vet ./...          # vet
+staticcheck ./...     # staticcheck (also run via golangci-lint)
+golangci-lint run     # strict lint (.golangci.yml)
+go test ./...         # validation + adversarial tests (httptest)
+go run ./cmd/server   # run on :8080
+```
+
+Or enter the Nix dev shell first (`nix develop`) for Go 1.27.5,
+staticcheck, and golangci-lint.
+
+## API
+
+| Method | Path          | Result                                   |
+| ------ | ------------- | ---------------------------------------- |
+| GET    | `/healthz`    | `200 {"status":"ok"}`                    |
+| GET    | `/items`      | `200 [Item, …]` in ID order              |
+| POST   | `/items`      | `201 Item` from `{"name":"…"}`           |
+| GET    | `/items/{id}` | `200 Item` or `404`                      |
+
+Errors are JSON: `{"error":"…"}`. Request bodies are bounded
+(`MAX_BODY_BYTES`, default 1 MiB), unknown JSON fields are rejected,
+and item names are capped at 200 bytes.
+
+## Configuration
+
+Environment only, every value with an explicit default; an
+unparsable override is a startup error, never a silent fallback.
+
+| Variable              | Default | Meaning                             |
+| --------------------- | ------- | ----------------------------------- |
+| `ADDR`                | `:8080` | Listen address                      |
+| `READ_HEADER_TIMEOUT` | `5s`    | Slow-header bound                   |
+| `SHUTDOWN_TIMEOUT`    | `10s`   | Graceful-shutdown bound             |
+| `MAX_BODY_BYTES`      | `1048576` | Max JSON request body             |
+| `MAX_ITEMS`           | `10000` | In-memory store bound               |
+
+SIGINT/SIGTERM triggers a graceful shutdown bounded by
+`SHUTDOWN_TIMEOUT`. Logs are structured JSON (`log/slog`) on stderr,
+one record per request.
+
+## Release
+
+Tag and dry-run a snapshot first:
+`goreleaser release --snapshot --clean --skip=publish` (publish cue
+only — this template never publishes).
+
+## License
+
+{{ license_kind }} — see `LICENSE`.

@@ -254,3 +254,5 @@ cells:
     ref: 6e13514e2bec662c5ea77ebb7b156abe94ff6f17
   - path: cells/protobuf/templates/grpc-buf/contract
     ref: 46c7dc5f68c0f1f64f8a10c5db3bb126ea77ec6b
+  - path: cells/go/templates/none/api-service
+    ref: c9138cf1f58a6f8d1f747fcb072a492b867a3a16
