@@ -1,7 +1,7 @@
 
 //! Comparison harness: filesystem skill load (plain) vs Skills
 //! over MCP delivery (manifest + digest verification).
-use rmcp_skills_server::{manifest_for, plain_load, verify};
+use skills_core::{manifest_for, plain_load, verify};
 
 #[test]
 fn comparison_plain_vs_skills() {
