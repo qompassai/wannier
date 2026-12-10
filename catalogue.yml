@@ -277,3 +277,5 @@ cells:
     ref: 2604f9f626b27a4f5a22453dbf4175fb74692d2c
   - path: cells/rust/templates/mcpb/bundle-packaging
     ref: 1e5f801aaee5253ba4278a0f1aa6ea7f663c546e
+  - path: cells/rust/templates/leptos/ssg-site
+    ref: 3d5c6c6eef858de0fab468c33651a90280f0cd5a

@@ -1,0 +1,67 @@
+//! Route-table tests: half validation, half adversarial.
+//!
+//! The route table is the prerender's contract with the filesystem:
+//! a route that maps badly writes a page to the wrong place, or
+//! outside `dist/` entirely. These tests pin the mapping's shape
+//! and probe the inputs it must refuse.
+
+use {{ project_name | replace('-', '_') }}::routes::{route_output_path, ROUTES, WASM_BUDGET_BYTES};
+use std::collections::HashSet;
+use std::path::PathBuf;
+
+// ---- validation ----
+
+#[test]
+fn budget_is_the_cell_gate_value() {
+    // The Owner-ruled hard gate for this cell: the demo's raw WASM
+    // must be at or under 250 KB. If this number moves, the cell's
+    // reason to exist moved with it.
+    assert_eq!(WASM_BUDGET_BYTES, 250_000);
+}
+
+#[test]
+fn routes_include_home_and_about() {
+    assert!(ROUTES.contains(&"/"));
+    assert!(ROUTES.contains(&"/about"));
+}
+
+#[test]
+fn every_route_maps_to_an_index_file() {
+    for route in ROUTES {
+        let path = route_output_path(route).expect("a listed route must map");
+        assert_eq!(
+            path.file_name().and_then(|name| name.to_str()),
+            Some("index.html"),
+            "route {route} must map to an index.html"
+        );
+    }
+}
+
+#[test]
+fn home_maps_to_the_dist_root() {
+    assert_eq!(route_output_path("/"), Some(PathBuf::from("index.html")));
+    assert_eq!(route_output_path("/about"), Some(PathBuf::from("about/index.html")));
+}
+
+#[test]
+fn routes_are_unique() {
+    let unique: HashSet<&&str> = ROUTES.iter().collect();
+    assert_eq!(unique.len(), ROUTES.len(), "duplicate route in ROUTES");
+}
+
+// ---- adversarial ----
+
+#[test]
+fn traversal_routes_are_refused() {
+    assert_eq!(route_output_path("/../etc/passwd"), None);
+    assert_eq!(route_output_path("/about/../../secret"), None);
+    assert_eq!(route_output_path("/.."), None);
+}
+
+#[test]
+fn malformed_routes_are_refused() {
+    assert_eq!(route_output_path(""), None);
+    assert_eq!(route_output_path("about"), None, "relative route");
+    assert_eq!(route_output_path("//evil.example"), None);
+    assert_eq!(route_output_path("/"), Some(PathBuf::from("index.html")));
+}

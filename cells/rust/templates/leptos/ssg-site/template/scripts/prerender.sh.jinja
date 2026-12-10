@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Prerender the Leptos SSR build into dist/ — the static site that
+# gets deployed. Run after `cargo leptos build --release`.
+#
+# The route list is read out of src/routes.rs (the ROUTES const is
+# the single source of truth; tests/site.rs pins its shape), so
+# adding a page never means editing this script.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+BIN="target/release/{{ project_name }}"
+SITE="target/site"
+DIST="dist"
+
+# NOTE: never write the shell array-length form here (dollar,
+# brace, hash, name) - in a .jinja payload that two-character
+# brace+hash sequence opens a template comment and the render
+# dies. The joined-string emptiness test below is the
+# Jinja-safe spelling of the same guard.
+mapfile -t ROUTES < <(
+    grep -E 'pub const ROUTES' src/routes.rs | grep -oE '"/[^"]*"' | tr -d '"'
+)
+if [ -z "${ROUTES[*]:-}" ]; then
+    echo "prerender: no routes found in src/routes.rs" >&2
+    exit 1
+fi
+
+rm -rf "$DIST"
+mkdir -p "$DIST"
+cp -r "$SITE"/. "$DIST"/
+
+"$BIN" &
+SERVER_PID=$!
+trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+for _ in $(seq 1 50); do
+    if curl -sf http://127.0.0.1:3000/ >/dev/null; then
+        break
+    fi
+    sleep 0.2
+done
+
+for route in "${ROUTES[@]}"; do
+    if [ "$route" = "/" ]; then
+        out="$DIST/index.html"
+    else
+        mkdir -p "$DIST$route"
+        out="$DIST$route/index.html"
+    fi
+    curl -sf "http://127.0.0.1:3000$route" -o "$out"
+    echo "prerendered $route -> $out"
+done
