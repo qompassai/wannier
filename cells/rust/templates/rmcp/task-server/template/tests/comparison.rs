@@ -1,4 +1,3 @@
-
 //! Comparison harness (Owner addendum, 2026-12-09 21:07 PT):
 //! the SAME workload through the plain tool-call shape and the
 //! Tasks extension shape. Adoption is additive by default; a
@@ -29,6 +28,8 @@ fn comparison_plain_vs_tasks() {
     // extension costs round-trips and buys durability + holds.
     assert_eq!(plain_calls, 1);
     assert_eq!(1 + polls, 3);
-    eprintln!("comparison: correctness equal; plain round-trips=1, tasks round-trips=3; \
-               tasks adds input_required holds and terminal-state retrieval after disconnect");
+    eprintln!(
+        "comparison: correctness equal; plain round-trips=1, tasks round-trips=3; \
+               tasks adds input_required holds and terminal-state retrieval after disconnect"
+    );
 }
