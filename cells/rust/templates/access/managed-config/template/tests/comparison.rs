@@ -1,7 +1,7 @@
 
 //! Comparison harness: ad-hoc hand grants (plain) vs the
 //! managed-config shape (validate + plan) for the same change.
-use access_managed_config::{plan, plain_adhoc_grant, validate, ManagedConfig, Member};
+use access_core::{plan, plain_adhoc_grant, validate, ManagedConfig, Member};
 
 #[test]
 fn comparison_plain_vs_managed() {

@@ -8,7 +8,7 @@ fn main() {
     for line in stdin.lock().lines() {
         let line = match line { Ok(l) => l, Err(_) => break };
         if line.trim().is_empty() { continue; }
-        let resp = access_managed_config::handle_line(&line);
+        let resp = access_core::handle_line(&line);
         if let Some(r) = resp {
             let _ = writeln!(out, "{r}");
             let _ = out.flush();
