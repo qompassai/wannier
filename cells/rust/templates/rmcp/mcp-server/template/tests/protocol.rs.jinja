@@ -10,7 +10,6 @@ use rmcp::{
     service::ClientInitializeError,
     ClientHandler, ServiceExt,
 };
-use {{ project_name | replace('-', '_') }}::server::McpServer;
 
 #[derive(Debug, Default, Clone)]
 struct TestClient;
@@ -25,7 +24,7 @@ async fn connect() -> rmcp::service::RunningService<rmcp::RoleClient, TestClient
     tokio::spawn(async move {
         let transport =
             rmcp::transport::async_rw::AsyncRwTransport::new_server(server_read, server_write);
-        match McpServer::new().serve(transport).await {
+        match {{ project_name | replace('-', '_') }}::server::McpServer::new().serve(transport).await {
             Ok(running) => {
                 let _ = running.waiting().await;
             }
