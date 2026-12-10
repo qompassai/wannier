@@ -8,7 +8,6 @@
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{backend::TestBackend, Terminal};
-use {{ project_name | replace('-', '_') }}::{ui, App, Item};
 
 /// The whole buffer as plain text, one line per row.
 fn buffer_text(terminal: &Terminal<TestBackend>) -> String {
@@ -24,16 +23,16 @@ fn buffer_text(terminal: &Terminal<TestBackend>) -> String {
     text
 }
 
-fn draw(app: &mut App, width: u16, height: u16) -> Terminal<TestBackend> {
+fn draw(app: &mut {{ project_name | replace('-', '_') }}::App, width: u16, height: u16) -> Terminal<TestBackend> {
     let backend = TestBackend::new(width, height);
     let mut terminal = Terminal::new(backend).unwrap();
-    terminal.draw(|frame| ui(frame, app)).unwrap();
+    terminal.draw(|frame| {{ project_name | replace('-', '_') }}::ui(frame, app)).unwrap();
     terminal
 }
 
 #[test]
 fn renders_the_hello_surface() {
-    let mut app = App::demo();
+    let mut app = {{ project_name | replace('-', '_') }}::App::demo();
     let terminal = draw(&mut app, 80, 24);
     let text = buffer_text(&terminal);
     assert!(text.contains("{{ project_name }}"), "title missing:\n{text}");
@@ -46,7 +45,8 @@ fn renders_the_hello_surface() {
 
 #[test]
 fn render_reflects_state_changes() {
-    let mut app = App::new(vec![Item::new("write the gate record")]).unwrap();
+    let item = {{ project_name | replace('-', '_') }}::Item::new("write the gate record");
+    let mut app = {{ project_name | replace('-', '_') }}::App::new(vec![item]).unwrap();
     let before = buffer_text(&draw(&mut app, 80, 24));
     assert!(before.contains("[ ] write the gate record"), "{before}");
 
@@ -61,7 +61,7 @@ fn render_reflects_state_changes() {
 fn renders_at_tiny_sizes_without_panicking() {
     // Adversarial geometry: panes smaller than the layout's fixed
     // bands must saturate, not panic or wrap.
-    let mut app = App::demo();
+    let mut app = {{ project_name | replace('-', '_') }}::App::demo();
     for (width, height) in [(1, 1), (2, 2), (10, 3), (20, 5), (40, 8)] {
         let _ = draw(&mut app, width, height);
     }
@@ -69,7 +69,7 @@ fn renders_at_tiny_sizes_without_panicking() {
 
 #[test]
 fn an_empty_board_renders_its_empty_state() {
-    let mut app = App::new(Vec::new()).unwrap();
+    let mut app = {{ project_name | replace('-', '_') }}::App::new(Vec::new()).unwrap();
     let terminal = draw(&mut app, 80, 24);
     let text = buffer_text(&terminal);
     assert!(text.contains("No items on the board."), "{text}");

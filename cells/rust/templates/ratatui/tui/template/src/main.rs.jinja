@@ -17,7 +17,6 @@ use crossterm::{
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use ratatui::{backend::CrosstermBackend, Terminal};
-use {{ project_name | replace('-', '_') }}::{ui, App};
 
 /// Event-poll timeout: the loop's idle beat. On timeout the app
 /// ticks (the spinner advances); on a key event it handles the key.
@@ -44,9 +43,9 @@ fn main() -> io::Result<()> {
 }
 
 fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> io::Result<()> {
-    let mut app = App::demo();
+    let mut app = {{ project_name | replace('-', '_') }}::App::demo();
     loop {
-        terminal.draw(|frame| ui(frame, &mut app))?;
+        terminal.draw(|frame| {{ project_name | replace('-', '_') }}::ui(frame, &mut app))?;
         if event::poll(TICK_RATE)? {
             if let Event::Key(key) = event::read()? {
                 app.handle_key(key);
