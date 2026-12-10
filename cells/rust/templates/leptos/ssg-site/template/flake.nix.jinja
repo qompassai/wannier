@@ -1,0 +1,28 @@
+{
+  description = "{{ project_name }} — Rust × Leptos SSG dev shell";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-utils.url = "github:numtide/flake-utils";
+  };
+
+  outputs = { self, nixpkgs, flake-utils }:
+    flake-utils.lib.eachDefaultSystem (system:
+      let pkgs = nixpkgs.legacyPackages.${system};
+      in {
+        devShells.default = pkgs.mkShell {
+          # rustup honours the project's rust-toolchain.toml (the
+          # dated nightly pin); cargo-leptos is pinned in the shell
+          # to the estate's build-tool version. curl drives the
+          # prerender scrape; binaryen provides wasm-opt for
+          # release builds that enable it.
+          buildInputs = with pkgs; [
+            rustup
+            cargo-leptos
+            curl
+            binaryen
+            pkg-config
+          ];
+        };
+      });
+}

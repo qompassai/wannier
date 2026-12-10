@@ -1,0 +1,78 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{{ license_kind | replace('-', '--') }}-blue.svg)](LICENSE)
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+A mostly-static site built on [Leptos](https://leptos.dev)
+(exact pin `=0.8.22`) in **islands mode**, rendered from the
+wannier Rust × Leptos `ssg-site` template cell. Pages are
+prerendered to static HTML; the only WASM shipped is the code of
+the small `#[island]` components — so the bundle grows with
+interactivity, not with content.
+
+## Build
+
+```sh
+cargo leptos build --release   # server binary + WASM library
+./scripts/prerender.sh         # scrape every route into dist/
+./scripts/check-wasm-budget.sh # the 250,000-byte raw-WASM gate
+```
+
+Tooling pins: cargo-leptos `=0.3.11`
+(`cargo install cargo-leptos --version =0.3.11 --locked`), Rust
+toolchain per `rust-toolchain.toml`. Or enter the Nix dev shell
+first (`nix develop`).
+
+## Test
+
+```sh
+cargo test
+```
+
+The suite pins the route table's shape (every route absolute,
+unique, mapped to its `index.html`) and probes the mapping with
+adversarial inputs (traversal and malformed routes are refused).
+
+## Lint gates
+
+```sh
+cargo clippy --features ssr -- -D warnings
+cargo fmt --check
+```
+
+## Serve
+
+`dist/` is static — any static file server can host it. Two
+serving requirements travel with the shape:
+
+- Serve the Content-Security-Policy from `src/main.rs` (the edge
+  config carries the deployed copy; keep them in sync).
+- Serve `.wasm` compressed (gzip or brotli).
+
+## The shape, briefly
+
+- `src/pages/` — server components, one per route. Free: they
+  prerender to HTML.
+- `src/islands.rs` — the only browser code. Keep it small.
+- `src/routes.rs` — the route table + the WASM budget constant.
+- `src/main.rs` — the prerender server (never deployed) and the
+  CSP, with the bootstrap-hash re-pinning procedure.
+
+## License
+
+Licensed under {{ license_kind }}. See `LICENSE`.

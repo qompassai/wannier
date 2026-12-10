@@ -1,0 +1,39 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - Cargo.toml
+    - Cargo.lock
+    - rust-toolchain.toml
+    - flake.nix
+    - .gitignore
+    - src/lib.rs
+    - src/main.rs
+    - src/app.rs
+    - style/main.css
+    - scripts/prerender.sh
+    - scripts/check-wasm-budget.sh
+_publish:
+  ecosystem: crates-io
+  identity: Qompass AI
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (Cargo package name; lowercase, hyphens)
+    default: leptos-ssg-demo
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A mostly-static Leptos site: prerendered pages, islands of interactivity"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0

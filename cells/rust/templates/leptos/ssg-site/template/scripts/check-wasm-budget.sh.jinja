@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# The cell's hard gate: the prerendered demo's raw WASM must be at
+# or under 250,000 bytes (routes::WASM_BUDGET_BYTES in
+# src/routes.rs). Islands mode is the claim; this number is the
+# evidence. Run after scripts/prerender.sh.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+WASM="dist/pkg/{{ project_name }}.wasm"
+BUDGET=250000
+
+if [ ! -f "$WASM" ]; then
+    echo "wasm budget: $WASM not found — run scripts/prerender.sh first" >&2
+    exit 1
+fi
+
+size="$(stat -c%s "$WASM")"
+echo "wasm budget: $WASM is $size bytes (budget $BUDGET)"
+if [ "$size" -gt "$BUDGET" ]; then
+    echo "wasm budget: FAIL — $size exceeds $BUDGET" >&2
+    exit 1
+fi
+echo "wasm budget: PASS"
