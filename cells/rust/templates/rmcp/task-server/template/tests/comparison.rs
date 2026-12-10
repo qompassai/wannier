@@ -3,7 +3,7 @@
 //! the SAME workload through the plain tool-call shape and the
 //! Tasks extension shape. Adoption is additive by default; a
 //! conversion is justified only where this record favours it.
-use rmcp_task_server::{plain_work, Store};
+use task_core::{plain_work, Store};
 
 #[test]
 fn comparison_plain_vs_tasks() {
