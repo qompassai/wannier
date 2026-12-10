@@ -1,0 +1,38 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - Makefile
+    - flake.nix
+    - .gitignore
+    - .luacheckrc
+    - stylua.toml
+_publish:
+  ecosystem: luarocks
+  identity: Qompass AI
+  cues:
+    - "luarocks lint {{ project_name }}-0.1.0-1.rockspec"
+    - "luarocks pack {{ project_name }}-0.1.0-1.rockspec"
+questions:
+  project_name:
+    type: str
+    help: Project name (plugin / LuaRocks package name; lowercase, hyphens)
+    default: greet-nvim
+  module_name:
+    type: str
+    help: Lua module name (lua/<module_name>/, plugin/<module_name>.lua)
+    default: "{{ project_name | replace('-', '_') }}"
+  project_description:
+    type: str
+    help: One-line description of the rendered plugin
+    default: "A minimal-but-real Neovim plugin: setup(), a user command, a keymap, and a floating greeting window"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0

@@ -1,0 +1,18 @@
+-- {{ project_name }} headless smoke: load the plugin through its
+-- plugin/ entry point (the real load path, not a bare require) and
+-- exercise the user command.
+--
+-- Run: nvim --headless -u NONE -l tests/smoke.lua
+
+vim.opt.rtp:append(".")
+vim.cmd("runtime plugin/{{ module_name }}.lua")
+
+local plugin = require("{{ module_name }}")
+assert(vim.fn.exists(":" .. plugin.command_name()) == 2, "user command not registered after plugin load")
+
+vim.cmd(plugin.command_name())
+local win_config = vim.api.nvim_win_get_config(vim.api.nvim_get_current_win())
+assert(win_config.relative == "editor", "command did not open a floating window")
+
+print("SMOKE OK: plugin loaded via plugin/, :" .. plugin.command_name() .. " opened a floating window")
+vim.cmd("qa!")

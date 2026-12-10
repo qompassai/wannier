@@ -1,0 +1,95 @@
+-- {{ project_name }} headless test suite, in the rose.nvim shape:
+-- plain assert scripts driven by `nvim --headless -u NONE -l`,
+-- no external test-framework dependency.
+--
+-- Run: nvim --headless -u NONE -l tests/run_tests.lua
+-- Exit: 0 when every check passes, 1 otherwise (cquit 1).
+
+vim.opt.rtp:append(".")
+
+local passed = 0
+local failures = {}
+
+local function check(name, condition)
+  if condition then
+    passed = passed + 1
+  else
+    failures[#failures + 1] = name
+  end
+end
+
+local function eq(name, actual, expected)
+  check(name .. " (got " .. tostring(actual) .. ", want " .. tostring(expected) .. ")", actual == expected)
+end
+
+local plugin = require("{{ module_name }}")
+local config_module = require("{{ module_name }}.config")
+
+-- Validation: the happy path.
+local defaults, derr = config_module.validate(nil)
+check("validate(nil) succeeds", defaults ~= nil and derr == nil)
+eq("default greeting", defaults and defaults.greeting, "Hello")
+eq("default border", defaults and defaults.border, "rounded")
+eq("default keymap", defaults and defaults.keymap, "<leader>h")
+
+local custom = config_module.validate({ greeting = "Ahoy", name = "Matt", keymap = false })
+eq("custom greeting applied", custom and custom.greeting, "Ahoy")
+eq("custom name applied", custom and custom.name, "Matt")
+eq("keymap=false honoured", custom and custom.keymap, false)
+eq("unspecified border falls back", custom and custom.border, "rounded")
+
+-- Validation: adversarial inputs fail whole, with a named error.
+local bad_inputs = {
+  { label = "non-table opts", value = "nope" },
+  { label = "unknown key", value = { bogus = 1 } },
+  { label = "greeting wrong type", value = { greeting = 42 } },
+  { label = "name wrong type", value = { name = true } },
+  { label = "border outside the set", value = { border = "wobbly" } },
+  { label = "keymap wrong type", value = { keymap = 7 } },
+}
+for _, case in ipairs(bad_inputs) do
+  local cfg, err = config_module.validate(case.value)
+  check("rejects " .. case.label, cfg == nil and type(err) == "string")
+end
+
+-- Defaults are never mutated by validation.
+eq("defaults untouched after validation", config_module.defaults.greeting, "Hello")
+
+-- setup(): bad opts return false and keep the previous config.
+eq("setup() with defaults", plugin.setup(), true)
+local before = plugin.config.greeting
+eq("setup() rejects bad opts", plugin.setup({ border = "wobbly" }), false)
+eq("config preserved after rejected setup", plugin.config.greeting, before)
+
+-- The command surface.
+eq("command name derived from module", plugin.command_name(), "{{ module_name | replace('_', ' ') | replace('-', ' ') | title | replace(' ', '') }}")
+check("user command registered", vim.fn.exists(":" .. plugin.command_name()) == 2)
+check("keymap registered", vim.fn.maparg("<leader>h", "n") ~= "")
+
+-- greet_lines() reflects the active config.
+plugin.setup({ greeting = "Hello", name = "Tester", keymap = false })
+local lines = plugin.greet_lines()
+eq("greeting line", lines[1], "Hello, Tester!")
+
+-- Exercising the command opens a floating window and counts the show.
+plugin.reset()
+vim.cmd(plugin.command_name())
+local win = vim.api.nvim_get_current_win()
+local win_config = vim.api.nvim_win_get_config(win)
+eq("window is floating", win_config.relative, "editor")
+eq("show counted", plugin.show_count(), 1)
+local buf_lines = vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(win), 0, -1, false)
+eq("window carries the greeting", buf_lines[1], "Hello, Tester!")
+vim.api.nvim_win_close(win, true)
+
+-- setup() with keymap=false leaves no mapping behind on a fresh lhs.
+plugin.setup({ keymap = "<leader>z" })
+check("custom keymap registered", vim.fn.maparg("<leader>z", "n") ~= "")
+
+print(string.format("%d checks passed; %d failed", passed, #failures))
+if #failures > 0 then
+  io.stderr:write(table.concat(failures, "\n") .. "\n")
+  vim.cmd("cquit 1")
+else
+  vim.cmd("qa!")
+end

@@ -1,0 +1,19 @@
+NVIM ?= nvim
+
+.PHONY: test smoke lint format-check rockspec
+
+test:
+	$(NVIM) --headless -u NONE -l tests/run_tests.lua
+
+smoke:
+	$(NVIM) --headless -u NONE -l tests/smoke.lua
+
+lint:
+	luacheck lua plugin tests
+	stylua --check lua plugin tests
+
+format:
+	stylua lua plugin tests
+
+rockspec:
+	luarocks lint {{ project_name }}-0.1.0-1.rockspec

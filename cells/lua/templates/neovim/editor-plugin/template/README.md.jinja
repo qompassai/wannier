@@ -1,0 +1,82 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{{ "Apache--2.0" if license_kind == "Apache-2.0" else "MIT" }}-blue.svg)](LICENSE)
+
+<!-- BADGE KIT - activate on GitHub publication: substitute
+     qompassai/{{ project_name }}/Neovim 0.13.0, Lua 5.1 (LuaJIT), StyLua 2.6.0, luacheck 1.2.0, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/qompassai/{{ project_name }})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/qompassai/{{ project_name }}/total)](https://github.com/qompassai/{{ project_name }}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username=qompassai&repo={{ project_name }}&label=Visitors&color=blue)](https://github.com/qompassai/{{ project_name }})
+[![Top language](https://img.shields.io/github/languages/top/qompassai/{{ project_name }})](https://github.com/qompassai/{{ project_name }})
+[![Languages](https://img.shields.io/github/languages/count/qompassai/{{ project_name }})](https://github.com/qompassai/{{ project_name }})
+[![Latest release](https://img.shields.io/github/v/release/qompassai/{{ project_name }})](https://github.com/qompassai/{{ project_name }}/releases)
+
+**Versions included:** Neovim 0.13.0, Lua 5.1 (LuaJIT), StyLua 2.6.0, luacheck 1.2.0 - [all releases](https://github.com/qompassai/{{ project_name }}/releases)
+-->
+
+A minimal-but-real Neovim plugin in the estate shape (codified from
+rose.nvim, the diver modules, and moonwalk): a `plugin/` entry point
+that declares its minimum Neovim version, a Lua module with
+`setup()` and total config validation, one user command, one
+keymap, a floating greeting window, `:checkhealth` integration,
+vimdoc, and a headless test suite with no external framework
+dependency.
+
+**Versions included:** Neovim >= 0.10.0 (developed and gated against
+Neovim 0.13.0, the stable release of 2026-12-09), Lua 5.1 (LuaJIT),
+StyLua 2.6.0, luacheck 1.2.0, LuaRocks 3.13.0.
+
+## Install
+
+With any plugin manager, point it at this repository. Or with
+LuaRocks (the estate publish route):
+
+```sh
+luarocks install {{ project_name }}
+```
+
+## Use
+
+The `plugin/` entry point calls `setup()` with the defaults on
+load. Configure from your own config:
+
+```lua
+require("{{ module_name }}").setup({
+  greeting = "Hello", -- greeting word(s)
+  name = nil, -- who to greet; nil -> $USER, then "world"
+  border = "rounded", -- none|single|double|rounded|solid|shadow
+  keymap = "<leader>h", -- or false to disable
+})
+```
+
+Invalid options are rejected whole: an error notification names the
+bad option and the previous configuration stays in force.
+
+The user command (the module name in PascalCase) and the keymap
+both open the greeting window; press `q` in the window to close it.
+Run `:checkhealth {{ module_name }}` to verify the install.
+Full help: `:help {{ module_name }}`.
+
+## Develop
+
+```sh
+nix develop        # Neovim, StyLua, luacheck, LuaRocks (or use your own)
+make test          # headless suite: nvim --headless -u NONE -l tests/run_tests.lua
+make smoke         # loads via plugin/ and exercises the user command
+make lint          # luacheck + stylua --check, strict
+make rockspec      # luarocks lint on the rockspec
+```
+
+## Release
+
+Bump `version` in the rockspec and the source tag together, then
+`luarocks upload {{ project_name }}-0.1.0-1.rockspec` (dry-run cues:
+`luarocks lint`, `luarocks pack` - wannier never publishes).
+
+## License
+
+{{ license_kind }} - see `LICENSE`.
