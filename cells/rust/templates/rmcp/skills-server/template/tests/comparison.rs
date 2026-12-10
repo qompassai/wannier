@@ -1,4 +1,3 @@
-
 //! Comparison harness: filesystem skill load (plain) vs Skills
 //! over MCP delivery (manifest + digest verification).
 use skills_core::{manifest_for, plain_load, verify};
@@ -13,7 +12,9 @@ fn comparison_plain_vs_skills() {
     verify(&m, &fs).unwrap();
     // Correctness: identical bytes delivered.
     assert_eq!(plain, b"# demo skill");
-    eprintln!("comparison: bytes equal; plain = 1 local read, no integrity evidence; \
+    eprintln!(
+        "comparison: bytes equal; plain = 1 local read, no integrity evidence; \
                extension = list+read round-trips with SHA-256 verification and \
-               approval binding to the exact URI+digest set");
+               approval binding to the exact URI+digest set"
+    );
 }
