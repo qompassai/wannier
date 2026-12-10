@@ -1,0 +1,36 @@
+{
+  "author": "Qompass AI",
+  "dependencies": {
+    "@remotion/captions": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "description": "{{ project_description }}",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@remotion/cli": "4.0.549",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "{{ license_kind }}",
+  "name": "{{ project_name }}",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && remotion compositions src/index.ts",
+    "dev": "remotion studio",
+    "lint": "biome ci .",
+    "render": "remotion render src/index.ts TitleCard out/title-card.mp4",
+    "still": "remotion still src/index.ts TitleCard out/title-card.png --frame=60",
+    "typecheck": "tsc --noEmit",
+    "versions": "remotion versions"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

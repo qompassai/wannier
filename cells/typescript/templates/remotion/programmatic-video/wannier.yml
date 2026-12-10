@@ -1,0 +1,37 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - package.json
+    - package-lock.json
+    - tsconfig.json
+    - remotion.config.ts
+    - flake.nix
+    - .gitignore
+    - src/index.ts
+    - src/Root.tsx
+    - src/TitleCard.tsx
+_publish:
+  ecosystem: npm
+  identity: Qompass AI
+  cues:
+    - "npm publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (npm package name; lowercase, hyphens)
+    default: programmatic-video
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A deterministic, code-authored Remotion video"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0
