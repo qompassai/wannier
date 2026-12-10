@@ -26,9 +26,14 @@ slint-build = "=1.19.1"
 # cargo-apk packaging (the estate Android route's cargo-apk layout,
 # see scripts/build-android.sh). The activity must be
 # android.app.NativeActivity — the only activity class the
-# android-activity backend supports.
+# android-activity backend supports. NOTE the activity is a single
+# table, not an array of tables: cargo-apk 0.10.0 models exactly
+# one activity, and the [[...activity]] form fails its config
+# parse ("invalid type: map, expected a string for key
+# `package.metadata.android`") — reproduced against 0.10.0,
+# 2026-12-09.
 [package.metadata.android.application]
 label = "{{ project_name }}"
 
-[[package.metadata.android.application.activity]]
+[package.metadata.android.application.activity]
 name = "android.app.NativeActivity"
