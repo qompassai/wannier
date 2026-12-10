@@ -246,3 +246,5 @@ cells:
     source: estate-authored harness-programme-20261207/TEMPLATE-SPEC.md §8 (T-MQ-3)
   - path: cells/typescript/templates/threejs/web-3d-app
     ref: ff5219cec6f7e08e669a095042b8e6e1c9d4873c
+  - path: cells/rust/templates/leptos/ssg-site
+    ref: 3d5c6c6eef858de0fab468c33651a90280f0cd5a
