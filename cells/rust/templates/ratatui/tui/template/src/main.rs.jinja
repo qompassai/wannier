@@ -1,0 +1,60 @@
+//! {{ project_name }} entry point: run the status board until the
+//! operator quits.
+//!
+//! This file owns the terminal and nothing else: raw mode, the
+//! alternate screen, the event poll, and — critically — restoring
+//! the terminal on every exit path, including error returns. All
+//! state and rendering live in the library (`src/lib.rs`), where
+//! they are testable without a terminal.
+
+#![forbid(unsafe_code)]
+
+use std::{io, time::Duration};
+
+use crossterm::{
+    event::{self, Event},
+    execute,
+    terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
+};
+use ratatui::{backend::CrosstermBackend, Terminal};
+
+/// Event-poll timeout: the loop's idle beat. On timeout the app
+/// ticks (the spinner advances); on a key event it handles the key.
+/// 250 ms keeps the spinner visibly alive without busy-looping.
+const TICK_RATE: Duration = Duration::from_millis(250);
+
+fn main() -> io::Result<()> {
+    enable_raw_mode()?;
+    let mut stdout = io::stdout();
+    execute!(stdout, EnterAlternateScreen)?;
+    let backend = CrosstermBackend::new(stdout);
+    let mut terminal = Terminal::new(backend)?;
+
+    let result = run(&mut terminal);
+
+    // Restore on every path: a TUI that leaves the operator's shell
+    // in raw mode on the alternate screen has failed at its one job
+    // that outlives the process.
+    disable_raw_mode()?;
+    execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
+    terminal.show_cursor()?;
+
+    result
+}
+
+fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> io::Result<()> {
+    let mut app = {{ project_name | replace('-', '_') }}::App::demo();
+    loop {
+        terminal.draw(|frame| {{ project_name | replace('-', '_') }}::ui(frame, &mut app))?;
+        if event::poll(TICK_RATE)? {
+            if let Event::Key(key) = event::read()? {
+                app.handle_key(key);
+            }
+        } else {
+            app.tick();
+        }
+        if app.should_quit() {
+            return Ok(());
+        }
+    }
+}

@@ -1,0 +1,28 @@
+[package]
+name = "{{ project_name }}"
+version = "0.1.0"
+edition = "2021"
+description = "{{ project_description }}"
+license = "{{ license_kind }}"
+authors = ["Qompass AI"]
+
+[lib]
+name = "{{ project_name | replace('-', '_') }}"
+path = "src/lib.rs"
+
+[[bin]]
+name = "{{ project_name | replace('-', '_') }}"
+path = "src/main.rs"
+
+# Ratatui pin of record: =0.30.2 (crates.io max stable, checked
+# 2026-12-10; see docs/LINKS.md for the re-check evidence). Exact
+# pins on purpose: a ratatui version move changes widget APIs and
+# buffer semantics, so it is a deliberate act, never a drift.
+# Default features give the crossterm backend (ratatui-crossterm,
+# aligned to crossterm 0.29), all widgets, and the layout cache.
+# crossterm is pinned alongside for the event loop in main.rs; its
+# version must stay the one ratatui's backend is built against
+# (0.29 for ratatui 0.30 — a mismatched pair is two event stacks).
+[dependencies]
+ratatui = "=0.30.2"
+crossterm = "=0.29.0"

@@ -281,3 +281,5 @@ cells:
     ref: 3d5c6c6eef858de0fab468c33651a90280f0cd5a
   - path: cells/rust/templates/bevy/game
     ref: 8ae9a4f8f1914961b043b013bdc8fdfc4b188bd4
+  - path: cells/rust/templates/ratatui/tui
+    ref: cdaec4d89b29bf36faefaa3249c101ed65c54747
