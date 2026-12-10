@@ -12,10 +12,14 @@ BIN="target/release/{{ project_name }}"
 SITE="target/site"
 DIST="dist"
 
+# NOTE: never write the array-length form ${#ROUTES[@]} here -
+# in a .jinja payload, "{#" opens a template comment and the
+# render dies. The joined-string emptiness test below is the
+# Jinja-safe spelling of the same guard.
 mapfile -t ROUTES < <(
     grep -E 'pub const ROUTES' src/routes.rs | grep -oE '"/[^"]*"' | tr -d '"'
 )
-if [ "${#ROUTES[@]}" -eq 0 ]; then
+if [ -z "${ROUTES[*]:-}" ]; then
     echo "prerender: no routes found in src/routes.rs" >&2
     exit 1
 fi

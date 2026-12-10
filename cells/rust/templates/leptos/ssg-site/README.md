@@ -76,7 +76,10 @@ condition is actually met.
    table, not the item — the allow lives at module scope in
    `src/islands.rs`, with the mechanism named in a comment; and
    the payload's `main.rs` / `tests/site.rs` are kept
-   `cargo fmt`-clean as rendered.
+   `cargo fmt`-clean as rendered; and the payload's
+   `prerender.sh.jinja` spells its empty-routes guard
+   Jinja-safely (`${#...}` would open a template comment
+   and kill the render — caught by the phase-B render).
 4. Snippet gate: every `docs/snippets/` file compiles against
    the pins as part of the rendered project's own build (the
    snippets are the payload's own components, verbatim).
