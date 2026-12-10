@@ -26,7 +26,9 @@ fn buffer_text(terminal: &Terminal<TestBackend>) -> String {
 fn draw(app: &mut {{ project_name | replace('-', '_') }}::App, width: u16, height: u16) -> Terminal<TestBackend> {
     let backend = TestBackend::new(width, height);
     let mut terminal = Terminal::new(backend).unwrap();
-    terminal.draw(|frame| {{ project_name | replace('-', '_') }}::ui(frame, app)).unwrap();
+    terminal
+        .draw(|frame| {{ project_name | replace('-', '_') }}::ui(frame, app))
+        .unwrap();
     terminal
 }
 
