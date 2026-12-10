@@ -21,7 +21,12 @@
 //! missing/malformed) are preserved exactly.
 //! `tools/call` is shape-checked here so a
 //! malformed call refuses with the exact `-32602` message
-//! instead of dying inside the SDK's typed parser. The
+//! instead of dying inside the SDK's typed parser.
+//! `resources/list` forwards like `tools/list`, and
+//! `resources/read` is shape-checked the same way (a missing
+//! or non-string `uri` refuses here with `-32602`,
+//! `resources/read requires a uri`) — the MCP Apps enabling
+//! fix, without which no resource could reach the SDK. The
 //! SDK handler additionally pins its supported versions
 //! to 2026-07-28, so era enforcement also lives at the
 //! message level for anything the guard forwards.
@@ -103,7 +108,13 @@ pub fn classify(line: &[u8]) -> Action {
                 .map_or(Value::Null, |v| Value::String(v.to_string()));
             Action::Respond(unsupported_version_frame(id, requested))
         }
-        "server/discover" | "tools/list" => Action::Forward(normalize_params(value)),
+        "server/discover" | "tools/list" | "resources/list" => {
+            Action::Forward(normalize_params(value))
+        }
+        "resources/read" => match validate_read(object) {
+            Ok(()) => Action::Forward(value),
+            Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
+        },
         "ping" => {
             if ping_is_modern(&value) {
                 Action::Respond(json!({"jsonrpc": "2.0", "id": id, "result": {}}))
@@ -153,6 +164,20 @@ fn normalize_params(mut value: Value) -> Value {
         }
     }
     value
+}
+
+/// Shape-check a `resources/read` frame: a `uri` must be
+/// present and a string. (The pilot's enabling fix: before
+/// this, the guard answered both resources methods with
+/// `-32601`, so no resource could ever reach the SDK.)
+fn validate_read(object: &Map<String, Value>) -> Result<(), String> {
+    let Some(params) = object.get("params").filter(|p| p.is_object()) else {
+        return Err("resources/read requires a uri".to_string());
+    };
+    match params.get("uri").and_then(Value::as_str) {
+        Some(uri) if !uri.is_empty() => Ok(()),
+        _ => Err("resources/read requires a uri".to_string()),
+    }
 }
 
 /// Shape-check a `tools/call` frame: a tool name must be
@@ -232,7 +257,7 @@ mod tests {
             Action::Respond(f) => assert_eq!(f["error"]["code"], json!(-32700)),
             other => panic!("expected Respond, got {other:?}"),
         }
-        match classify_str(r#"{"id":9,"method":"resources/list","params":{}}"#) {
+        match classify_str(r#"{"id":9,"method":"prompts/list","params":{}}"#) {
             Action::Respond(f) => assert_eq!(f["error"]["code"], json!(-32601)),
             other => panic!("expected Respond, got {other:?}"),
         }
@@ -266,6 +291,32 @@ mod tests {
             match classify_str(frame) {
                 Action::Forward(_) => {}
                 other => panic!("expected Forward for {frame}, got {other:?}"),
+            }
+        }
+    }
+    #[test]
+    fn resources_list_forwards_and_read_is_shape_checked() {
+        match classify_str(r#"{"id":1,"method":"resources/list"}"#) {
+            Action::Forward(f) => assert_eq!(f["params"], json!({})),
+            other => panic!("expected Forward, got {other:?}"),
+        }
+        match classify_str(
+            r#"{"id":2,"method":"resources/read","params":{"uri":"ui://wannier/catalogue-browser"}}"#,
+        ) {
+            Action::Forward(_) => {}
+            other => panic!("expected Forward, got {other:?}"),
+        }
+        for frame in [
+            r#"{"id":3,"method":"resources/read","params":{}}"#,
+            r#"{"id":3,"method":"resources/read"}"#,
+            r#"{"id":3,"method":"resources/read","params":{"uri":7}}"#,
+        ] {
+            match classify_str(frame) {
+                Action::Respond(f) => {
+                    assert_eq!(f["error"]["code"], json!(-32602));
+                    assert_eq!(f["error"]["message"], "resources/read requires a uri");
+                }
+                other => panic!("expected Respond, got {other:?}"),
             }
         }
     }
