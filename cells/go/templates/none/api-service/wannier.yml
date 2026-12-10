@@ -1,0 +1,35 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - go.mod
+    - flake.nix
+    - .gitignore
+    - .golangci.yml
+    - cmd/server/main.go
+    - cmd/server/config.go
+    - cmd/server/handlers.go
+_publish:
+  ecosystem: go
+  identity: Qompass AI
+  cues:
+    - "goreleaser release --snapshot --clean --skip=publish"
+questions:
+  project_name:
+    type: str
+    help: Project name (Go module suffix; lowercase, hyphens)
+    default: api-service
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A minimal HTTP API service on the Go standard library"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0

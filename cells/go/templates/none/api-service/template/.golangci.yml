@@ -1,0 +1,22 @@
+# golangci-lint v2 configuration — strict gate for this service.
+# Mirrors the estate go-template starter set (govet, gofmt,
+# ineffassign, staticcheck, unused) and adds errcheck + gosec-class
+# discipline via the default staticcheck checks.
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: none
+  enable:
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - errcheck
+    - gosec
+  settings:
+    govet:
+      enable-all: true
+formatters:
+  enable:
+    - gofmt
