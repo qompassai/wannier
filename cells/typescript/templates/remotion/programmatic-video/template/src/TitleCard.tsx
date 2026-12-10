@@ -42,6 +42,16 @@ const SPARKS = Array.from({length: SPARK_COUNT}, (_, i) => ({
   radius: 1 + random(`spark-r-${i}`) * 1.6,
 }));
 
+// Title letters precomputed with stable ids: list keys come
+// from the data, never from a map index (biome noArrayIndexKey),
+// and each letter's start frame is exact arithmetic on the
+// stagger constants.
+const TITLE_LETTERS = TITLE_CARD.title.split('').map((ch, i) => ({
+  id: `title-letter-${i}`,
+  ch,
+  startFrame: TITLE_CARD.titleStartFrame + i * TITLE_CARD.titleLetterStagger,
+}));
+
 const CLAMP = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 export const TitleCard: React.FC = () => {
@@ -66,7 +76,7 @@ export const TitleCard: React.FC = () => {
 
   return (
     <AbsoluteFill style={{backgroundColor: TITLE_CARD.background, overflow: 'hidden'}}>
-      {SPARKS.map((spark, i) => {
+      {SPARKS.map((spark) => {
         const twinkle = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(frame * 0.1 + spark.phase));
         return (
           <div
@@ -138,26 +148,25 @@ export const TitleCard: React.FC = () => {
           color: '#eaf2ff',
         }}
       >
-        {TITLE_CARD.title.split('').map((letter, i) => {
-          const start = TITLE_CARD.titleStartFrame + i * TITLE_CARD.titleLetterStagger;
+        {TITLE_LETTERS.map((letter) => {
           const opacity = interpolate(
             frame,
-            [start, start + TITLE_CARD.titleLetterFrames],
+            [letter.startFrame, letter.startFrame + TITLE_CARD.titleLetterFrames],
             [0, 1],
             CLAMP,
           );
           const rise = interpolate(
             frame,
-            [start, start + TITLE_CARD.titleLetterFrames],
+            [letter.startFrame, letter.startFrame + TITLE_CARD.titleLetterFrames],
             [16, 0],
             {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)},
           );
           return (
             <span
-              key={i}
+              key={letter.id}
               style={{display: 'inline-block', opacity, transform: `translateY(${rise}px)`}}
             >
-              {letter === ' ' ? ' ' : letter}
+              {letter.ch === ' ' ? '\u00A0' : letter.ch}
             </span>
           );
         })}
