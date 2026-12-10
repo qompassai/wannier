@@ -15,7 +15,7 @@ records no third-party Go web framework as estate-committed.
 - **Render address:**
   `wannier copy <wannier-repo>//cells/go/templates/none/api-service <dst> [--ref <ref>] [--data k=v]... [--defaults]`
 - **Pins:** Go **1.27.5** (go.dev release 2026-12-08; verified
-  firsthand on primo, `go version` → `go1.27.5 linux/amd64`).
+  firsthand on primo, `go version` → `go1.27.5-X:nodwarf5 linux/amd64` (primo's build of the 1.27.5 release)).
   Tooling: staticcheck 2026.2.2 (0.8.2), golangci-lint v2.15.0 —
   both verified on primo 2026-12-09. Dependencies: none to pin
   (standard library only), stated plainly.
@@ -56,7 +56,7 @@ cell is the default (it is what rose server and beacon run).
 Escalate to branches 1–3 only when their checkable condition is
 actually met.
 
-## Gates (evidence of record, 2026-12-09)
+## Gates (evidence of record, 2026-12-10)
 
 1. Renders via `wannier copy` with `--defaults` and with a named
    `--data` set; both renders build; `wannier verify` on a render

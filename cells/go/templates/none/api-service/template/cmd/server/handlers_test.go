@@ -31,7 +31,7 @@ func TestHealth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
@@ -39,8 +39,8 @@ func TestHealth(t *testing.T) {
 		t.Fatalf("Content-Type = %q, want application/json", ct)
 	}
 	var body healthResponse
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		t.Fatal(err)
+	if derr := json.NewDecoder(resp.Body).Decode(&body); derr != nil {
+		t.Fatal(derr)
 	}
 	if body.Status != "ok" {
 		t.Fatalf("status field = %q, want ok", body.Status)
@@ -54,13 +54,13 @@ func TestCreateGetListRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("create status = %d, want 201", resp.StatusCode)
 	}
 	var created Item
-	if err := json.NewDecoder(resp.Body).Decode(&created); err != nil {
-		t.Fatal(err)
+	if derr := json.NewDecoder(resp.Body).Decode(&created); derr != nil {
+		t.Fatal(derr)
 	}
 	if created.ID != "item-1" || created.Name != "first" {
 		t.Fatalf("created = %+v, want item-1/first", created)
@@ -70,13 +70,13 @@ func TestCreateGetListRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp2.Body.Close()
+	defer func() { _ = resp2.Body.Close() }()
 	if resp2.StatusCode != http.StatusOK {
 		t.Fatalf("get status = %d, want 200", resp2.StatusCode)
 	}
 	var got Item
-	if err := json.NewDecoder(resp2.Body).Decode(&got); err != nil {
-		t.Fatal(err)
+	if derr := json.NewDecoder(resp2.Body).Decode(&got); derr != nil {
+		t.Fatal(derr)
 	}
 	if got != created {
 		t.Fatalf("get = %+v, want %+v", got, created)
@@ -86,10 +86,10 @@ func TestCreateGetListRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp3.Body.Close()
+	defer func() { _ = resp3.Body.Close() }()
 	var list []Item
-	if err := json.NewDecoder(resp3.Body).Decode(&list); err != nil {
-		t.Fatal(err)
+	if derr := json.NewDecoder(resp3.Body).Decode(&list); derr != nil {
+		t.Fatal(derr)
 	}
 	if len(list) != 1 || list[0] != created {
 		t.Fatalf("list = %+v, want [%+v]", list, created)
@@ -127,7 +127,7 @@ func TestEmptyListIsJSONArray(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		t.Fatal(err)

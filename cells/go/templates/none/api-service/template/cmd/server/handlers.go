@@ -10,9 +10,9 @@ import (
 // Server wires the HTTP surface to the store. Construct it with
 // NewServer; the zero value is not usable.
 type Server struct {
-	cfg   Config
 	store *Store
 	log   *slog.Logger
+	cfg   Config
 }
 
 func NewServer(cfg Config, store *Store, log *slog.Logger) *Server {

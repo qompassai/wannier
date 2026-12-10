@@ -32,10 +32,10 @@ var (
 // which keeps tests and logs readable; a durable service replaces
 // this type behind the same method set.
 type Store struct {
+	items  map[string]Item
 	mu     sync.RWMutex
 	max    int
 	nextID int
-	items  map[string]Item
 }
 
 func NewStore(max int) *Store {

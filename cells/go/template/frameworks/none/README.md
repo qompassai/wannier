@@ -30,7 +30,7 @@
 
 - Latest release: go1.27.5, released 2026-12-08 —
   https://go.dev/doc/devel/release — and the toolchain installed
-  on primo agrees (`go version` → `go1.27.5 linux/amd64`,
+  on primo agrees (`go version` → `go1.27.5-X:nodwarf5 linux/amd64` (primo's build of the 1.27.5 release),
   verified firsthand 2026-12-09). Passes the 12-month
   release-recency check; the 1.27 line is supported.
 - Default-branch activity: the Go repository is continuously

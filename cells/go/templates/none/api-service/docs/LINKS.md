@@ -19,7 +19,7 @@ standard library itself, so the links are the language's own.
 
 - Latest release: **go1.27.5**, released **2026-12-08** — the
   go.dev release history and the toolchain installed on primo
-  (`go version` → `go1.27.5 linux/amd64`, verified firsthand
+  (`go version` → `go1.27.5-X:nodwarf5 linux/amd64` (primo's build of the 1.27.5 release), verified firsthand
   2026-12-09) agree. Passes the 12-month release-recency check;
   1.27 is a supported line (the two newest lines receive fixes).
 - Default-branch activity: the Go repository is continuously
