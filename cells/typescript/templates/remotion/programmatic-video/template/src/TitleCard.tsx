@@ -1,4 +1,4 @@
-import {AbsoluteFill, Easing, interpolate, random, useCurrentFrame} from 'remotion';
+import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from 'remotion';
 
 // The hello-surface composition: a kinetic title card in the
 // light-show register — a pulse of light travelling a fibre line,
@@ -35,7 +35,7 @@ const SPARK_COUNT = 42;
 // position independent of array order and render thread —
 // random(seed) with the same seed returns the same value on
 // every machine, every render (Remotion docs: random()).
-const SPARKS = Array.from({length: SPARK_COUNT}, (_, i) => ({
+const SPARKS = Array.from({ length: SPARK_COUNT }, (_, i) => ({
   x: random(`spark-x-${i}`) * TITLE_CARD.width,
   y: random(`spark-y-${i}`) * TITLE_CARD.height,
   phase: random(`spark-phase-${i}`) * Math.PI * 2,
@@ -52,7 +52,7 @@ const TITLE_LETTERS = TITLE_CARD.title.split('').map((ch, i) => ({
   startFrame: TITLE_CARD.titleStartFrame + i * TITLE_CARD.titleLetterStagger,
 }));
 
-const CLAMP = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 export const TitleCard: React.FC = () => {
   const frame = useCurrentFrame();
@@ -75,7 +75,7 @@ export const TitleCard: React.FC = () => {
   );
 
   return (
-    <AbsoluteFill style={{backgroundColor: TITLE_CARD.background, overflow: 'hidden'}}>
+    <AbsoluteFill style={{ backgroundColor: TITLE_CARD.background, overflow: 'hidden' }}>
       {SPARKS.map((spark) => {
         const twinkle = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(frame * 0.1 + spark.phase));
         return (
@@ -159,12 +159,16 @@ export const TitleCard: React.FC = () => {
             frame,
             [letter.startFrame, letter.startFrame + TITLE_CARD.titleLetterFrames],
             [16, 0],
-            {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)},
+            {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+              easing: Easing.out(Easing.cubic),
+            },
           );
           return (
             <span
               key={letter.id}
-              style={{display: 'inline-block', opacity, transform: `translateY(${rise}px)`}}
+              style={{ display: 'inline-block', opacity, transform: `translateY(${rise}px)` }}
             >
               {letter.ch === ' ' ? '\u00A0' : letter.ch}
             </span>

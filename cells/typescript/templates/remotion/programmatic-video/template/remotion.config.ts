@@ -1,4 +1,4 @@
-import {Config} from '@remotion/cli/config';
+import { Config } from '@remotion/cli/config';
 
 // Render settings of record for every project rendered from this
 // cell. PNG frame capture (not the default JPEG) so frames are

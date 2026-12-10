@@ -1,5 +1,5 @@
-import {Composition} from 'remotion';
-import {TITLE_CARD, TitleCard} from './TitleCard';
+import { Composition } from 'remotion';
+import { TITLE_CARD, TitleCard } from './TitleCard';
 
 export const RemotionRoot: React.FC = () => {
   return (

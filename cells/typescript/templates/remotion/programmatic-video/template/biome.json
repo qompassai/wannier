@@ -1,9 +1,6 @@
 {
   "files": {
-    "includes": [
-      "src/**",
-      "remotion.config.ts"
-    ]
+    "includes": ["src/**", "remotion.config.ts"]
   },
   "formatter": {
     "enabled": true,
