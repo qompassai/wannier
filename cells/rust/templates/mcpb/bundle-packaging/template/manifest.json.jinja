@@ -1,0 +1,13 @@
+{
+  "manifest_version": "0.3",
+  "name": "{{ project_name }}",
+  "version": "0.1.0",
+  "description": "{{ project_description }}",
+  "author": { "name": "Qompass AI" },
+  "server": {
+    "type": "binary",
+    "entry_point": "server/{{ project_name }}",
+    "mcp_config": { "command": "${__dirname}/server/{{ project_name }}", "args": [] }
+  },
+  "user_config": {}
+}
