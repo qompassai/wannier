@@ -1,0 +1,127 @@
+//! Protocol smoke test: drive the real server with the real rmcp
+//! client over an in-process duplex transport. This exercises the
+//! actual protocol stack — session setup, `tools/list`, and
+//! `tools/call` for both tools — with no subprocess and no stdio
+//! juggling. It is a transport-level smoke, not a substitute for a
+//! client-compatibility check against a real MCP host.
+
+use rmcp::{
+    model::{CallToolRequestParams, ContentBlock},
+    service::ClientInitializeError,
+    ClientHandler, ServiceExt,
+};
+use {{ project_name | replace('-', '_') }}::server::McpServer;
+
+#[derive(Debug, Default, Clone)]
+struct TestClient;
+
+impl ClientHandler for TestClient {}
+
+async fn connect() -> rmcp::service::RunningService<rmcp::RoleClient, TestClient> {
+    let (client_side, server_side) = tokio::io::duplex(64 * 1024);
+    let (server_read, server_write) = tokio::io::split(server_side);
+    let (client_read, client_write) = tokio::io::split(client_side);
+
+    tokio::spawn(async move {
+        let transport =
+            rmcp::transport::async_rw::AsyncRwTransport::new_server(server_read, server_write);
+        match McpServer::new().serve(transport).await {
+            Ok(running) => {
+                let _ = running.waiting().await;
+            }
+            Err(rmcp::service::ServerInitializeError::ConnectionClosed(_)) => {}
+            Err(error) => panic!("server failed: {error}"),
+        }
+    });
+
+    let transport =
+        rmcp::transport::async_rw::AsyncRwTransport::new_client(client_read, client_write);
+    match TestClient.serve(transport).await {
+        Ok(client) => client,
+        Err(ClientInitializeError::ConnectionClosed(error)) => {
+            panic!("client connection closed during initialize: {error}")
+        }
+        Err(error) => panic!("client failed to initialize: {error}"),
+    }
+}
+
+fn first_text(result: &rmcp::model::CallToolResult) -> String {
+    result
+        .content
+        .iter()
+        .find_map(|content| match content {
+            ContentBlock::Text(text) => Some(text.text.clone()),
+            _ => None,
+        })
+        .expect("tool result carries a text block")
+}
+
+#[tokio::test]
+async fn tools_list_names_both_tools() {
+    let client = connect().await;
+    let tools = client.list_all_tools().await.unwrap();
+    let names: Vec<&str> = tools.iter().map(|tool| tool.name.as_ref()).collect();
+    assert!(names.contains(&"ping"), "tools: {names:?}");
+    assert!(names.contains(&"word_count"), "tools: {names:?}");
+    client.cancel().await.unwrap();
+}
+
+#[tokio::test]
+async fn ping_replies_pong() {
+    let client = connect().await;
+    let result = client
+        .call_tool(CallToolRequestParams::new("ping").with_arguments(
+            serde_json::json!({ "message": "hello" })
+                .as_object()
+                .unwrap()
+                .clone(),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(first_text(&result), "pong: hello");
+    client.cancel().await.unwrap();
+}
+
+#[tokio::test]
+async fn word_count_returns_exact_counts() {
+    let client = connect().await;
+    let result = client
+        .call_tool(CallToolRequestParams::new("word_count").with_arguments(
+            serde_json::json!({ "text": "the quick brown fox\njumps" })
+                .as_object()
+                .unwrap()
+                .clone(),
+        ))
+        .await
+        .unwrap();
+    let counts: serde_json::Value =
+        serde_json::from_str(&first_text(&result)).unwrap();
+    assert_eq!(counts["words"], 5);
+    assert_eq!(counts["lines"], 2);
+    client.cancel().await.unwrap();
+}
+
+#[tokio::test]
+async fn word_count_refuses_oversize_input() {
+    let client = connect().await;
+    let oversize = "a".repeat({{ project_name | replace('-', '_') }}::MAX_TEXT_BYTES + 1);
+    let outcome = client
+        .call_tool(CallToolRequestParams::new("word_count").with_arguments(
+            serde_json::json!({ "text": oversize })
+                .as_object()
+                .unwrap()
+                .clone(),
+        ))
+        .await;
+    // Either a protocol error or an isError tool result is a correct
+    // refusal; a successful count of truncated input is not.
+    match outcome {
+        Err(_) => {}
+        Ok(result) => assert_eq!(
+            result.is_error,
+            Some(true),
+            "oversize input must not return a successful count"
+        ),
+    }
+    client.cancel().await.unwrap();
+}

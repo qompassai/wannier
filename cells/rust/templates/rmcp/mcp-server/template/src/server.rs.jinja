@@ -1,0 +1,101 @@
+//! The MCP handler: a thin rmcp adapter over the pure core in
+//! `lib.rs`. Protocol concerns live here and only here — parameter
+//! decoding, tool registration, and the mapping of core refusals
+//! onto MCP error codes.
+
+use rmcp::{
+    ErrorData as McpError, ServerHandler,
+    handler::server::{router::tool::ToolRouter, wrapper::Parameters},
+    model::*,
+    schemars, tool, tool_handler, tool_router,
+};
+use serde::Deserialize;
+
+use crate::{count_text, ping_reply, CountError};
+
+/// Parameters for the `ping` tool.
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct PingParams {
+    /// Optional message echoed back after `pong:`.
+    pub message: Option<String>,
+}
+
+/// Parameters for the `word_count` tool.
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct WordCountParams {
+    /// The text to count. Refused whole over the server's byte bound
+    /// (64 KiB); never truncated.
+    pub text: String,
+}
+
+/// The server. Stateless: every tool is a pure function of its
+/// parameters, so one instance serves any number of calls.
+#[derive(Debug, Clone)]
+pub struct McpServer {
+    tool_router: ToolRouter<McpServer>,
+}
+
+impl Default for McpServer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[tool_router]
+impl McpServer {
+    pub fn new() -> Self {
+        Self {
+            tool_router: Self::tool_router(),
+        }
+    }
+
+    /// Liveness and echo check: the first tool every client calls,
+    /// and the cheapest possible proof the server is up and speaking.
+    #[tool(description = "Ping the server; replies pong, echoing an optional message")]
+    fn ping(
+        &self,
+        Parameters(params): Parameters<PingParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(CallToolResult::success(vec![ContentBlock::text(
+            ping_reply(params.message.as_deref()),
+        )]))
+    }
+
+    /// The real tool: exact, deterministic counts (chars, bytes,
+    /// lines, words) for a bounded text, returned as JSON.
+    #[tool(
+        description = "Count chars, bytes, lines, and words in a text (max 64 KiB), returned as JSON"
+    )]
+    fn word_count(
+        &self,
+        Parameters(params): Parameters<WordCountParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let counts = count_text(&params.text).map_err(|error| match error {
+            CountError::TooLarge { .. } => {
+                McpError::invalid_params(error.to_string(), None)
+            }
+        })?;
+        let body = serde_json::to_string(&counts)
+            .map_err(|error| McpError::internal_error(error.to_string(), None))?;
+        Ok(CallToolResult::success(vec![ContentBlock::text(body)]))
+    }
+}
+
+#[tool_handler]
+impl ServerHandler for McpServer {
+    fn get_info(&self) -> ServerConfig {
+        // Fleet standard D-113: modern protocol era only
+        // (2026-07-28). The server advertises exactly that era; it
+        // does not offer legacy-era negotiation.
+        ServerConfig::new(
+            ServerCapabilities::builder().enable_tools().build(),
+        )
+        .with_server_info(Implementation::from_build_env())
+        .with_protocol_version(ProtocolVersion::V_2026_07_28)
+        .with_instructions(
+            "Tools: ping (liveness/echo) and word_count (exact char, \
+             byte, line, and word counts for a text up to 64 KiB)."
+                .to_string(),
+        )
+    }
+}

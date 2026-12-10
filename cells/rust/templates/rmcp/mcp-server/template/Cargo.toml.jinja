@@ -1,0 +1,32 @@
+[package]
+name = "{{ project_name }}"
+version = "0.1.0"
+edition = "2021"
+description = "{{ project_description }}"
+license = "{{ license_kind }}"
+authors = ["Qompass AI"]
+
+[lib]
+name = "{{ project_name | replace('-', '_') }}"
+path = "src/lib.rs"
+
+[[bin]]
+name = "{{ project_name | replace('-', '_') }}"
+path = "src/main.rs"
+
+# rmcp pin of record: =3.13.0 (crates.io current stable, checked
+# 2026-12-09; see docs/LINKS.md for the re-check evidence). Exact pins
+# on purpose: an rmcp version move is a fleet event (D-113), never a
+# drift. Feature set follows the estate exemplar servers (theodolite):
+# default-features off, `server` + `macros` + the stdio transport only.
+[dependencies]
+rmcp = { version = "=3.13.0", default-features = false, features = ["server", "macros", "transport-io"] }
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "io-std", "sync"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+
+# The protocol smoke test drives the real server with the real rmcp
+# client over an in-process duplex transport (tests/protocol.rs).
+[dev-dependencies]
+rmcp = { version = "=3.13.0", default-features = false, features = ["client", "transport-async-rw"] }
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "io-util", "sync", "time"] }
