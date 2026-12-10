@@ -1,0 +1,29 @@
+[package]
+name = "{{ project_name }}"
+version = "0.1.0"
+edition = "2021"
+description = "{{ project_description }}"
+license = "{{ license_kind }}"
+authors = ["Qompass AI"]
+
+[lib]
+name = "{{ project_name | replace('-', '_') }}"
+path = "src/lib.rs"
+
+[[bin]]
+name = "{{ project_name | replace('-', '_') }}"
+path = "src/main.rs"
+
+# Slint pin of record: 1.19.1 (estate's one game face). Exact pins on
+# purpose: a Slint version move is a deliberate act, never a drift.
+[dependencies]
+slint = "=1.19.1"
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+# Headless UI smoke tests run on Slint's testing backend: no window,
+# no display server, no pixels rendered. The testing crate does not
+# follow semver, so it carries the same exact pin as slint itself.
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.1"
