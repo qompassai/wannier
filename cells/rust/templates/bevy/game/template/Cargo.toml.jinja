@@ -1,0 +1,39 @@
+[package]
+name = "{{ project_name }}"
+version = "0.1.0"
+edition = "2024"
+license = "{{ license_kind }}"
+description = "{{ project_description }}"
+authors = ["Qompass AI"]
+
+# Standalone package: the empty [workspace] table keeps cargo from
+# capturing this project into any parent workspace it is rendered
+# inside.
+[workspace]
+
+[dependencies]
+# Exact pin (CELL-SHAPE §4): Bevy 0.20.1, crates.io current stable
+# checked 2026-12-09. The committed Cargo.lock is the install of record.
+#
+# Feature trim: default-features = false drops the `default` bundle
+# (2d + 3d + ui + audio). This cell keeps only what the 2D hello-surface
+# uses:
+#   default_app      — App, plugin groups, asset server, logging, states
+#   default_platform — winit windowing (x11 + wayland), gamepad, clipboard
+#   2d_bevy_render   — render stack + sprite rendering + core pipeline
+# Dropped with the bundle, deliberately: 3d (bevy_pbr, bevy_gltf),
+# ui (bevy_ui), audio (bevy_audio + codecs), scene and picking
+# (the `2d` bundle's extras — nothing here serialises scenes or picks).
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "default_app",
+    "default_platform",
+    "2d_bevy_render",
+] }
+
+# Bevy's own recommended dev profile: optimise dependencies so the
+# debug build stays playable, keep this crate's code debuggable.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

@@ -1,0 +1,35 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - Cargo.toml
+    - Cargo.lock
+    - rust-toolchain
+    - flake.nix
+    - .gitignore
+    - src/main.rs
+    - src/game.rs
+_publish:
+  ecosystem: cargo
+  identity: Qompass AI
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (cargo package name; lowercase, hyphens)
+    default: bevy-game
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A minimal-but-real Bevy 2D game"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0
