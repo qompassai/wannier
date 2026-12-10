@@ -1,0 +1,20 @@
+//! {{ project_name }} entry point: serve MCP over stdio until the
+//! transport closes.
+//!
+//! Stdout carries protocol frames and nothing else — every human
+//! diagnostic goes to stderr. Writing a log line to stdout corrupts
+//! the session; that is the stdio transport's one hard rule.
+
+#![forbid(unsafe_code)]
+
+use rmcp::{transport::stdio, ServiceExt};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    eprintln!("{{ project_name }}: serving MCP over stdio (era 2026-07-28)");
+    let service = {{ project_name | replace('-', '_') }}::server::McpServer::new()
+        .serve(stdio())
+        .await?;
+    service.waiting().await?;
+    Ok(())
+}

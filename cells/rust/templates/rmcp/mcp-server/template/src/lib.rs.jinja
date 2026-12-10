@@ -1,0 +1,159 @@
+//! {{ project_name }} — core logic.
+//!
+//! Everything in this module is pure and synchronous on purpose: the
+//! MCP handler in `server.rs` is a thin adapter over these functions,
+//! so the tool behaviour is testable without a transport, a runtime,
+//! or a client. The handler owns protocol concerns (parameter
+//! decoding, error codes); this module owns the work.
+
+pub mod server;
+
+/// Hard bound on `word_count` input, in bytes. Tool inputs are
+/// caller-controlled; an unbounded text tool is a memory and latency
+/// hazard, so the bound is named, small, and enforced before any
+/// counting happens.
+pub const MAX_TEXT_BYTES: usize = 64 * 1024;
+
+/// Counts produced by [`count_text`]. All counts are exact and
+/// deterministic: the same input always yields the same counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub struct TextCounts {
+    /// Unicode scalar values (`chars().count()`).
+    pub chars: usize,
+    /// UTF-8 bytes (`len()`).
+    pub bytes: usize,
+    /// Lines: `str::lines` semantics (a trailing newline does not
+    /// create an extra empty line; the empty string has 0 lines).
+    pub lines: usize,
+    /// Words: maximal runs separated by Unicode whitespace
+    /// (`split_whitespace` semantics).
+    pub words: usize,
+}
+
+/// Why a count request was refused.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CountError {
+    /// The input exceeded [`MAX_TEXT_BYTES`]; carries both numbers so
+    /// the caller can report the bound it hit.
+    TooLarge { bytes: usize, max: usize },
+}
+
+impl std::fmt::Display for CountError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            CountError::TooLarge { bytes, max } => {
+                write!(f, "input is {bytes} bytes; the limit is {max} bytes")
+            }
+        }
+    }
+}
+
+impl std::error::Error for CountError {}
+
+/// Count chars, bytes, lines, and words in `text`.
+///
+/// Fails closed: input over [`MAX_TEXT_BYTES`] is refused whole,
+/// never truncated-and-counted (a truncated count is a wrong count
+/// presented as a right one).
+pub fn count_text(text: &str) -> Result<TextCounts, CountError> {
+    if text.len() > MAX_TEXT_BYTES {
+        return Err(CountError::TooLarge {
+            bytes: text.len(),
+            max: MAX_TEXT_BYTES,
+        });
+    }
+    Ok(TextCounts {
+        chars: text.chars().count(),
+        bytes: text.len(),
+        lines: text.lines().count(),
+        words: text.split_whitespace().count(),
+    })
+}
+
+/// The `ping` tool's reply body: `pong`, plus the caller's message
+/// echoed after a colon when one was supplied.
+pub fn ping_reply(message: Option<&str>) -> String {
+    match message {
+        Some(message) if !message.is_empty() => format!("pong: {message}"),
+        _ => "pong".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ---- validation: the counts are what the contract says ----
+
+    #[test]
+    fn counts_a_simple_sentence() {
+        let counts = count_text("the quick brown fox").unwrap();
+        assert_eq!(counts.words, 4);
+        assert_eq!(counts.lines, 1);
+        assert_eq!(counts.chars, 19);
+        assert_eq!(counts.bytes, 19);
+    }
+
+    #[test]
+    fn counts_lines_without_a_phantom_trailing_line() {
+        assert_eq!(count_text("a\nb\n").unwrap().lines, 2);
+        assert_eq!(count_text("a\nb").unwrap().lines, 2);
+    }
+
+    #[test]
+    fn counts_unicode_by_scalar_not_by_byte() {
+        // "héllo" is 5 chars and 6 UTF-8 bytes.
+        let counts = count_text("héllo").unwrap();
+        assert_eq!(counts.chars, 5);
+        assert_eq!(counts.bytes, 6);
+        assert_eq!(counts.words, 1);
+    }
+
+    #[test]
+    fn ping_reply_shapes() {
+        assert_eq!(ping_reply(None), "pong");
+        assert_eq!(ping_reply(Some("")), "pong");
+        assert_eq!(ping_reply(Some("hello")), "pong: hello");
+    }
+
+    // ---- adversarial: refusal and edge inputs ----
+
+    #[test]
+    fn empty_input_counts_zero_everywhere() {
+        let counts = count_text("").unwrap();
+        assert_eq!(
+            counts,
+            TextCounts {
+                chars: 0,
+                bytes: 0,
+                lines: 0,
+                words: 0
+            }
+        );
+    }
+
+    #[test]
+    fn whitespace_only_input_has_no_words() {
+        let counts = count_text("  \n\t \n").unwrap();
+        assert_eq!(counts.words, 0);
+        assert_eq!(counts.lines, 2);
+    }
+
+    #[test]
+    fn input_at_the_bound_is_accepted() {
+        let text = "a".repeat(MAX_TEXT_BYTES);
+        assert!(count_text(&text).is_ok());
+    }
+
+    #[test]
+    fn input_over_the_bound_is_refused_whole() {
+        let text = "a".repeat(MAX_TEXT_BYTES + 1);
+        assert_eq!(
+            count_text(&text),
+            Err(CountError::TooLarge {
+                bytes: MAX_TEXT_BYTES + 1,
+                max: MAX_TEXT_BYTES
+            })
+        );
+    }
+}

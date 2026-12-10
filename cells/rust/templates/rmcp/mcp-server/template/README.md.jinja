@@ -1,0 +1,73 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{% if license_kind == "MIT" %}MIT{% else %}Apache--2.0{% endif %}-blue.svg)](LICENSE)
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+An MCP server built on [rmcp](https://github.com/modelcontextprotocol/rust-sdk)
+(exact pin `=3.13.0`), speaking the modern protocol era only
+(2026-07-28, fleet standard D-113) over stdio. Rendered from the
+wannier Rust × rmcp `mcp-server` template cell.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `ping` | Liveness/echo: replies `pong`, or `pong: <message>` when a message is given. |
+| `word_count` | Exact counts (chars, bytes, lines, words) for a text up to 64 KiB, returned as JSON. Oversize input is refused whole, never truncated. |
+
+## Build and test
+
+```sh
+cargo build
+cargo test            # unit tests (core) + protocol smoke (real rmcp client, in-process)
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+Or enter the Nix dev shell first (`nix develop`).
+
+## Run
+
+```sh
+cargo run --release
+```
+
+The server speaks MCP on stdin/stdout; diagnostics go to stderr
+only — a log line on stdout corrupts the session. Point any MCP
+host's stdio server configuration at the built binary.
+
+## Shape
+
+- `src/lib.rs` — the pure core: counting and reply logic, bounded
+  and unit-tested without a transport.
+- `src/server.rs` — the rmcp handler: tool registration and the
+  mapping of core refusals onto MCP error codes. Protocol concerns
+  live here and only here.
+- `src/main.rs` — thin shell: serve on stdio, wait, exit.
+- `server.json` — the MCP registry record; `.well-known/agent-card.json`
+  — the estate agent-card capability manifest. Keep both in step
+  with the tool list when tools change.
+
+## Release
+
+Set the version in `Cargo.toml` and `server.json` together, update
+`CHANGELOG.md`, and dry-run first: `cargo publish --dry-run`.
+
+## License
+
+Licensed under {{ license_kind }}. See `LICENSE`.
