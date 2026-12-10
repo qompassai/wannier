@@ -1,0 +1,40 @@
+-- {{ project_name }} LuaRocks rockspec, in the estate diver-* shape
+-- (rockspec_format 3.0). Publish route: `luarocks upload` after a
+-- version bump; wannier only ever dry-runs (see the Makefile).
+rockspec_format = "3.0"
+package = "{{ project_name }}"
+version = "0.1.0-1"
+source = {
+  url = "git+https://github.com/qompassai/{{ project_name }}",
+  tag = "v0.1.0",
+}
+description = {
+  summary = "{{ project_description }}",
+  detailed = [[
+    A minimal-but-real Neovim plugin: a plugin/ entry point that
+    declares its minimum Neovim version, a Lua module with setup()
+    and total config validation, one user command, one keymap, a
+    floating greeting window, :checkhealth integration, and a
+    headless test suite in the rose.nvim shape.
+  ]],
+  homepage = "https://github.com/qompassai/{{ project_name }}",
+  license = "{{ license_kind }}",
+  maintainer = "Qompass AI",
+  labels = { "neovim", "plugin" },
+}
+dependencies = {
+  "lua >= 5.1",
+  "neovim >= 0.10.0",
+}
+build = {
+  type = "builtin",
+  modules = {
+    ["{{ module_name }}"] = "lua/{{ module_name }}/init.lua",
+    ["{{ module_name }}.config"] = "lua/{{ module_name }}/config.lua",
+    ["{{ module_name }}.health"] = "lua/{{ module_name }}/health.lua",
+  },
+  copy_directories = {
+    "plugin",
+    "doc",
+  },
+}

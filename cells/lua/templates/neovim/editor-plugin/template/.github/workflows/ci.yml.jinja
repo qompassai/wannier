@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Neovim 0.13.0 (stable of record, 2026-12-09)
+        run: |
+          curl -fsSL -o nvim.tar.gz https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz
+          sudo tar -C /opt -xzf nvim.tar.gz
+          echo "/opt/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Install StyLua 2.6.0
+        run: |
+          curl -fsSL -o stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-linux-x86_64.zip
+          sudo unzip -o stylua.zip -d /usr/local/bin
+      - run: stylua --check lua plugin tests
+      - name: Install luacheck 1.2.0
+        run: |
+          sudo apt-get update && sudo apt-get install -y luarocks
+          sudo luarocks install luacheck 1.2.0
+      - run: luacheck lua plugin tests
+      - run: make test
+      - run: make smoke
+      - run: luarocks lint {{ project_name }}-0.1.0-1.rockspec

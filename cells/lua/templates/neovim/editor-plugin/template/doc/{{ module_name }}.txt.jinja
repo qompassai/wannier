@@ -1,0 +1,78 @@
+*{{ module_name }}.txt*  {{ project_name }} - {{ project_description }}
+
+==============================================================================
+CONTENTS                                                    *{{ module_name }}-contents*
+
+  1. Introduction ............ |{{ module_name }}-introduction|
+  2. Requirements ............ |{{ module_name }}-requirements|
+  3. Setup ................... |{{ module_name }}-setup|
+  4. Commands ................ |{{ module_name }}-commands|
+  5. Configuration ........... |{{ module_name }}-configuration|
+  6. Lua API ................. |{{ module_name }}-api|
+
+==============================================================================
+1. INTRODUCTION                                        *{{ module_name }}-introduction*
+
+{{ project_name }} is a minimal-but-real Neovim plugin rendered from
+the wannier Lua x Neovim editor-plugin cell. It demonstrates the
+estate plugin shape end to end: a plugin/ entry point, a Lua module
+with setup(), one user command, one keymap, a floating window,
+:checkhealth integration, and headless tests.
+
+==============================================================================
+2. REQUIREMENTS                                        *{{ module_name }}-requirements*
+
+Neovim >= 0.10.0. The plugin declares this in its plugin/ entry
+point (it refuses to load below the floor) and in its rockspec.
+
+==============================================================================
+3. SETUP                                                    *{{ module_name }}-setup*
+
+The plugin/ entry point calls setup() with the defaults on load.
+Call setup() again with your own options from your config: >
+
+  require("{{ module_name }}").setup({
+    greeting = "Hello",
+    name = nil,
+    border = "rounded",
+    keymap = "<leader>h",
+  })
+<
+Invalid options are rejected whole: an error notification names the
+bad option and the previous configuration stays in force.
+
+==============================================================================
+4. COMMANDS                                              *{{ module_name }}-commands*
+
+:{{ module_name }}-command-name*
+
+The user command's name is derived from the module name
+("{{ module_name }}" becomes the PascalCase command). It opens the
+greeting window. Press `q` in the window to close it.
+
+The default keymap (config `keymap`, `<leader>h` out of the box)
+opens the same window; set `keymap = false` to disable it.
+
+==============================================================================
+5. CONFIGURATION                                    *{{ module_name }}-configuration*
+
+greeting  string   Default "Hello". The greeting word(s).
+name      string   Who to greet. Default nil: $USER, then "world".
+border    string   One of none, single, double, rounded, solid,
+                   shadow. Default "rounded".
+keymap    string   Normal-mode mapping that shows the window, or
+          false    false to disable. Default "<leader>h".
+
+==============================================================================
+6. LUA API                                                      *{{ module_name }}-api*
+
+require("{{ module_name }}").setup({opts})       -> boolean
+require("{{ module_name }}").show()             -> integer (window id)
+require("{{ module_name }}").greet_lines()      -> string[]
+require("{{ module_name }}").command_name()     -> string
+require("{{ module_name }}").show_count()       -> integer
+require("{{ module_name }}").reset()            -> ()
+
+Run `:checkhealth {{ module_name }}` to verify the installation.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

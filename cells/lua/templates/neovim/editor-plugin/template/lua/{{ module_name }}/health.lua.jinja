@@ -1,0 +1,21 @@
+-- :checkhealth surface for {{ project_name }}.
+
+local M = {}
+
+function M.check()
+  vim.health.start("{{ project_name }}")
+  if vim.fn.has("nvim-0.10") == 1 then
+    vim.health.ok("Neovim >= 0.10.0")
+  else
+    vim.health.error("Neovim >= 0.10.0 is required, found " .. tostring(vim.version()))
+  end
+  local ok, plugin = pcall(require, "{{ module_name }}")
+  if ok then
+    vim.health.ok("module {{ module_name }} loads")
+    vim.health.info("user command: :" .. plugin.command_name())
+  else
+    vim.health.error("module {{ module_name }} failed to load: " .. tostring(plugin))
+  end
+end
+
+return M

@@ -1,0 +1,76 @@
+-- {{ project_name }}: configuration defaults and validation.
+--
+-- Validation is total: setup() never partially applies a bad config.
+-- Unknown keys, wrong types, and out-of-set values all fail with a
+-- named error, and the previously active config stays in force.
+
+local M = {}
+
+---@class {{ module_name }}.Config
+---@field greeting string Line-opening greeting word(s).
+---@field name string|nil Who to greet; nil falls back to $USER, then "world".
+---@field border string Floating-window border (an nvim_open_win border value).
+---@field keymap string|false Normal-mode lhs that shows the window; false disables it.
+
+---@type {{ module_name }}.Config
+M.defaults = {
+  greeting = "Hello",
+  name = nil,
+  border = "rounded",
+  keymap = "<leader>h",
+}
+
+local known_keys = {
+  greeting = true,
+  name = true,
+  border = true,
+  keymap = true,
+}
+
+local valid_borders = {
+  none = true,
+  single = true,
+  double = true,
+  rounded = true,
+  solid = true,
+  shadow = true,
+}
+
+---Validate user options and merge them over the defaults.
+---@param opts table|nil
+---@return {{ module_name }}.Config|nil config
+---@return string|nil error
+function M.validate(opts)
+  if opts == nil then
+    opts = {}
+  end
+  if type(opts) ~= "table" then
+    return nil, "setup() expects a table (or nil), got " .. type(opts)
+  end
+  for key in pairs(opts) do
+    if not known_keys[key] then
+      return nil, "unknown option: " .. tostring(key)
+    end
+  end
+  if opts.greeting ~= nil and type(opts.greeting) ~= "string" then
+    return nil, "greeting must be a string, got " .. type(opts.greeting)
+  end
+  if opts.name ~= nil and type(opts.name) ~= "string" then
+    return nil, "name must be a string, got " .. type(opts.name)
+  end
+  if opts.border ~= nil then
+    if type(opts.border) ~= "string" or not valid_borders[opts.border] then
+      return nil, "border must be one of: none, single, double, rounded, solid, shadow"
+    end
+  end
+  if opts.keymap ~= nil and type(opts.keymap) ~= "string" and opts.keymap ~= false then
+    return nil, "keymap must be a string or false, got " .. type(opts.keymap)
+  end
+  local config = vim.deepcopy(M.defaults)
+  for key, value in pairs(opts) do
+    config[key] = value
+  end
+  return config, nil
+end
+
+return M

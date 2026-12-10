@@ -248,3 +248,5 @@ cells:
     ref: ff5219cec6f7e08e669a095042b8e6e1c9d4873c
   - path: cells/rust/templates/rmcp/mcp-server
     ref: ae403ee4a0728219f9f3b310ae59fc64fbf3c8f2
+  - path: cells/lua/templates/neovim/editor-plugin
+    ref: 7b73bc3190c26274bcc06f06f40932f6e1853075

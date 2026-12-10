@@ -1,0 +1,104 @@
+-- {{ project_name }}: {{ project_description }}
+--
+-- The hello surface: setup() registers one user command and one
+-- keymap; both open a floating window carrying the configured
+-- greeting. Everything the plugin owns (command, keymap, window)
+-- is created here and nowhere else.
+
+local config_module = require("{{ module_name }}.config")
+
+local M = {}
+
+---@type {{ module_name }}.Config
+M.config = vim.deepcopy(config_module.defaults)
+
+local state = {
+  shows = 0,
+}
+
+---The user-command name derived from the module name:
+---"greet_nvim" -> "GreetNvim". Exposed for tests and for users who
+---want to map the command themselves.
+---@return string
+function M.command_name()
+  local parts = {}
+  for part in ("{{ module_name }}"):gmatch("[^_%-]+") do
+    parts[#parts + 1] = part:sub(1, 1):upper() .. part:sub(2)
+  end
+  return table.concat(parts)
+end
+
+---The lines the floating window shows. Pure with respect to the
+---active config, so tests assert on this without opening a window.
+---@return string[]
+function M.greet_lines()
+  local who = M.config.name or vim.env.USER or "world"
+  return {
+    string.format("%s, %s!", M.config.greeting, who),
+    "",
+    "{{ project_name }} - press q to close",
+  }
+end
+
+---Open the greeting window. Returns the window id.
+---@return integer
+function M.show()
+  state.shows = state.shows + 1
+  local lines = M.greet_lines()
+  local width = 0
+  for _, line in ipairs(lines) do
+    width = math.max(width, vim.fn.strdisplaywidth(line))
+  end
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+  vim.bo[buf].modifiable = false
+  vim.bo[buf].bufhidden = "wipe"
+  local win = vim.api.nvim_open_win(buf, true, {
+    relative = "editor",
+    width = width + 2,
+    height = #lines,
+    row = math.max(0, math.floor((vim.o.lines - #lines) / 2) - 1),
+    col = math.floor((vim.o.columns - width) / 2),
+    style = "minimal",
+    border = M.config.border,
+    title = " {{ project_name }} ",
+  })
+  vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, silent = true, desc = "Close" })
+  return win
+end
+
+---How many times the window has been shown this session.
+---@return integer
+function M.show_count()
+  return state.shows
+end
+
+---Reset the show counter (tests and demos).
+function M.reset()
+  state.shows = 0
+end
+
+---Set up the plugin: validate opts, then register the command and
+---keymap. Returns false (and notifies) on invalid opts, leaving any
+---previously active config untouched.
+---@param opts table|nil
+---@return boolean
+function M.setup(opts)
+  local config, err = config_module.validate(opts)
+  if not config then
+    vim.notify("{{ project_name }}: " .. tostring(err), vim.log.levels.ERROR)
+    return false
+  end
+  M.config = config
+  vim.api.nvim_create_user_command(M.command_name(), function()
+    M.show()
+  end, { desc = "{{ project_name }}: show the greeting window" })
+  if config.keymap then
+    vim.keymap.set("n", config.keymap, function()
+      M.show()
+    end, { desc = "{{ project_name }}: show the greeting window" })
+  end
+  return true
+end
+
+return M

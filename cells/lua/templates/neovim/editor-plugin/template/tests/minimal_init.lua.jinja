@@ -1,0 +1,5 @@
+-- Minimal init for interactive test driving.
+-- The suite itself (tests/run_tests.lua) is self-contained and runs
+-- under `-u NONE`; this file exists for the plenary-style workflow
+-- some contributors use: nvim --headless -u tests/minimal_init.lua
+vim.opt.rtp:append(".")
