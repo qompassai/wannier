@@ -1,0 +1,15 @@
+[package]
+name = "{{ project_name }}"
+version = "0.1.0"
+edition = "2021"
+description = "{{ project_description }}"
+license = "{{ license_kind }}"
+authors = ["Qompass AI"]
+
+[lib]
+name = "card_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "{{ project_name | replace('-', '_') }}"
+path = "src/main.rs"

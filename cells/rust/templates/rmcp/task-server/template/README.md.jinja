@@ -1,0 +1,39 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{{ license_kind | replace('-', '--') }}-blue.svg)](LICENSE)
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+**Versions included:** rmcp 3.8.0 · MCP protocol era 2026-07-28 · Tasks extension Beta (io.modelcontextprotocol/tasks)
+
+An rmcp MCP server (modern era 2026-07-28) whose `long_work` tool can answer with a durable Tasks handle: create → poll `tasks/get` → terminal result, with `input_required` operator holds and cooperative cancel. Unnegotiated clients get the synchronous result, byte-identical.
+
+## Run
+
+```sh
+cargo run            # stdio JSON-RPC surface
+cargo test           # unit + comparison-harness tests
+```
+
+## Comparison rule (Owner addendum, 2026-12-09 21:07 PT)
+
+Extension adoption is **additive by default**. Converting an
+existing plain tool call into this entry's extension mechanism
+happens only where the recorded comparison in
+`tests/comparison.rs` favours it (correctness, latency /
+round-trips, client-visible behaviour, failure modes). The
+plain shape stays available in every case.
