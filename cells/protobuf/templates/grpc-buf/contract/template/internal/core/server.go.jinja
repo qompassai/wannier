@@ -50,8 +50,8 @@ func (s *Server) GetInfo(ctx context.Context, req *corev1.GetInfoRequest) (*core
 			"name length must be 1..%d characters", NameLengthMax)
 	}
 	return &corev1.GetInfoResponse{
-		Name:               name,
-		ContractPackage:    ContractPackage,
+		Name:                name,
+		ContractPackage:     ContractPackage,
 		ServedAtUnixSeconds: time.Now().Unix(),
 	}, nil
 }
@@ -67,7 +67,7 @@ func (s *Server) Ping(ctx context.Context, req *corev1.PingRequest) (*corev1.Pin
 			"message size must be at most %d bytes", PingMessageBytesMax)
 	}
 	return &corev1.PingResponse{
-		Message:                message,
-		ReceivedAtUnixSeconds:  time.Now().Unix(),
+		Message:               message,
+		ReceivedAtUnixSeconds: time.Now().Unix(),
 	}, nil
 }

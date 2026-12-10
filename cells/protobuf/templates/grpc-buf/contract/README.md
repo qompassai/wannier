@@ -16,7 +16,7 @@ cell is a contract, not an application: the `.proto` is the product.
   (2026-12-03), protoc 36.2 (2026-09-17), `google.golang.org/grpc`
   v1.85.1, `google.golang.org/protobuf` v1.36.12,
   `protoc-gen-go-grpc` v1.6.2, Go toolchain 1.27 (module floor
-  `go 1.24.0`).
+  `go 1.26.0`).
 
 ## Decision tree — how does this contract change ship?
 
