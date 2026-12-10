@@ -1,0 +1,77 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{% if license_kind == "MIT" %}MIT{% else %}Apache--2.0{% endif %}-blue.svg)](LICENSE)
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+A terminal UI built on [ratatui](https://ratatui.rs) (exact pin
+`=0.30.2`) with the crossterm backend (`=0.29.0`): a status board
+with a state-driven item list, a progress gauge, and a details
+pane. Rendered from the wannier Rust × ratatui `tui` template
+cell.
+
+## Keys
+
+| Key | Action |
+|---|---|
+| `q` / `Esc` / `Ctrl-C` | Quit (the terminal is always restored) |
+| `j` / `k` or `↓` / `↑` | Move the selection (clamped, no wraparound) |
+| `Space` / `Enter` | Toggle the selected item done/open |
+| `+` / `-` (or `→` / `←`) | Progress ±5%, saturating at 100% / 0% |
+
+## Build and test
+
+```sh
+cargo build
+cargo test            # library unit tests + headless render smoke (TestBackend)
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+Or enter the Nix dev shell first (`nix develop`).
+
+## Run
+
+```sh
+cargo run --release
+```
+
+The board runs on the alternate screen in raw mode and restores
+your terminal on every exit path.
+
+## Shape
+
+- `src/lib.rs` — the pure core: the `App` state machine (named
+  bounds, clamped selection, saturated progress) and the `ui`
+  render function. Everything here is testable without a
+  terminal.
+- `src/main.rs` — the thin shell: terminal setup, the event-poll
+  loop with its 250 ms tick, and restore-on-exit. It owns no
+  behaviour.
+- `tests/smoke.rs` — the headless smoke: renders into ratatui's
+  `TestBackend` and asserts on the drawn buffer, including
+  tiny-size geometry. No real terminal is involved; the smoke
+  proves the render path, not a physical display.
+
+## Release
+
+Set the version in `Cargo.toml`, update `CHANGELOG.md`, and
+dry-run first: `cargo publish --dry-run`.
+
+## License
+
+Licensed under {{ license_kind }}. See `LICENSE`.

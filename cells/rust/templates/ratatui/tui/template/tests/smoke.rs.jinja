@@ -1,0 +1,77 @@
+//! Headless smoke test: render the board into ratatui's
+//! `TestBackend` and assert on the resulting buffer.
+//!
+//! Stated plainly: no real terminal is involved. The smoke proves
+//! the render path — layout, widgets, state reflection — produces
+//! the intended screen; it does not prove anything about a physical
+//! terminal, which is `main.rs`'s thin, separately-reviewed shell.
+
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::{backend::TestBackend, Terminal};
+
+use {{ project_name | replace('-', '_') }}::{ui, App, Item};
+
+/// The whole buffer as plain text, one line per row.
+fn buffer_text(terminal: &Terminal<TestBackend>) -> String {
+    let buffer = terminal.backend().buffer();
+    let area = buffer.area;
+    let mut text = String::new();
+    for y in 0..area.height {
+        for x in 0..area.width {
+            text.push_str(buffer[(x, y)].symbol());
+        }
+        text.push('\n');
+    }
+    text
+}
+
+fn draw(app: &mut App, width: u16, height: u16) -> Terminal<TestBackend> {
+    let backend = TestBackend::new(width, height);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| ui(frame, app)).unwrap();
+    terminal
+}
+
+#[test]
+fn renders_the_hello_surface() {
+    let mut app = App::demo();
+    let terminal = draw(&mut app, 80, 24);
+    let text = buffer_text(&terminal);
+    assert!(text.contains("{{ project_name }}"), "title missing:\n{text}");
+    assert!(text.contains("status board"), "subtitle missing:\n{text}");
+    assert!(text.contains("Items"), "list block missing:\n{text}");
+    assert!(text.contains("Progress"), "gauge block missing:\n{text}");
+    assert!(text.contains("[ ]"), "open item mark missing:\n{text}");
+    assert!(text.contains("q quit"), "key hints missing:\n{text}");
+}
+
+#[test]
+fn render_reflects_state_changes() {
+    let mut app = App::new(vec![Item::new("write the gate record")]).unwrap();
+    let before = buffer_text(&draw(&mut app, 80, 24));
+    assert!(before.contains("[ ] write the gate record"), "{before}");
+
+    app.handle_key(KeyEvent::new(KeyCode::Char(' '), KeyModifiers::NONE));
+
+    let after = buffer_text(&draw(&mut app, 80, 24));
+    assert!(after.contains("[x] write the gate record"), "{after}");
+    assert!(after.contains("State: done"), "{after}");
+}
+
+#[test]
+fn renders_at_tiny_sizes_without_panicking() {
+    // Adversarial geometry: panes smaller than the layout's fixed
+    // bands must saturate, not panic or wrap.
+    let mut app = App::demo();
+    for (width, height) in [(1, 1), (2, 2), (10, 3), (20, 5), (40, 8)] {
+        let _ = draw(&mut app, width, height);
+    }
+}
+
+#[test]
+fn an_empty_board_renders_its_empty_state() {
+    let mut app = App::new(Vec::new()).unwrap();
+    let terminal = draw(&mut app, 80, 24);
+    let text = buffer_text(&terminal);
+    assert!(text.contains("No items on the board."), "{text}");
+}
