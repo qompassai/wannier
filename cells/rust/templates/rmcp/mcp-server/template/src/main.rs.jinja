@@ -12,7 +12,9 @@ use rmcp::{transport::stdio, ServiceExt};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     eprintln!("{{ project_name }}: serving MCP over stdio (era 2026-07-28)");
-    let service = {{ project_name | replace('-', '_') }}::server::McpServer::new().serve(stdio()).await?;
+    let service = {{ project_name | replace('-', '_') }}::server::McpServer::new()
+        .serve(stdio())
+        .await?;
     service.waiting().await?;
     Ok(())
 }
