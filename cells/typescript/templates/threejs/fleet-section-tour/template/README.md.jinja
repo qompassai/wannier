@@ -1,0 +1,70 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{{ license_kind | replace('-', '--') }}-blue.svg)](LICENSE)
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+**Versions included:** three 0.187.0 · Vite 8.4.2 · TypeScript 7.0.2
+
+A chaptered, scroll-scrubbed Three.js section tour: TypeScript
+(strict) + Three.js + Vite. Every dependency is pinned exactly in
+`package.json` and installed from the committed `package-lock.json` —
+there is **no runtime CDN**; the built `dist/` directory is static
+and servable as-is.
+
+## Develop
+
+```sh
+npm ci            # install exactly what the lockfile pins
+npm run dev       # Vite dev server
+npm run typecheck # tsc --noEmit under the strict profile
+npm run lint      # Biome CI check
+npm run build     # typecheck + production build into dist/
+npm run preview   # serve the built dist/ locally
+```
+
+Or enter the Nix dev shell first (`nix develop`) for Node.js 22.
+
+## The tour contract
+
+Scene state is a **pure function of one progress value** `p ∈ [0, 1]`,
+split into four equal chapters — The Medallion, The Harbour, The
+Census, The Gate. Autoplay advances `p` over 24 seconds and loops
+(the final 3% fades back to the first frame); the mouse wheel scrubs
+`p`; prev/next buttons and chapter pills jump with an eased tween.
+Camera, token, intent ribbon, scan inversion, and seal are all
+derived from `p` in `src/main.ts`; pure helpers live in
+`src/tour-math.ts`.
+
+- After the **first frame actually renders**, the page sets
+  `document.documentElement.dataset.threeReady = "true"` and updates
+  the `#status` line to "Tour ready."
+- Startup failures are written to the `#error` element (via
+  `textContent`) and set `dataset.threeError = "true"`.
+- **Render hook:** with `?render` in the URL, autoplay is disabled
+  and the page exposes `window.__setProgress(p)`, which applies the
+  state for `p` synchronously and renders exactly one frame — the
+  deterministic path for screenshots and preview capture.
+
+## Release
+
+This package is `private` by default. To publish, remove `private`,
+set the version, and dry-run first: `npm publish --dry-run`.
+
+## License
+
+{{ license_kind }} — see `LICENSE`.
