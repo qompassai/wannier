@@ -1,0 +1,69 @@
+# {{ project_name }}
+
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{% if license_kind == "MIT" %}MIT{% else %}Apache--2.0{% endif %}-blue.svg)](LICENSE)
+
+<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/{{ "{{VERSIONS_INCLUDED}}" }}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/total)](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{ "{{OWNER}}" }}&repo={{ "{{REPO}}" }}&label=Visitors&color=blue)](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Top language](https://img.shields.io/github/languages/top/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Languages](https://img.shields.io/github/languages/count/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Latest release](https://img.shields.io/github/v/release/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+
+**Versions included:** {{ "{{VERSIONS_INCLUDED}}" }} · [all releases](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+-->
+
+{{ project_description }}
+
+A bounded **planner -> coder -> reviewer** agent loop in plain
+Python — standard library only, no framework, no runtime
+dependencies. This is the shape of phlow's legacy Python runtime
+(flow), kept deliberately small: a shared safe runtime, an
+operator-approved check step, and a model-backend interface with a
+deterministic fake backend, so the whole loop runs end-to-end in
+tests with no network and no model account.
+
+**Versions included:** Python 3.14 · ruff 0.17.6 · pytest 9.2.0
+
+## Develop
+
+Enter the environment of record first — the Nix flake provides
+CPython 3.14 and the pinned dev tools; there is no venv step and
+no pip install:
+
+```sh
+nix develop
+pytest                 # validation + adversarial suites
+ruff check .           # strict lint
+ruff format --check .  # formatting gate
+python scripts/smoke.py "Write a greeting function"
+python -m agent_runtime "Write a greeting function"
+```
+
+## The loop contract
+
+- **Bounded:** rounds are capped by `max_rounds` (default 3, hard
+  limit 8); task, prompt, response, plan, and artifact sizes all
+  carry named bounds. A reviewer that never approves yields an
+  `exhausted` result — never an infinite loop.
+- **Safe runtime:** roles hand work through `SafeRuntime`'s
+  bounded artifact store. Checks are subprocesses from an
+  operator-approved allowlist only (argv arrays, `shell=False`,
+  timeout, bounded output), and run only in rounds the operator
+  approves.
+- **Backend interface:** the loop depends on the `ModelBackend`
+  protocol only. `FakeBackend` is deterministic and network-free;
+  a real backend is injected at the entry point.
+
+## Release
+
+Set the version in `pyproject.toml`, add a `CHANGELOG.md` entry,
+and dry-run the build first: `python -m build --wheel` (build in
+the Nix shell). Wannier renders this project; it never publishes.
+
+## License
+
+{{ license_kind }} — see `LICENSE`.

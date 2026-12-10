@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "{{ project_description }}"
+readme = "README.md"
+license = "{{ license_kind }}"
+authors = [{ name = "Qompass AI" }]
+requires-python = ">=3.14,<3.15"
+# Stdlib only: the runtime dependency list is empty on purpose.
+# Plain Python is the point of this cell — a framework dependency
+# would be a defect, not an omission.
+dependencies = []
+
+[project.scripts]
+agent-runtime = "agent_runtime.cli:main"
+
+# Dev tooling is a PEP 735 dependency group: it is not shipped, and
+# the Nix flake (flake.nix) is the environment of record that
+# provides it. Exact pins only.
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+# Strict: every rule set on, with a short, named exception list.
+select = ["ALL"]
+ignore = [
+    # Exception messages are built at the raise site on purpose;
+    # the domain exception type carries the category, the f-string
+    # carries the specifics.
+    "EM101", "EM102", "TRY003",
+    # The CLI and the smoke script print by design (per-file below
+    # would be noisier than one named exception).
+    "T201",
+    # Copyright lives in the LICENSE file at the root, not in a
+    # per-file header comment.
+    "CPY001",
+    # Ruff's own formatter guidance: COM812 conflicts with the
+    # formatter; the formatter wins.
+    "COM812",
+]
+
+[tool.ruff.lint.pylint]
+max-args = 7
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert and use throwaway backends; docstring and assert
+# rules are for shipped code.
+"tests/**" = ["D", "S101", "ARG", "PLR2004", "SLF001", "INP001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
