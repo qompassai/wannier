@@ -124,10 +124,10 @@ fn validate_shape(value: &Value) -> Result<(), DataError> {
         if entry.get("state").and_then(Value::as_str).is_none() {
             return Err(invalid("each item needs a string `state`"));
         }
-        if let Some(detail) = entry.get("detail") {
-            if !detail.is_string() {
-                return Err(invalid("`detail` must be a string when present"));
-            }
+        if let Some(detail) = entry.get("detail")
+            && !detail.is_string()
+        {
+            return Err(invalid("`detail` must be a string when present"));
         }
     }
     Ok(())
