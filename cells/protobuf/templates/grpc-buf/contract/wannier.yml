@@ -1,0 +1,39 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - buf.yaml
+    - buf.gen.yaml
+    - go.mod
+    - go.sum
+    - flake.nix
+    - .gitignore
+    - proto/example/core/v1/contract.proto
+    - proto/README.md
+    - cmd/contractcheck/main.go
+    - internal/core/server.go
+    - scripts/gen.sh
+_publish:
+  ecosystem: buf
+  identity: Qompass AI
+  cues:
+    - "buf push --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (Go module suffix; lowercase, hyphens)
+    default: core-contract
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A versioned Protobuf contract surface (gRPC + Buf)"
+  license_kind:
+    type: str
+    help: License
+    choices: [Apache-2.0, MIT]
+    default: Apache-2.0

@@ -1,0 +1,11 @@
+version: v2
+plugins:
+  # Local plugins, pinned through go.mod (tool directives) and built
+  # into .bin/ by scripts/gen.sh — generation is offline and
+  # reproducible; no remote-plugin fetch is involved.
+  - local: protoc-gen-go
+    out: gen/go
+    opt: paths=source_relative
+  - local: protoc-gen-go-grpc
+    out: gen/go
+    opt: paths=source_relative

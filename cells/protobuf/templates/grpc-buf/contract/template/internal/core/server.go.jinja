@@ -1,0 +1,73 @@
+// Package core implements the CoreService defined by the contract in
+// proto/example/core/v1/contract.proto. The implementation is the
+// hello-surface: it validates at the boundary, echoes per the
+// contract, and stamps server receive times.
+package core
+
+import (
+	"context"
+	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	corev1 "example.com/{{ project_name }}/gen/go/example/core/v1"
+)
+
+// Named bounds: every limit the contract documents is a constant the
+// compiler sees, not a literal buried in a handler.
+const (
+	// NameLengthMax is the documented maximum length of
+	// GetInfoRequest.name, in characters.
+	NameLengthMax = 128
+	// PingMessageBytesMax is the documented maximum size of
+	// PingRequest.message, in bytes.
+	PingMessageBytesMax = 1024
+	// ContractPackage is the contract package this server serves;
+	// GetInfo reports it so consumers can assert on it.
+	ContractPackage = "example.core.v1"
+)
+
+// Server implements corev1.CoreServiceServer.
+type Server struct {
+	corev1.UnimplementedCoreServiceServer
+}
+
+// NewServer returns a Server ready to register on a grpc.Server.
+func NewServer() *Server {
+	return &Server{}
+}
+
+// GetInfo validates the consumer name and returns the contract
+// identity for it.
+func (s *Server) GetInfo(ctx context.Context, req *corev1.GetInfoRequest) (*corev1.GetInfoResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, status.FromContextError(err).Err()
+	}
+	name := req.GetName()
+	if len(name) == 0 || len(name) > NameLengthMax {
+		return nil, status.Errorf(codes.InvalidArgument,
+			"name length must be 1..%d characters", NameLengthMax)
+	}
+	return &corev1.GetInfoResponse{
+		Name:               name,
+		ContractPackage:    ContractPackage,
+		ServedAtUnixSeconds: time.Now().Unix(),
+	}, nil
+}
+
+// Ping echoes the payload verbatim with the server receive time.
+func (s *Server) Ping(ctx context.Context, req *corev1.PingRequest) (*corev1.PingResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, status.FromContextError(err).Err()
+	}
+	message := req.GetMessage()
+	if len(message) > PingMessageBytesMax {
+		return nil, status.Errorf(codes.InvalidArgument,
+			"message size must be at most %d bytes", PingMessageBytesMax)
+	}
+	return &corev1.PingResponse{
+		Message:                message,
+		ReceivedAtUnixSeconds:  time.Now().Unix(),
+	}, nil
+}

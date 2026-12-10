@@ -1,0 +1,128 @@
+package core_test
+
+import (
+	"context"
+	"net"
+	"strings"
+	"testing"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
+	"google.golang.org/grpc/test/bufconn"
+	"google.golang.org/protobuf/types/known/emptypb"
+
+	corev1 "example.com/{{ project_name }}/gen/go/example/core/v1"
+	"example.com/{{ project_name }}/internal/core"
+)
+
+// The tests run the real generated stubs over an in-memory bufconn
+// transport — no port, no network, the full gRPC stack.
+//
+// Validation half: the documented happy paths behave as the contract
+// says. Adversarial half: boundary violations are rejected with the
+// documented code, and an unknown method is Unimplemented.
+
+func newConn(t *testing.T) *grpc.ClientConn {
+	t.Helper()
+	listener := bufconn.Listen(1024 * 1024)
+	server := grpc.NewServer()
+	corev1.RegisterCoreServiceServer(server, core.NewServer())
+	go func() {
+		_ = server.Serve(listener)
+	}()
+	t.Cleanup(server.Stop)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	conn, err := grpc.NewClient("passthrough:///bufnet",
+		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
+			return listener.DialContext(ctx)
+		}),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	t.Cleanup(func() { _ = conn.Close() })
+	return conn
+}
+
+func newClient(t *testing.T) corev1.CoreServiceClient {
+	return corev1.NewCoreServiceClient(newConn(t))
+}
+
+func TestGetInfoValidation(t *testing.T) {
+	client := newClient(t)
+	resp, err := client.GetInfo(context.Background(), &corev1.GetInfoRequest{Name: "rose"})
+	if err != nil {
+		t.Fatalf("GetInfo: %v", err)
+	}
+	if resp.GetName() != "rose" {
+		t.Errorf("name = %q, want %q", resp.GetName(), "rose")
+	}
+	if resp.GetContractPackage() != core.ContractPackage {
+		t.Errorf("contract_package = %q, want %q", resp.GetContractPackage(), core.ContractPackage)
+	}
+	if resp.GetServedAtUnixSeconds() <= 0 {
+		t.Errorf("served_at_unix_seconds = %d, want > 0", resp.GetServedAtUnixSeconds())
+	}
+}
+
+func TestPingValidation(t *testing.T) {
+	client := newClient(t)
+	resp, err := client.Ping(context.Background(), &corev1.PingRequest{Message: "hello"})
+	if err != nil {
+		t.Fatalf("Ping: %v", err)
+	}
+	if resp.GetMessage() != "hello" {
+		t.Errorf("message = %q, want echo %q", resp.GetMessage(), "hello")
+	}
+	// An empty Ping payload is valid: Ping has no required field.
+	if _, err := client.Ping(context.Background(), &corev1.PingRequest{}); err != nil {
+		t.Errorf("empty Ping: %v, want success", err)
+	}
+}
+
+func TestGetInfoRejectsEmptyName(t *testing.T) {
+	client := newClient(t)
+	_, err := client.GetInfo(context.Background(), &corev1.GetInfoRequest{})
+	if status.Code(err) != codes.InvalidArgument {
+		t.Errorf("empty name: code = %v, want InvalidArgument (err=%v)", status.Code(err), err)
+	}
+}
+
+func TestGetInfoRejectsOverlongName(t *testing.T) {
+	client := newClient(t)
+	name := strings.Repeat("n", core.NameLengthMax+1)
+	_, err := client.GetInfo(context.Background(), &corev1.GetInfoRequest{Name: name})
+	if status.Code(err) != codes.InvalidArgument {
+		t.Errorf("overlong name: code = %v, want InvalidArgument (err=%v)", status.Code(err), err)
+	}
+	// Exactly at the bound is accepted.
+	if _, err := client.GetInfo(context.Background(),
+		&corev1.GetInfoRequest{Name: strings.Repeat("n", core.NameLengthMax)}); err != nil {
+		t.Errorf("name at bound: %v, want success", err)
+	}
+}
+
+func TestPingRejectsOversizeMessage(t *testing.T) {
+	client := newClient(t)
+	message := strings.Repeat("m", core.PingMessageBytesMax+1)
+	_, err := client.Ping(context.Background(), &corev1.PingRequest{Message: message})
+	if status.Code(err) != codes.InvalidArgument {
+		t.Errorf("oversize message: code = %v, want InvalidArgument (err=%v)", status.Code(err), err)
+	}
+}
+
+func TestUnknownMethodIsUnimplemented(t *testing.T) {
+	conn := newConn(t)
+	err := conn.Invoke(context.Background(),
+		"/example.core.v1.CoreService/NoSuchMethod",
+		&emptypb.Empty{}, &emptypb.Empty{})
+	if status.Code(err) != codes.Unimplemented {
+		t.Errorf("unknown method: code = %v, want Unimplemented (err=%v)", status.Code(err), err)
+	}
+}

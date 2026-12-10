@@ -1,0 +1,7 @@
+_min_version: "0.1.0"
+note: Native language cell created 2026-12-09 (wannier
+  framework-template programme, tranche 2) for the Protobuf ×
+  gRPC + Buf contract cell. Not a fold: no source repo, no fold
+  provenance. Language files live under template/ (frameworks
+  entries only, so far); cells live under templates/.
+questions: {}
