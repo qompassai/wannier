@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+// Snippet for rule contract-evolve-003 (see ../RULES.md): an
+// incompatible change ships as a NEW VERSION PACKAGE. In
+// example.snippets.hello.v1, SayHelloResponse.greeting was a plain
+// string; the product now needs structured greeting parts. Retyping
+// field 1 in v1 would corrupt every existing consumer, so v2 exists
+// alongside v1: servers implement both, consumers migrate, then v1
+// is deprecated whole-package. Nothing in v1 changes.
+package example.snippets.hello.v2;
+
+option go_package = "example.com/snippets/gen/go/example/snippets/hello/v2;hellov2";
+
+// HelloService is the v2 contract: same rpc name, richer response.
+service HelloService {
+  // SayHello greets the named caller with structured parts.
+  rpc SayHello(SayHelloRequest) returns (SayHelloResponse);
+}
+
+message SayHelloRequest {
+  // Caller name, 1..128 characters (validated server-side).
+  string name = 1;
+}
+
+message SayHelloResponse {
+  // The greeting parts (the incompatible change that forced v2:
+  // v1's field 1 was a single string).
+  GreetingParts greeting = 1;
+}
+
+message GreetingParts {
+  // Salutation, e.g. "hello".
+  string salutation = 1;
+  // The name greeted.
+  string name = 2;
+}

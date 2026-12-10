@@ -252,3 +252,5 @@ cells:
     ref: 7b73bc3190c26274bcc06f06f40932f6e1853075
   - path: cells/python/templates/none/agent-runtime
     ref: 6e13514e2bec662c5ea77ebb7b156abe94ff6f17
+  - path: cells/protobuf/templates/grpc-buf/contract
+    ref: 46c7dc5f68c0f1f64f8a10c5db3bb126ea77ec6b

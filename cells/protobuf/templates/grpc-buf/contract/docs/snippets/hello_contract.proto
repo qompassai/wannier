@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+// Snippet for rule contract-shape-001 (see ../RULES.md): the smallest
+// real contract — a versioned package, one service, request/response
+// pairs named after the rpc.
+package example.snippets.hello.v1;
+
+option go_package = "example.com/snippets/gen/go/example/snippets/hello/v1;hellov1";
+
+// HelloService is the canonical first contract service.
+service HelloService {
+  // SayHello greets the named caller.
+  rpc SayHello(SayHelloRequest) returns (SayHelloResponse);
+}
+
+message SayHelloRequest {
+  // Caller name, 1..128 characters (validated server-side).
+  string name = 1;
+}
+
+message SayHelloResponse {
+  // The greeting, e.g. "hello, rose".
+  string greeting = 1;
+}

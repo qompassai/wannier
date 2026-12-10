@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+// Snippet for rule contract-evolve-001 (see ../RULES.md): an additive
+// change. This file is the AFTER state of a v1 contract that gained:
+//   - a new field (display_name = 5) with a FRESH number — 2, 3, 4 were
+//     already taken, and no existing number changed meaning;
+//   - a new rpc (GetProfile) — old clients simply never call it.
+// `buf breaking` (FILE rules) passes on this change; that is the test
+// for "additive".
+package example.snippets.additive.v1;
+
+option go_package = "example.com/snippets/gen/go/example/snippets/additive/v1;additivev1";
+
+// ProfileService serves consumer profiles.
+service ProfileService {
+  // GetSummary returns the short profile (the original rpc).
+  rpc GetSummary(GetSummaryRequest) returns (GetSummaryResponse);
+  // GetProfile returns the full profile (added later, additively).
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
+}
+
+message GetSummaryRequest {
+  // Consumer name to look up.
+  string name = 1;
+}
+
+message GetSummaryResponse {
+  // Consumer name, echoed.
+  string name = 1;
+  // Package that served the call.
+  string contract_package = 2;
+  // Server receive time, seconds since the Unix epoch.
+  int64 served_at_unix_seconds = 3;
+  // Short biography (added in the second release of this package).
+  string bio = 4;
+  // Display name (the additive field this snippet demonstrates:
+  // fresh number 5, no existing field touched).
+  string display_name = 5;
+}
+
+message GetProfileRequest {
+  // Consumer name to look up.
+  string name = 1;
+}
+
+message GetProfileResponse {
+  // The full summary, embedded by composition — messages are reused,
+  // never copy-pasted into a second shape.
+  GetSummaryResponse summary = 1;
+}

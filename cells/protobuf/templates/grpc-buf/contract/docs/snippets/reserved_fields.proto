@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+// Snippet for rule contract-evolve-002 (see ../RULES.md): removing a
+// field. This file is the AFTER state of a message that once had
+//   string legacy_token = 2;
+//   string draft_note  = 5;
+//   int32  draft_score = 6;
+//   string draft_flag  = 7;
+// The fields are gone; their numbers AND names are reserved in the
+// same change, so neither can ever be reused for a different meaning.
+// Buf lint does not enforce the reservation — the breaking gate plus
+// review do; this snippet is the shape to copy.
+package example.snippets.reserved.v1;
+
+option go_package = "example.com/snippets/gen/go/example/snippets/reserved/v1;reservedv1";
+
+message SessionRecord {
+  // Session identifier (kept).
+  string session_id = 1;
+  // Consumer name (kept).
+  string consumer_name = 3;
+  // Creation time, seconds since the Unix epoch (kept).
+  int64 created_at_unix_seconds = 4;
+  // Display label (added after the removals; takes the next FREE
+  // number, 8 — never a reserved one).
+  string label = 8;
+
+  reserved 2, 5 to 7;
+  reserved "legacy_token", "draft_note", "draft_score", "draft_flag";
+}

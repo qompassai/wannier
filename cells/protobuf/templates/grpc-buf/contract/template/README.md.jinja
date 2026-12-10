@@ -1,0 +1,62 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+{% if license_kind == "MIT" %}[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE){% else %}[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE){% endif %}
+
+{% raw %}<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** buf 1.76.0, protoc 36.2, grpc-go 1.85.1, protobuf-go 1.36.12, protoc-gen-go-grpc 1.6.2, Go 1.27 · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->{% endraw %}
+
+A versioned Protobuf contract surface in the `rose.core.v1` shape:
+one package (`example.core.v1`), one service, Buf-managed lint /
+breaking / generation, and Go stubs compiled and exercised by a
+bufconn smoke. This is a contract, not an application — servers and
+clients in any language generate from the same `.proto`.
+
+**Versions included:** buf 1.76.0 · protoc 36.2 · grpc-go 1.85.1 ·
+protobuf-go 1.36.12 · protoc-gen-go-grpc 1.6.2 · Go 1.27
+
+## Develop
+
+```sh
+buf lint                          # STANDARD rule set
+buf build                         # the contract compiles
+buf breaking --against '.git#branch=main'   # FILE rules: no breaking change
+./scripts/gen.sh                  # regenerate Go stubs into gen/go (pinned local plugins)
+go vet ./...                      # generated code + implementation
+go test ./...                     # validation + adversarial tests over bufconn
+go run ./cmd/contractcheck        # smoke: prints "contractcheck: PASS"
+```
+
+Or enter the Nix dev shell first (`nix develop`) for Buf + protoc +
+Go.
+
+## The contract discipline
+
+Field numbers are the wire contract: never reuse, renumber, or
+retype one. Removing a field reserves its number and its name in
+the same change. Additive changes land in this package;
+incompatible changes ship as a new version package
+(`example.core.v2`) served alongside this one. The full rules are
+in `proto/README.md`.
+
+## Release
+
+Contracts release by tagging the repository; consumers pin the
+tag (Go modules) or the Buf module digest. Dry-run the publish
+path first — this template never publishes on its own.
+
+## License
+
+{{ license_kind }} — see `LICENSE`.

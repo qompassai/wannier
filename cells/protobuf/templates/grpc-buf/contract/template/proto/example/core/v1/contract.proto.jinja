@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+// Package example.core.v1 is the contract hello-surface, shaped after
+// the estate's rose.core.v1 contract surface (rose protocol programme,
+// gRPC-primary by Owner ruling): a versioned package whose major
+// version is the package suffix, one service, and messages whose field
+// numbers are managed under the discipline documented in
+// proto/README.md. Rename the package (and the go_package path) when a
+// real project adopts this template; the shape is the point.
+package example.core.v1;
+
+option go_package = "example.com/{{ project_name }}/gen/go/example/core/v1;corev1";
+
+// CoreService is the minimal contract service: an identity call and a
+// liveness call. Real contracts grow by ADDING rpcs and fields (see
+// docs/RULES.md in the cell, rules contract-evolve-001..003), never by
+// renumbering or retyping what is already here.
+service CoreService {
+  // GetInfo returns the contract identity for a named consumer.
+  rpc GetInfo(GetInfoRequest) returns (GetInfoResponse);
+  // Ping is the liveness/echo call: the request message is returned
+  // verbatim with a server-side receive timestamp.
+  rpc Ping(PingRequest) returns (PingResponse);
+}
+
+message GetInfoRequest {
+  // Name of the consumer asking. Required, 1..128 characters; the
+  // server rejects an empty or over-long name with INVALID_ARGUMENT.
+  string name = 1;
+}
+
+message GetInfoResponse {
+  // The name echoed back from the request.
+  string name = 1;
+  // The contract package that served the call, e.g. "example.core.v1".
+  // Consumers assert on this to detect a version-package mix-up.
+  string contract_package = 2;
+  // Server receive time, seconds since the Unix epoch (UTC).
+  int64 served_at_unix_seconds = 3;
+
+  // Field-number discipline, demonstrated at first publication:
+  // numbers 4 and 9..11 belonged to draft fields that were removed
+  // BEFORE the first release. They are reserved here, at publication,
+  // so no future field can ever reuse them and silently change the
+  // wire meaning of bytes written by a draft-era build. The removed
+  // draft field NAMES are reserved for the same reason (a reused name
+  // breaks JSON transcoding and text-format tooling).
+  reserved 4, 9 to 11;
+  reserved "draft_endpoint", "draft_token";
+}
+
+message PingRequest {
+  // Opaque payload echoed back verbatim. At most 1024 bytes; the
+  // server rejects a longer payload with INVALID_ARGUMENT.
+  string message = 1;
+}
+
+message PingResponse {
+  // The payload from the request, echoed verbatim.
+  string message = 1;
+  // Server receive time, seconds since the Unix epoch (UTC).
+  int64 received_at_unix_seconds = 2;
+}
