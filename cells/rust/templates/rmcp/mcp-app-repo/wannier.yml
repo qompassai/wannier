@@ -16,15 +16,16 @@ _spine:
     - .gitignore
     - rust-toolchain.toml
     - .well-known/agent-card.json
-    - .ai/lane
-    - .ai/roadmap.md
-    - .ai/memory/INDEX.md
-    - .ai/memory/current.md
-    - .ai/memory/decisions.md
-    - .ai/memory/patterns.md
-    - .ai/memory/attempts.jsonl
-    - .ai/memory/inbox/.gitkeep
-    - .ai/memory/archive/.gitkeep
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
     - scripts/scip-index.sh
     - docs/INDEXING.md
     - src/main.rs

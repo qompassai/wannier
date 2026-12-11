@@ -5,11 +5,11 @@ means, concretely:
 
 ## bloch
 
-- **Memory lives in `.ai/`.** `.ai/memory/` is the repo's agent
-  memory (index at `.ai/memory/INDEX.md`); `.ai/roadmap.md` is
+- **Memory lives in `.agents/`.** `.agents/memory/` is the repo's agent
+  memory (index at `.agents/memory/INDEX.md`); `.agents/roadmap.md` is
   the bloch roadmap (`bloch task start/done/fail` work it;
   `verify:` lines are the only path to green).
-- **Lane label:** `.ai/lane` carries this repo's content lane
+- **Lane label:** `.agents/lane` carries this repo's content lane
   (`general` at birth). Lane assignment is enforced from the
   operator's bloch policy configuration; the repo-side duty is
   that the label is TRUE. Labels never change at transfer time,
@@ -18,9 +18,16 @@ means, concretely:
 - **Generated files are not committed:** `bloch-last.json` and
   `bloch-summary.md` (the memory index bloch writes) are
   gitignored; regenerate with `bloch . --update-memory`.
-- **Attempts are evidence:** `.ai/memory/attempts.jsonl` is
+- **Attempts are evidence:** `.agents/memory/attempts.jsonl` is
   append-only. Failures auto-file inbox entries; lessons promote
-  from the inbox into `.ai/memory/lessons.md`.
+  from the inbox into `.agents/memory/lessons.md`.
+- **Skills:** `.agents/skills/` is the cross-tool Agent Skills
+  discovery path. Repo-scoped skills live there, one directory
+  per skill (`<skill-name>/SKILL.md`); estate-wide skills stay
+  central, in the estate custom-skills tree, censused by
+  gunsmith (qompassai) / bespoke (NTRanch) - they do not move
+  into repos. The slot ships empty by design (see
+  `.agents/skills/README.md`).
 
 ## SCIP
 
