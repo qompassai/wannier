@@ -169,7 +169,16 @@ pub fn call_tool(store: &mut Store, input: &str, negotiated: bool) -> String {
 }
 
 pub fn describe() -> String {
-    format!("{{\"name\":\"{{ project_name }}\",\"extension\":\"{EXT_ID}\",\"revision\":\"beta\"}}")
+    // Built with serde_json rather than the task-server cell's
+    // hand-rolled literal: in a .jinja payload the literal's `{{`
+    // is a template-escape collision. Key order is serde_json's;
+    // no consumer depends on it.
+    serde_json::json!({
+        "name": "{{ project_name }}",
+        "extension": EXT_ID,
+        "revision": "beta",
+    })
+    .to_string()
 }
 
 #[cfg(test)]
