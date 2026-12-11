@@ -47,10 +47,12 @@ Rust × rmcp `mcp-app-repo` cell (the consolidated fleet-shape template)).
   extension degrade to the plain synchronous result — same bytes,
   no handle. Never blanket-convert a tool call.
 - **Bloch + SCIP:** this repo is bloch-registered from birth —
-  `.ai/` is the memory tree, `.ai/roadmap.md` the roadmap,
-  `.ai/lane` the content label (keep it true; labels never change
-  at transfer time). The SCIP index (`.scip/index.scip`,
-  generated, never committed) is regenerated after structural
+  `.agents/` is the agent-state tree, `.agents/roadmap.md` the roadmap,
+  `.agents/lane` the content label (keep it true; labels never change
+  at transfer time). `.agents/skills/` is the repo-scoped
+  skills slot (see `.agents/skills/README.md`). The SCIP index
+  (`.scip/index.scip`, generated, never committed) is regenerated
+  after structural
   changes: `./scripts/scip-index.sh` or `nix run .#scip`.
   Full wiring: `docs/INDEXING.md`.
 - **Registry surfaces:** `server.json`'s name is the registry

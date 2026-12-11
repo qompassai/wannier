@@ -29,8 +29,8 @@ assembled from proven parts:
   nightly-2026-10-30), a buildRustPackage package (gate battery
   as its check), apps (serve + scip), checks, a devShell, and
   the alphabetical 11-field `metadata` output.
-- **Bloch + SCIP wiring** — the `.ai/` skeleton (lane label,
-  kind=mcp roadmap, memory tree) and SCIP index generation
+- **Bloch + SCIP wiring** — the `.agents/` skeleton (lane label,
+  kind=mcp roadmap, memory tree, skills slot) and SCIP index generation
   (`scripts/scip-index.sh`, `nix run .#scip`, CI step) with the
   generated files gitignored. Wiring doc: the payload's
   `docs/INDEXING.md`.
