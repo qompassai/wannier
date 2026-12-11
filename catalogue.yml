@@ -248,3 +248,5 @@ cells:
     ref: ff5219cec6f7e08e669a095042b8e6e1c9d4873c
   - path: cells/rust/templates/rmcp/mcp-app-server
     ref: 0cf9657bd7a469df2037be60f92952973b114ec8
+  - path: cells/rust/templates/rmcp/mcp-app-repo
+    ref: 84bef41dfa48929ffddfad50739d7851cc533d8b
