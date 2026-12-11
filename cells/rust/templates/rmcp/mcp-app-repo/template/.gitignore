@@ -1,0 +1,16 @@
+# Build output
+/target
+/result
+**/*.rs.bk
+
+# Generated SCIP index (regenerate with: nix run .#scip)
+.scip/
+
+# Generated bloch memory-index files (regenerate with: bloch . --update-memory)
+bloch-last.json
+bloch-summary.md
+
+# Agent state — local to a session, never committed
+.claude/settings.local.json
+agent-memory-local/
+**/transcripts/

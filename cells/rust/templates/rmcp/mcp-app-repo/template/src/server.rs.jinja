@@ -1,0 +1,189 @@
+//! The MCP handler: a thin rmcp adapter over the pure core in
+//! `lib.rs`. Protocol concerns live here and only here.
+//!
+//! The MCP Apps surface (SEP-1865) rides this handler: the
+//! capabilities advertise `io.modelcontextprotocol/ui` and enable
+//! resources, `dashboard_data` links the dashboard App resource
+//! (see `app.rs`), and the resource is served by the ordinary
+//! `resources/list` / `resources/read` methods. The tool's text
+//! result is unchanged — the App is an enhancement, never the
+//! only path to the data.
+
+use std::borrow::Cow;
+use std::sync::Arc;
+
+use rmcp::model::{
+    CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ExtensionCapabilities,
+    Implementation, InitializeResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
+    ProtocolVersion, ReadResourceRequestParams, ReadResourceResult, ResourceContents,
+    ServerCapabilities, Tool,
+};
+use rmcp::service::RequestContext;
+use rmcp::{ErrorData, RoleServer, ServerHandler};
+use serde_json::{Map, Value, json};
+
+use crate::{Config, app, load_data};
+
+const INSTRUCTIONS: &str = "An rmcp MCP server with one MCP Apps dashboard (SEP-1865). \
+    The dashboard_data tool returns the server's data document as ordinary text; \
+    the same document is rendered as a ui:// App resource for hosts that support \
+    io.modelcontextprotocol/ui. The text result is complete without the App.";
+
+fn empty_schema() -> Map<String, Value> {
+    let mut schema = Map::new();
+    schema.insert("type".to_string(), json!("object"));
+    schema.insert("properties".to_string(), json!({}));
+    schema
+}
+
+fn tool_definitions() -> Vec<Tool> {
+    let mut tool = Tool::default();
+    tool.name = "dashboard_data".into();
+    tool.description = Some(
+        "Return the server's data document (title + items) as JSON text. \
+         This is the complete data the dashboard App renders; it is \
+         identical whether or not the client declared the Apps extension."
+            .into(),
+    );
+    tool.input_schema = Arc::new(empty_schema());
+    tool.meta = Some(app::tool_ui_meta());
+    vec![tool]
+}
+
+/// The server. Its only state is the data configuration; the
+/// document itself is re-read from disk on every call and read.
+#[derive(Debug, Clone)]
+pub struct AppServer {
+    cfg: Config,
+}
+
+impl AppServer {
+    pub fn new(cfg: Config) -> Self {
+        AppServer { cfg }
+    }
+}
+
+impl ServerHandler for AppServer {
+    fn get_info(&self) -> InitializeResult {
+        let mut server_info = Implementation::default();
+        server_info.name = "{{ project_name }}".to_string();
+        server_info.version = env!("CARGO_PKG_VERSION").to_string();
+        let mut info = InitializeResult::default();
+        // Fleet standard D-113: modern protocol era only (2026-07-28).
+        info.protocol_version = ProtocolVersion::V_2026_07_28;
+        let mut capabilities = ServerCapabilities::builder()
+            .enable_tools()
+            .enable_resources()
+            .build();
+        let mut extensions = ExtensionCapabilities::new();
+        extensions.insert(app::UI_EXTENSION_ID.to_string(), app::extension_settings());
+        capabilities.extensions = Some(extensions);
+        info.capabilities = capabilities;
+        info.server_info = server_info;
+        info.instructions = Some(INSTRUCTIONS.to_string());
+        info
+    }
+
+    fn supported_protocol_versions(&self) -> Cow<'static, [ProtocolVersion]> {
+        Cow::Borrowed(&[ProtocolVersion::V_2026_07_28])
+    }
+
+    async fn list_tools(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        Ok(ListToolsResult {
+            tools: tool_definitions(),
+            ..Default::default()
+        })
+    }
+
+    async fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        Ok(ListResourcesResult {
+            resources: vec![app::dashboard_resource()],
+            ..Default::default()
+        })
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<rmcp::model::ReadResourceResponse, ErrorData> {
+        if request.uri != app::DASHBOARD_URI {
+            return Err(ErrorData::invalid_params(
+                format!("unknown resource: {}", request.uri),
+                None,
+            ));
+        }
+        let cfg = self.cfg.clone();
+        let outcome = tokio::task::spawn_blocking(move || app::render_dashboard(&cfg)).await;
+        match outcome {
+            Ok(Ok(html)) => {
+                Ok(
+                    ReadResourceResult::new(vec![ResourceContents::TextResourceContents {
+                        uri: app::DASHBOARD_URI.to_string(),
+                        mime_type: Some(app::APP_MIME_TYPE.to_string()),
+                        text: html,
+                        meta: Some(app::resource_ui_meta()),
+                    }])
+                    .into(),
+                )
+            }
+            Ok(Err(failure)) => Err(ErrorData::internal_error(failure.to_string(), None)),
+            Err(join) => Err(ErrorData::internal_error(
+                format!("render task failed: {join}"),
+                None,
+            )),
+        }
+    }
+
+    async fn call_tool(
+        &self,
+        request: CallToolRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let name = request.name.to_string();
+        if name != "dashboard_data" {
+            return Err(ErrorData::invalid_params(
+                format!("unknown tool: {name}"),
+                None,
+            ));
+        }
+        // The tool never inspects the session's negotiated
+        // extensions: its text result is the same bytes for every
+        // client. That is the structural degradation guarantee.
+        let cfg = self.cfg.clone();
+        let outcome = tokio::task::spawn_blocking(move || load_data(&cfg)).await;
+        match outcome {
+            // SEP-1865 data-passing best practice: `content` is the
+            // text representation (for the model and text-only
+            // hosts); `structuredContent` is the same document in
+            // structured form, optimized for UI rendering and not
+            // added to model context. The text bytes are produced
+            // by the one code path every client gets.
+            Ok(Ok(value)) => {
+                let text = serde_json::to_string_pretty(&value).unwrap_or_default();
+                let mut result = CallToolResult::success(vec![ContentBlock::text(text)]);
+                result.structured_content = Some(value);
+                Ok(result.into())
+            }
+            Ok(Err(failure)) => Ok(CallToolResult::error(vec![ContentBlock::text(
+                serde_json::to_string(&json!({
+                    "error": {"code": "APP-DATA", "message": failure.to_string()}
+                }))
+                .unwrap_or_default(),
+            )])
+            .into()),
+            Err(join) => Err(ErrorData::internal_error(
+                format!("tool task failed: {join}"),
+                None,
+            )),
+        }
+    }
+}

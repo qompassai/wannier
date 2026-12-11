@@ -1,0 +1,124 @@
+![{{ project_name }} — hero image](docs/hero.png)
+
+# {{ project_name }}
+
+[![crates.io](https://img.shields.io/crates/v/{{ project_name }}.svg)](https://crates.io/crates/{{ project_name }}) [![downloads](https://img.shields.io/crates/d/{{ project_name }}.svg)](https://crates.io/crates/{{ project_name }}) [![views](https://visitor-badge.laobi.icu/badge?page_id={% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %}.{{ project_name }})](https://github.com/{% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %}/{{ project_name }}) [![license](https://img.shields.io/github/license/{% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %}/{{ project_name }}.svg)](LICENSE)
+
+*{{ project_tagline }}*
+
+{{ project_description }}
+
+**Quickstart**
+
+> **Work in progress.** {{ project_name }} is under active development. Expect
+> rough edges, and expect the configuration surface to change between
+> releases — when it does, this Quickstart changes with it.
+
+For agents: [AGENTS.md](AGENTS.md) — the stack, the protocol era, and the
+gate law live there; read it before changing anything.
+
+**Install**
+
+Build from source, inside the pinned Nix dev shell:
+
+```
+nix develop          # cargo, clippy, rustfmt, rust-analyzer (from rust-toolchain.toml)
+cargo build --release
+
+# the binary is target/release/{{ project_name | replace('-', '_') }}
+```
+
+Or build the package directly: `nix build` produces
+`result/bin/{{ project_name | replace('-', '_') }}`. Building outside Nix
+needs a Rust toolchain matching `rust-toolchain.toml` (nightly-2026-10-30
+with rustfmt, clippy, rust-analyzer, rust-src); `rustup` reads the file
+automatically.
+
+**Configure (optional)**
+
+With no configuration, {{ project_name }} serves an embedded sample data
+document. To serve your own, pass `--data <file.json>` — the document is
+`{title, items: [{name, state, detail}]}` and is re-read on every tool
+call and every resource read, so edits land with no restart.
+
+**Connect a client**
+
+{{ project_name }} is a stdio MCP server (protocol `2026-07-28`, modern
+era only): your MCP client launches it and speaks newline-delimited
+JSON-RPC over stdio. A generic client entry looks like:
+
+```
+{
+  "mcpServers": {
+    "{{ project_name }}": {
+      "command": "/opt/{{ project_name }}/bin/{{ project_name | replace('-', '_') }}",
+      "args": ["--data", "/path/to/data.json"]
+    }
+  }
+}
+```
+
+Omit the `args` entry to serve the embedded sample. Run without a
+client, the server opens no port and appears to hang — that is
+expected: a stdio server waits for a client on stdin.
+
+**Use it**
+
+1. Call `dashboard_data` to read the server's data document as JSON
+   text. The text is byte-identical whether or not your client declared
+   the MCP Apps extension.
+2. If your host supports `io.modelcontextprotocol/ui`, open the
+   dashboard resource (`ui://{{ project_name }}/dashboard`, SEP-1865):
+   the same document, rendered as one self-contained page.
+3. Without a client, `{{ project_name | replace('-', '_') }} data`
+   prints the document — the CLI face of the same surface.
+
+**About {{ project_name }}**
+
+- **What it is** — a stdio MCP server on rmcp `=3.8.0` (the fleet pin;
+  an rmcp version move is a fleet event, never a drift), fronted by an
+  era guard that forwards the resource methods and shape-validates
+  `resources/read`. It contains no credentials.
+
+---
+
+- **What it connects** — MCP clients over stdio, and hosts that speak
+  the MCP Apps extension. The dashboard is an enhancement, never the
+  only path: every fact it shows is available as plain tool text.
+
+---
+
+- **The safety model** — stdout is protocol; diagnostics go to stderr.
+  The data document is bounded (`MAX_DATA_BYTES`) and refused whole
+  over the bound, never truncated. The dashboard page allows no
+  external origins and requests no host permissions.
+
+---
+
+- **Work in progress** — {{ project_name }} is under active development;
+  expect rough edges and changing configuration. See the Quickstart
+  above.
+
+**Start here**
+
+- [AGENTS.md](AGENTS.md): the stack, the era guard law, the Apps law,
+  and the gates — the operating discipline for this repo.
+- [docs/INDEXING.md](docs/INDEXING.md): the bloch + SCIP wiring —
+  `.ai/` memory, lane labels, and how the SCIP index is generated.
+- [CHANGELOG.md](CHANGELOG.md): what changed, release by release.
+- [server.json](server.json) and
+  [.well-known/agent-card.json](.well-known/agent-card.json): the
+  registry surfaces; they change in the same commit as any tool change.
+
+**Roadmap**
+
+- **Now — v0.1.0.** The shape-of-record release: one tool
+  (`dashboard_data`), one Apps dashboard resource, the Tasks core
+  (`src/tasks.rs`) carried unwired for per-tool adoption, bloch + SCIP
+  wiring from birth.
+- **Shipped — the fleet shape.** server.json + agent card with the
+  /opt invocation of record, canonical Apache-2.0, the maximal flake
+  (devShell, package, checks), and the `.ai/` memory skeleton.
+- **Design stage.** Wiring the Tasks core into the first tool whose
+  runtime is genuinely long or approval-gated — per-tool, only where
+  a recorded comparison favours it.

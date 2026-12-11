@@ -1,0 +1,88 @@
+{
+  description = "{{ project_name }} — {{ project_description }}";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/7a0f122f5090cf4c2ade2a13a0e229d4e19ba71f";
+    fenix = {
+      url = "github:nix-community/fenix/d30cd5c9c2d376fbecb7cabf999270b62b51dda3";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { self, nixpkgs, fenix }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+
+      # rust-toolchain.toml is the toolchain of record; fenix serves
+      # exactly it (manifest hash recorded at template-build time —
+      # the toolchain file is account-independent, so one hash
+      # serves every render of this template).
+      toolchain = fenix.packages.${system}.fromToolchainFile {
+        file = ./rust-toolchain.toml;
+        sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+      };
+
+      rustPlatform = pkgs.makeRustPlatform {
+        cargo = toolchain;
+        rustc = toolchain;
+      };
+
+      package = rustPlatform.buildRustPackage {
+        pname = "{{ project_name }}";
+        version = "0.1.0";
+        src = ./.;
+        cargoLock.lockFile = ./Cargo.lock;
+        # The gate battery runs as the package check: unit tests,
+        # the two-session Apps protocol proof, the comparison harness.
+        doCheck = true;
+      };
+
+      devShell = pkgs.mkShell {
+        nativeBuildInputs = [
+          toolchain
+          pkgs.pkg-config
+        ];
+      };
+
+      scipIndex = pkgs.writeShellScriptBin "scip-index" ''
+        mkdir -p .scip
+        exec ${toolchain}/bin/rust-analyzer scip . --output .scip/index.scip
+      '';
+    in
+    {
+      metadata = {
+        copyrightHolder = "{% if account == "ntranch" %}Nice Thoughts Ranch{% else %}Qompass AI{% endif %}";
+        description = "{{ project_description }}";
+        format = "fleet-mcp-repo/1";
+        framework = "rmcp";
+        language = "rust";
+        license = "Apache-2.0";
+        name = "{{ project_name }}";
+        path = ".";
+        revision = "0.1.0";
+        source = "estate-authored";
+        useCase = "mcp-server";
+      };
+
+      packages.${system}.default = package;
+
+      apps.${system} = {
+        default = {
+          type = "app";
+          program = "${package}/bin/{{ project_name | replace('-', '_') }}";
+        };
+        scip = {
+          type = "app";
+          program = "${scipIndex}/bin/scip-index";
+        };
+      };
+
+      checks.${system} = {
+        inherit package;
+        devShell = devShell;
+      };
+
+      devShells.${system}.default = devShell;
+    };
+}
