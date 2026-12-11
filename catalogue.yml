@@ -283,3 +283,7 @@ cells:
     ref: 8ae9a4f8f1914961b043b013bdc8fdfc4b188bd4
   - path: cells/rust/templates/ratatui/tui
     ref: cdaec4d89b29bf36faefaa3249c101ed65c54747
+  - path: cells/rust/templates/slint/desktop-app
+    ref: c66e08a5970e684ed7d43f91c2b5f71c915d06bb
+  - path: cells/rust/templates/slint/android-app
+    ref: c66e08a5970e684ed7d43f91c2b5f71c915d06bb

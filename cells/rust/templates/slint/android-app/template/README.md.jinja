@@ -2,6 +2,24 @@
 
 {{ project_description }}
 
+[![License: {{ license_kind }}](https://img.shields.io/badge/license-{% if license_kind == "MIT" %}MIT{% else %}Apache--2.0{% endif %}-blue.svg)](LICENSE)
+
+<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/{{ "{{VERSIONS_INCLUDED}}" }}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/total)](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{ "{{OWNER}}" }}&repo={{ "{{REPO}}" }}&label=Visitors&color=blue)](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Top language](https://img.shields.io/github/languages/top/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Languages](https://img.shields.io/github/languages/count/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})
+[![Latest release](https://img.shields.io/github/v/release/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }})](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+
+**Versions included:** {{ "{{VERSIONS_INCLUDED}}" }} · [all releases](https://github.com/{{ "{{OWNER}}" }}/{{ "{{REPO}}" }}/releases)
+-->
+
+**Versions included:** Slint 1.19.1 · Rust toolchain per `rust-toolchain`
+
 A Rust Android application built on [Slint](https://slint.dev)
 (exact pin `=1.19.1`, feature `backend-android-activity-06`),
 rendered from the wannier Rust × Slint `android-app` template cell.
