@@ -1,0 +1,60 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - CHANGELOG.md
+    - server.json
+    - manifest.json
+    - flake.nix
+    - flake.lock
+    - .gitignore
+    - rust-toolchain.toml
+    - .well-known/agent-card.json
+    - .ai/lane
+    - .ai/roadmap.md
+    - .ai/memory/INDEX.md
+    - .ai/memory/current.md
+    - .ai/memory/decisions.md
+    - .ai/memory/patterns.md
+    - .ai/memory/attempts.jsonl
+    - .ai/memory/inbox/.gitkeep
+    - .ai/memory/archive/.gitkeep
+    - scripts/scip-index.sh
+    - docs/INDEXING.md
+    - src/main.rs
+    - src/lib.rs
+    - src/server.rs
+    - src/app.rs
+    - src/guard.rs
+    - src/tasks.rs
+    - tests/apps.rs
+    - tests/comparison.rs
+_publish:
+  ecosystem: crates-io
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (Cargo package name; lowercase, hyphens)
+    default: rmcp-app-repo-demo
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "An rmcp MCP server in the full fleet repo shape (Apps dashboard, Tasks core, bloch + scip wiring)"
+  project_tagline:
+    type: str
+    help: Short tagline for the README (italic line under the badge row, Ache format)
+    default: "The fleet shape, from birth"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder, registry name, provider, and repository URLs
+    choices: [qompassai, ntranch]
+    default: qompassai
