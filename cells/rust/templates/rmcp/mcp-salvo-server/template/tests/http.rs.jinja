@@ -225,7 +225,7 @@ async fn get_task(http: &reqwest::Client, server: &Server, id: i64, caps: &Value
         id,
         "tasks/get",
         json!({"taskId": task_id, "_meta": meta(caps)}),
-        None,
+        Some(task_id),
     )
     .await
 }
@@ -369,7 +369,7 @@ async fn dashboard_resource_reads_over_http() {
         3,
         "resources/read",
         json!({"uri": DASHBOARD_URI, "_meta": meta(&caps)}),
-        None,
+        Some(DASHBOARD_URI),
     )
     .await;
     let contents = &frame["result"]["contents"][0];
@@ -436,7 +436,7 @@ async fn tasks_round_trip_over_http() {
             "inputResponses": {APPROVE_KEY: {"action": "accept", "content": {"approved": true}}},
             "_meta": meta(&caps)
         }),
-        None,
+        Some(task_id.as_str()),
     )
     .await;
     assert_eq!(frame["result"]["resultType"], json!("complete"), "update ack: {frame}");
@@ -459,7 +459,7 @@ async fn tasks_round_trip_over_http() {
         7,
         "tasks/cancel",
         json!({"taskId": task_id, "_meta": meta(&caps)}),
-        None,
+        Some(task_id.as_str()),
     )
     .await;
     assert_eq!(frame["result"]["resultType"], json!("complete"), "cancel ack: {frame}");

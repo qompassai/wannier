@@ -208,7 +208,7 @@ async fn apps_two_shape_comparison() {
         let frame = app.rpc("resources/list", json!({}), None).await;
         assert_eq!(frame["result"]["resources"][0]["uri"], json!(DASHBOARD_URI));
         let frame = app
-            .rpc("resources/read", json!({"uri": DASHBOARD_URI}), None)
+            .rpc("resources/read", json!({"uri": DASHBOARD_URI}), Some(DASHBOARD_URI))
             .await;
         assert!(
             frame["result"]["contents"][0]["text"]
@@ -284,7 +284,7 @@ async fn tasks_two_shape_comparison() {
     let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
     let task_text = loop {
         let frame = task_session
-            .rpc("tasks/get", json!({"taskId": task_id}), None)
+            .rpc("tasks/get", json!({"taskId": task_id}), Some(task_id.as_str()))
             .await;
         if frame["result"]["status"].as_str() == Some("completed") {
             break frame["result"]["result"]["content"][0]["text"].clone();
