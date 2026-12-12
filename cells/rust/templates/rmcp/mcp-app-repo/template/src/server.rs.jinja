@@ -39,7 +39,9 @@ use crate::{Config, app, load_data, tasks};
 const INSTRUCTIONS: &str = "An rmcp MCP server with one MCP Apps dashboard (SEP-1865) \
     and the MCP Tasks extension wired (SEP-2663). \
     The dashboard_data tool returns the server's data document as ordinary text; \
-    the same document is rendered as a ui:// App resource for hosts that support \
+    it declares an output schema and returns the same document as \
+    structuredContent alongside the text, and the document is rendered as a \
+    ui:// App resource for hosts that support \
     io.modelcontextprotocol/ui. The text result is complete without the App. \
     No shipped tool is task-augmented; tasks/get, tasks/update, and tasks/cancel \
     are served for clients that declare io.modelcontextprotocol/tasks.";
@@ -48,6 +50,41 @@ fn empty_schema() -> Map<String, Value> {
     let mut schema = Map::new();
     schema.insert("type".to_string(), json!("object"));
     schema.insert("properties".to_string(), json!({}));
+    schema
+}
+
+/// The output schema for `dashboard_data`: the data document's
+/// own contract, the same shape `load_data` validates — a string
+/// `title` and an `items` array whose entries carry string `name`
+/// and `state` (`detail` optional, string when present). Declared
+/// because the dashboard App is a named machine consumer of the
+/// payload (structured outputs, adopted per-consumer — see
+/// AGENTS.md); the result already rides as `structuredContent`
+/// beside the identical text.
+fn dashboard_output_schema() -> Map<String, Value> {
+    let mut schema = Map::new();
+    schema.insert("type".to_string(), json!("object"));
+    schema.insert(
+        "properties".to_string(),
+        json!({
+            "title": {"type": "string"},
+            "items": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "state": {"type": "string"},
+                        "detail": {"type": "string"},
+                    },
+                    "required": ["name", "state"],
+                    "additionalProperties": true,
+                },
+            },
+        }),
+    );
+    schema.insert("required".to_string(), json!(["title", "items"]));
+    schema.insert("additionalProperties".to_string(), json!(true));
     schema
 }
 
@@ -61,6 +98,7 @@ fn tool_definitions(policy: &tasks::TaskPolicy) -> Vec<Tool> {
             .into(),
     );
     tool.input_schema = Arc::new(empty_schema());
+    tool.output_schema = Some(Arc::new(dashboard_output_schema()));
     tool.meta = Some(app::tool_ui_meta());
     let mut tools = vec![tool];
     if policy.is_fixture() {

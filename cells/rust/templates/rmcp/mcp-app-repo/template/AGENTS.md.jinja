@@ -41,6 +41,15 @@ Rust × rmcp `mcp-app-repo` cell (the consolidated fleet-shape template)).
   `tests/apps.rs` two-session protocol proof),
   `cargo clippy -- -D warnings`, `cargo fmt --check`.
 
+- **Structured-outputs law:** a tool declares an `outputSchema`
+  and returns `structuredContent` alongside its text **when a
+  machine consumer is named for its payload** — adopted
+  per-consumer (conventions audit §2, 2026-12-12), never as a
+  blanket retrofit. The scaffold's `dashboard_data` carries the
+  pattern: its schema is the data document's own validated
+  contract, its text stays byte-identical, and the structured
+  form is additive. A new tool follows the same rule: name the
+  consumer first, then declare the schema it parses.
 - **Tasks law (SEP-2663):** the Tasks mechanism is WIRED and
   advertised: the handler advertises `io.modelcontextprotocol/tasks`,
   `tasks/get` / `tasks/update` / `tasks/cancel` are served from

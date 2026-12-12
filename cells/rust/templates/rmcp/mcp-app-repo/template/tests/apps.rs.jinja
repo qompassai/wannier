@@ -203,6 +203,13 @@ fn session_a_negotiates_the_extension_and_reads_the_dashboard() {
     let tools = &frame["result"]["tools"];
     assert_eq!(tools[0]["name"], json!("dashboard_data"));
     assert_eq!(tools[0]["_meta"]["ui"]["resourceUri"], json!(DASHBOARD_URI));
+    // Structured outputs: the tool declares its output schema
+    // (the data document's contract) in the same listing.
+    assert_eq!(
+        tools[0]["outputSchema"]["required"],
+        json!(["title", "items"]),
+        "output schema declared: {frame}"
+    );
 
     // Resource read: live fixture data in the rendered page, and
     // the markup-carrying item cannot close the embedded block.
@@ -238,6 +245,32 @@ fn session_b_withholds_the_extension_and_gets_identical_text() {
 
     assert_eq!(text_a, text_b, "text result must be byte-identical");
     assert!(text_b.contains("fixture-member"));
+}
+
+#[test]
+fn dashboard_data_carries_structured_content_matching_its_text() {
+    // The structured form is the same document as the text form:
+    // additive, never a second source of truth.
+    let data = fixture_data();
+    let mut session = spawn_server(&data);
+    let caps = apps_capabilities();
+    session.discover(caps.clone());
+    let frame = session.rpc(
+        "tools/call",
+        json!({
+            "name": "dashboard_data",
+            "arguments": {},
+            "_meta": meta(caps.clone()),
+        }),
+    );
+    let result = frame.get("result").unwrap_or_else(|| panic!("no result: {frame}"));
+    let structured = result
+        .get("structuredContent")
+        .expect("structuredContent present");
+    assert_eq!(structured["title"], json!("Fixture dashboard"));
+    let text = result["content"][0]["text"].as_str().expect("text content");
+    let parsed: Value = serde_json::from_str(text).expect("text is JSON");
+    assert_eq!(&parsed, structured, "text and structured payloads agree");
 }
 
 #[test]
