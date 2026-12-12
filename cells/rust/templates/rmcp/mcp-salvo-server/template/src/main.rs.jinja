@@ -1,0 +1,155 @@
+//! {{ project_name }} entry point.
+//!
+//! Two surfaces over one library (dual-usability):
+//! - bare `{{ project_name }}` (or `... serve`): the rmcp MCP
+//!   server on streamable HTTP, hosted on Salvo (see
+//!   `http.rs`), modern era only (2026-07-28). The MCP endpoint
+//!   is `/mcp` on the bind address; the agent card is served at
+//!   `/.well-known/agent-card.json`.
+//! - `{{ project_name }} data`: print the data document as JSON
+//!   text — exactly what the `dashboard_data` tool returns.
+//!
+//! `--tasks-fixture` is a proof surface, never a deployment
+//! mode: it serves with the fixture task policy (the modelled
+//! `fixture_work` tool, task-augmented) so the SEP-2663 wire
+//! flow can be proven end-to-end by `tests/http.rs`. The
+//! shipped policy augments no tool.
+//!
+//! The bearer gate's token comes from the `MCP_AUTH_TOKEN`
+//! environment variable (see `http.rs`); unset means the gate
+//! is open and the face expects an authenticating edge.
+//!
+//! Usage: `{{ project_name }} [--bind <addr>] [--data <file.json>] [--card <agent-card.json>] [--tasks-fixture] [serve | data]`
+
+#![forbid(unsafe_code)]
+
+use std::process::ExitCode;
+
+use salvo::prelude::*;
+
+use {{ project_name | replace('-', '_') }}::http::{DEFAULT_BIND, router};
+use {{ project_name | replace('-', '_') }}::tasks::TaskPolicy;
+use {{ project_name | replace('-', '_') }}::{Config, data_text};
+
+const USAGE: &str =
+    "usage: {{ project_name }} [--bind <addr>] [--data <file.json>] [--card <agent-card.json>] [--tasks-fixture] [serve | data]";
+
+/// The parsed command line: one struct, named fields, no
+/// positional guessing past the subcommand word.
+struct Args {
+    bind: String,
+    card_path: String,
+    cfg: Config,
+    tasks_fixture: bool,
+    command: Option<String>,
+}
+
+fn parse_args(argv: &[String]) -> Result<Args, String> {
+    let mut args = Args {
+        bind: DEFAULT_BIND.to_string(),
+        card_path: ".well-known/agent-card.json".to_string(),
+        cfg: Config::default(),
+        tasks_fixture: false,
+        command: None,
+    };
+    let mut i = 0;
+    while i < argv.len() {
+        match argv[i].as_str() {
+            "--bind" | "--data" | "--card" => {
+                let flag = argv[i].clone();
+                i += 1;
+                let Some(value) = argv.get(i) else {
+                    return Err(format!("{{ project_name }}: {flag} needs a value"));
+                };
+                match flag.as_str() {
+                    "--bind" => args.bind = value.clone(),
+                    "--data" => args.cfg.data_path = Some(value.into()),
+                    _ => args.card_path = value.clone(),
+                }
+            }
+            "--tasks-fixture" => args.tasks_fixture = true,
+            other => {
+                if args.command.is_some() {
+                    return Err(format!("{{ project_name }}: unexpected argument `{other}`"));
+                }
+                args.command = Some(other.to_string());
+            }
+        }
+        i += 1;
+    }
+    Ok(args)
+}
+
+fn main() -> ExitCode {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let args = match parse_args(&argv) {
+        Ok(args) => args,
+        Err(e) => {
+            eprintln!("{e}");
+            eprintln!("{USAGE}");
+            return ExitCode::from(2);
+        }
+    };
+    match args.command.as_deref() {
+        None | Some("serve") => serve(args),
+        Some("data") => match data_text(&args.cfg) {
+            Ok(text) => {
+                println!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{{ project_name }}: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        Some(other) => {
+            eprintln!("{{ project_name }}: unknown command `{other}`");
+            eprintln!("{USAGE}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn serve(args: Args) -> ExitCode {
+    // The served card is the identity record on disk, read once
+    // at startup: a face that cannot read its own card does not
+    // start. (Tests spawn the binary from the crate root, where
+    // the rendered card sits at the default path.)
+    let card_json = match std::fs::read_to_string(&args.card_path) {
+        Ok(card) => card,
+        Err(e) => {
+            eprintln!(
+                "{{ project_name }}: cannot read agent card {}: {e}",
+                args.card_path
+            );
+            return ExitCode::FAILURE;
+        }
+    };
+    let auth_token = std::env::var("MCP_AUTH_TOKEN").ok().filter(|v| !v.is_empty());
+    let policy = if args.tasks_fixture {
+        TaskPolicy::fixture()
+    } else {
+        TaskPolicy::shipped()
+    };
+    let router = router(args.cfg, policy, card_json, auth_token);
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(e) => {
+            eprintln!("{{ project_name }}: cannot start runtime: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    runtime.block_on(async move {
+        let acceptor = TcpListener::new(args.bind.clone()).bind().await;
+        eprintln!(
+            "{{ project_name }}: serving MCP on http://{}/mcp (card at /.well-known/agent-card.json)",
+            args.bind
+        );
+        Server::new(acceptor).serve(router).await;
+    });
+    ExitCode::SUCCESS
+}

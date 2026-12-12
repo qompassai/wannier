@@ -1,0 +1,16 @@
+# Current Work
+
+{{ project_name }}: {{ project_description }}
+
+Rendered from the wannier `rmcp/mcp-app-repo` cell (the consolidated
+fleet-shape template) for the {% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %} account.
+Registry name: `io.github.{% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %}/{{ project_name }}`.
+
+## Status
+
+- v0.1.0 shape-of-record: one tool (`dashboard_data`), one MCP Apps
+  dashboard resource, the Tasks extension (SEP-2663) wired and
+  advertised (no shipped tool task-augmented), bloch + SCIP
+  wiring from birth.
+- Phase 1 of `.agents/roadmap.md` is the open work: make the baseline
+  green, then curate what 1.0 means here.

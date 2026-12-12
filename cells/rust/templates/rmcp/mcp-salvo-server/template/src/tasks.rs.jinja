@@ -1,0 +1,211 @@
+//! MCP Tasks (`io.modelcontextprotocol/tasks`, SEP-2663): the
+//! wired async face of this server.
+//!
+//! The mechanism is WIRED and advertised: the handler advertises
+//! the extension, the HTTP face forwards `tasks/get`,
+//! `tasks/update`, and `tasks/cancel`, and the lifecycle runs on
+//! rmcp's `TaskManager` — the SDK's own SEP-2663 runtime
+//! (spec-exact wire shapes, unguessable UUID task ids, TTL sweep,
+//! never-reused input keys, cooperative cancel). This module
+//! carries what is estate-specific rather than protocol-generic:
+//! the adoption policy, the estate TTL/poll defaults, the proof
+//! fixture workload, and the broker seam.
+//!
+//! Adoption law (AGENTS.md, Tasks law): per-tool, only where a
+//! tool's runtime is genuinely long or approval-gated, and only
+//! where a recorded comparison (the `tests/comparison.rs`
+//! harness) favours the task shape. The SHIPPED policy augments
+//! no tool: this template's one tool is subsecond, and a task
+//! handle on it is pure overhead. The proof fixture
+//! (`--tasks-fixture`, gated by `tests/tasks.rs`) enables the
+//! fixture policy, which augments `fixture_work` only — a
+//! modelled workload that exists to prove the wire flow
+//! end-to-end without contaminating the shipped tool set.
+//!
+//! Broker seam (doctrine: `docs/TASKS.md`): a task handle is a
+//! view onto work, never an admission ticket. Class I tasks
+//! (long wall-clock, light resources — waits, orchestration,
+//! approval-gated flows) run on the server's own job fabric.
+//! Class B tasks (heavy compute) delegate to the estate heavy
+//! broker: the worker submits under a task-derived job-id and
+//! the task state mirrors the broker job. No path from
+//! `tools/call` to heavy compute exists except through broker
+//! admission; wiring Tasks changes the response shape of long
+//! calls, never their admission path. A client that did not
+//! declare the extension on a request gets the plain synchronous
+//! result — same bytes, no handle.
+
+use std::time::Duration;
+
+use rmcp::model::{CallToolResult, ContentBlock, InputRequest};
+use rmcp::task_manager::{TaskContext, TaskExit, TaskOptions};
+use serde_json::{Map, Value, json};
+
+/// The Tasks extension identifier (SEP-2663).
+pub const EXT_ID: &str = rmcp::model::TASKS_EXTENSION_ID;
+/// The estate's suggested poll interval for spawned tasks.
+pub const POLL_MS: u64 = 250;
+/// The estate's default task retention bound (15 minutes).
+pub const TTL_MS: u64 = 900_000;
+/// The proof-fixture tool. It exists only under the fixture
+/// policy; the shipped server never lists it.
+pub const FIXTURE_TOOL: &str = "fixture_work";
+/// The fixture's approval input key (unique over a task's life).
+pub const APPROVE_KEY: &str = "approve";
+
+/// The settings object advertised for the extension: an empty
+/// object — SEP-2663 defines no settings; presence is support.
+pub fn extension_settings() -> Map<String, Value> {
+    Map::new()
+}
+
+/// Which tools this server task-augments. Decided at
+/// construction; the handler consults it per call. Adding a tool
+/// to an adopting server's policy is the adoption act, and the
+/// Tasks law requires the recorded comparison first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TaskPolicy {
+    fixture: bool,
+}
+
+impl TaskPolicy {
+    /// The shipped policy: no tool is task-augmented.
+    pub fn shipped() -> Self {
+        TaskPolicy { fixture: false }
+    }
+
+    /// The proof-fixture policy: `fixture_work` is
+    /// task-augmented (and listed). Proof only — never shipped.
+    pub fn fixture() -> Self {
+        TaskPolicy { fixture: true }
+    }
+
+    pub fn is_fixture(&self) -> bool {
+        self.fixture
+    }
+
+    /// Whether a call to `tool` may return a task handle (for a
+    /// client that declared the extension on that request).
+    pub fn augments(&self, tool: &str) -> bool {
+        self.fixture && tool == FIXTURE_TOOL
+    }
+}
+
+/// Spawn options for an adopted task: the estate TTL/poll
+/// defaults, with a per-call TTL override where the workload
+/// names one.
+pub fn task_options(ttl_ms: Option<u64>) -> TaskOptions {
+    TaskOptions::new()
+        .with_ttl_ms(ttl_ms.unwrap_or(TTL_MS))
+        .with_poll_interval_ms(POLL_MS)
+}
+
+/// The fixture workload's one result — shared by the synchronous
+/// and task shapes, so the two can never drift. The comparison
+/// harness's correctness axis rests on this function: a task
+/// changes a call's lifecycle, never its payload.
+pub fn fixture_result(input: &str) -> CallToolResult {
+    CallToolResult::success(vec![ContentBlock::text(format!("done:{input}"))])
+}
+
+/// The synchronous shape of the fixture workload: the modelled
+/// work blocks the call for `work_ms`, then the plain result.
+/// This is the shape every non-declaring client gets.
+pub async fn fixture_work_sync(input: &str, work_ms: u64) -> CallToolResult {
+    tokio::time::sleep(Duration::from_millis(work_ms)).await;
+    fixture_result(input)
+}
+
+/// The task shape of the fixture workload: with `hold`, park in
+/// `input_required` on the approval elicitation until
+/// `tasks/update` answers it; then run the modelled work in
+/// slices, honouring cooperative cancellation between slices.
+/// Cancellation while parked is delivered by the runtime as
+/// `TaskExit::Cancelled` from `request_input` itself.
+pub async fn fixture_work_task(
+    ctx: TaskContext,
+    input: String,
+    hold: bool,
+    work_ms: u64,
+) -> Result<CallToolResult, TaskExit> {
+    if hold {
+        ctx.request_input(APPROVE_KEY, approval_request()?).await?;
+    }
+    let mut slept = 0u64;
+    while slept < work_ms {
+        if ctx.is_cancel_requested() {
+            return Err(TaskExit::Cancelled);
+        }
+        let slice = (work_ms - slept).min(25);
+        tokio::time::sleep(Duration::from_millis(slice)).await;
+        slept += slice;
+    }
+    if ctx.is_cancel_requested() {
+        return Err(TaskExit::Cancelled);
+    }
+    Ok(fixture_result(&input))
+}
+
+/// The fixture's approval elicitation (MRTR input request). The
+/// response value is not interpreted — any answer releases the
+/// hold; the fixture models the wait, not a decision.
+fn approval_request() -> Result<InputRequest, TaskExit> {
+    serde_json::from_value(json!({
+        "method": "elicitation/create",
+        "params": {
+            "message": "fixture_work is approval-gated in this run: approve to proceed",
+            "requestedSchema": {"type": "object", "properties": {}}
+        }
+    }))
+    .map_err(|e| TaskExit::Error(rmcp::ErrorData::internal_error(e.to_string(), None)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // validation half
+    #[test]
+    fn extension_id_is_the_sep2663_identifier() {
+        assert_eq!(EXT_ID, "io.modelcontextprotocol/tasks");
+        assert!(extension_settings().is_empty());
+    }
+
+    #[test]
+    fn shipped_policy_augments_nothing() {
+        let policy = TaskPolicy::shipped();
+        assert!(!policy.is_fixture());
+        assert!(!policy.augments(FIXTURE_TOOL));
+        assert!(!policy.augments("dashboard_data"));
+    }
+
+    #[test]
+    fn fixture_result_is_the_plain_shape() {
+        let value = serde_json::to_value(fixture_result("abc")).unwrap();
+        assert_eq!(value["isError"], serde_json::json!(false));
+        assert_eq!(value["content"][0]["type"], serde_json::json!("text"));
+        assert_eq!(value["content"][0]["text"], serde_json::json!("done:abc"));
+    }
+
+    // adversarial half
+    #[test]
+    fn fixture_policy_augments_only_the_fixture_tool() {
+        let policy = TaskPolicy::fixture();
+        assert!(policy.is_fixture());
+        assert!(policy.augments(FIXTURE_TOOL));
+        // The template's real tool is never augmented, in any
+        // policy: its runtime is subsecond (the fit test).
+        assert!(!policy.augments("dashboard_data"));
+        assert!(!policy.augments(""));
+        assert!(!policy.augments("fixture_work_2"));
+    }
+
+    #[test]
+    fn task_options_carry_the_estate_defaults() {
+        let options = task_options(None);
+        assert_eq!(options.ttl_ms, Some(TTL_MS));
+        assert_eq!(options.poll_interval_ms, Some(POLL_MS));
+        let options = task_options(Some(1_200));
+        assert_eq!(options.ttl_ms, Some(1_200));
+    }
+}

@@ -1,0 +1,22 @@
+# Decisions
+
+Durable decisions with rationale. Newest first.
+
+## Birth shape (from the template, not re-decidable per render)
+
+- **Protocol era:** modern only (2026-07-28), rmcp pinned `=3.8.0`.
+  An rmcp version move is a fleet event, never a drift.
+- **Licence:** Apache-2.0, canonical fleet text; appendix holder
+  {% if account == "ntranch" %}Nice Thoughts Ranch{% else %}Qompass AI{% endif %}.
+- **Registry identity:** `io.github.{% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %}/{{ project_name }}`;
+  the agent card's invocation is the /opt path of record
+  (`/opt/{{ project_name }}/bin/{{ project_name | replace('-', '_') }}`) — a card that
+  names any other path is the fleet's S1 defect class.
+- **Content lane:** `general` (`.agents/lane`). If this repo's content
+  lane is not general, change the label at birth — labels never
+  change at transfer time, and defaults fail closed.
+- **Tasks (SEP-2663):** mechanism wired and advertised; the
+  lifecycle runs on rmcp's `TaskManager`, `src/tasks.rs` carries
+  the adoption policy. Adoption is per-tool, long-or-approval-gated
+  tools only, behind a recorded comparison. See AGENTS.md and
+  `docs/TASKS.md`.

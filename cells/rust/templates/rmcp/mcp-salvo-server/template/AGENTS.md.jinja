@@ -1,0 +1,115 @@
+# AGENTS.md
+
+Agent-facing pointer for this project (rendered from the wannier
+Rust × rmcp `mcp-salvo-server` cell (the Salvo-hosted fleet-shape template)).
+
+- **Stack:** Rust + rmcp `=3.8.0` (exact pin — the fleet pin of
+  record, D-113; an rmcp version move is a fleet event, never a
+  drift) on Salvo `=1.3.0` (exact pin — the version the
+  tower-compat seam was proven against, 2026-12-12; Salvo moves
+  fast, so a Salvo move is a deliberate re-proof, never a
+  drift). Toolchain: `rust-toolchain.toml` in this directory (nightly-2026-10-30; the flake serves exactly this file via fenix).
+  Transport: streamable HTTP only, hosted on Salvo (`src/http.rs`).
+- **Protocol era:** modern only (2026-07-28). Era discipline is
+  carried by rmcp's negotiating transport: sessions open with
+  `server/discover`, legacy `initialize` contact is refused
+  `-32022`, and the era headers (`MCP-Protocol-Version`,
+  `Mcp-Method`, `Mcp-Name`) are enforced by the SDK. There is
+  no stdio era guard on this face — do not port `guard.rs`
+  from the stdio cell; the refusal legs in `tests/http.rs` are
+  the gate instead.
+- **Hosting seam:** the MCP endpoint is rmcp's
+  `StreamableHttpService` (a tower service) mounted through
+  Salvo's `TowerServiceCompat` with Salvo's `ReqBody`. That is
+  Salvo's documented seam for rmcp. If a Salvo or rmcp move
+  breaks it, the cure is a re-proof of the seam — never a fork
+  of either project from inside this repo.
+- **HTTP laws:** request bodies are bounded
+  (`MAX_REQUEST_BYTES` in `src/http.rs`, refused at the door);
+  CORS is deny-by-default (`Cors::new()` allows no origin — a
+  route that needs cross-origin access opts in with its own
+  `Cors`, per route, and the opt-in is a reviewed change); the
+  bearer gate (`MCP_AUTH_TOKEN`) is a stub hoop for bare
+  deployments — production auth terminates at the edge or
+  replaces the hoop, it is never silently extended; the agent
+  card served at `/.well-known/agent-card.json` is the file of
+  that name in this repo, read at startup — the served bytes
+  and the identity record cannot drift.
+- **Apps law (SEP-1865):** the dashboard is an enhancement, never
+  the only path. `dashboard_data` must return byte-identical text
+  whether or not the client declared `io.modelcontextprotocol/ui`
+  — its implementation never inspects the negotiated extensions.
+  The proof in `tests/http.rs` is the gate; do not weaken it.
+- **CSP law:** the dashboard resource's `_meta.ui.csp` allows no
+  external origins and requests no host permissions. The page is
+  one self-contained HTML file; payload JSON is embedded with
+  `<` escaped so data can never close the script block.
+- **Core/handler split:** data behaviour lives in the pure core
+  (`src/lib.rs`); `src/server.rs` owns protocol concerns;
+  `src/app.rs` owns the Apps surface (advertisement, resource,
+  page); `src/http.rs` owns the Salvo face (routing, hoops,
+  card). New tools follow the same split.
+- **Bounds are named:** the data document carries a named bound
+  (`MAX_DATA_BYTES`), refused whole over it, never truncated;
+  the HTTP face carries `MAX_REQUEST_BYTES`.
+- **Registry surfaces:** `server.json` and
+  `.well-known/agent-card.json` describe this server; update both
+  in the same change that adds, removes, or renames a tool.
+- **Gates before done:** `cargo build`, `cargo test` (unit +
+  `tests/http.rs` wire proof + `tests/comparison.rs`),
+  `cargo clippy -- -D warnings`, `cargo fmt --check`.
+
+- **Structured-outputs law:** a tool declares an `outputSchema`
+  and returns `structuredContent` alongside its text **when a
+  machine consumer is named for its payload** — adopted
+  per-consumer (conventions audit §2, 2026-12-12), never as a
+  blanket retrofit. The scaffold's `dashboard_data` carries the
+  pattern: its schema is the data document's own validated
+  contract, its text stays byte-identical, and the structured
+  form is additive. A new tool follows the same rule: name the
+  consumer first, then declare the schema it parses.
+- **Tasks law (SEP-2663):** the Tasks mechanism is WIRED and
+  advertised: the handler advertises `io.modelcontextprotocol/tasks`,
+  `tasks/get` / `tasks/update` / `tasks/cancel` are served from
+  rmcp's `TaskManager`, and `src/tasks.rs` carries the adoption
+  policy (doctrine: `docs/TASKS.md`, including the broker seam).
+  The shipped policy augments NO tool — adoption is per-tool
+  only: the tool's runtime is genuinely long or approval-gated,
+  a recorded comparison (the `tests/comparison.rs` harness)
+  favours the task shape, and clients that did not negotiate
+  the extension degrade to the plain synchronous result — same
+  bytes, no handle. Never blanket-convert a tool call. The
+  `--tasks-fixture` policy and its `fixture_work` tool are a
+  proof surface for `tests/http.rs`, never a deployment mode.
+- **Elicitation (§13):** this server elicits only through the
+  governed task input path (`tasks/update` inputResponses, as
+  the fixture's approval hold models). A bare
+  `elicitation/create` outside a task is not used; a client
+  that answers elicitations is expected to route them through
+  its own governed responder (the fleet's §13 pattern).
+- **Framework choice:** this repo was born on Salvo because an
+  HTTP face was the named need. The estate's framework-choice
+  note (Salvo vs axum vs stdio-default vs the edge, and the
+  rule that two fitting options are surfaced to the Owner, not
+  silently defaulted) lives in the cell's
+  `docs/FRAMEWORK-CHOICE.md` and in the wannier cell catalogue —
+  consult it before scaffolding any new web-facing surface
+  from this repo.
+- **Bloch + SCIP:** this repo is bloch-registered from birth —
+  `.agents/` is the agent-state tree, `.agents/roadmap.md` the roadmap,
+  `.agents/lane` the content label (keep it true; labels never change
+  at transfer time). `.agents/skills/` is the repo-scoped
+  skills slot (see `.agents/skills/README.md`). The SCIP index
+  (`.scip/index.scip`, generated, never committed) is regenerated
+  after structural
+  changes: `./scripts/scip-index.sh` or `nix run .#scip`.
+  Full wiring: `docs/INDEXING.md`.
+- **Registry surfaces:** `server.json`'s name is the registry
+  name (`io.github.{% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %}/{{ project_name }}`) and the agent
+  card's endpoint is the bind of record
+  (`http://127.0.0.1:8787/mcp`, mirrored by `--bind` at runtime).
+  A card naming any other endpoint is a defect, not a variant.
+- **Flake:** `flake.nix` is maximal on purpose — devShell,
+  package, apps (serve + scip), checks, and the alphabetical
+  `metadata` output all live there. `nix flake check` is a gate,
+  not a courtesy.
