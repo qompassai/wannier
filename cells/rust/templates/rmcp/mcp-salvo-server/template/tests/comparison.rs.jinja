@@ -282,6 +282,7 @@ async fn tasks_two_shape_comparison() {
         .await;
     assert_eq!(frame["result"]["resultType"], json!("task"), "create: {frame}");
     let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let deadline = Instant::now() + TIMEOUT;
     let task_text = loop {
         let frame = task_session
             .rpc("tasks/get", json!({"taskId": task_id}), Some(task_id.as_str()))
@@ -289,6 +290,7 @@ async fn tasks_two_shape_comparison() {
         if frame["result"]["status"].as_str() == Some("completed") {
             break frame["result"]["result"]["content"][0]["text"].clone();
         }
+        assert!(Instant::now() < deadline, "task never completed: {frame}");
         tokio::time::sleep(Duration::from_millis(150)).await;
     };
     let task_elapsed = task_start.elapsed();
