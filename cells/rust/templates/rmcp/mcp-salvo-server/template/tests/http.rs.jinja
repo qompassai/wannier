@@ -208,11 +208,17 @@ async fn discover(http: &reqwest::Client, server: &Server, caps: &Value) -> Valu
 }
 
 
-/// Discover and keep the session: the transport issues a
-/// session id in the `Mcp-Session-Id` response header, and
-/// session-bound state (tasks) is visible only to requests
-/// that echo it. Returns the discover result and the id.
-async fn discover_session(http: &reqwest::Client, server: &Server, caps: &Value) -> (Value, String) {
+/// Discover and keep the session: when the transport issues
+/// a session id (the `Mcp-Session-Id` response header), a real
+/// client echoes it on later requests, and session-bound
+/// state rides on it. This cell's transport may run without
+/// issuing one — the echo is then simply absent. Returns the
+/// discover result and the id, when one was issued.
+async fn discover_session(
+    http: &reqwest::Client,
+    server: &Server,
+    caps: &Value,
+) -> (Value, Option<String>) {
     let frame = json!({
         "jsonrpc": "2.0", "id": 1, "method": "server/discover",
         "params": {"_meta": meta(caps)}
@@ -230,10 +236,7 @@ async fn discover_session(http: &reqwest::Client, server: &Server, caps: &Value)
     let session = response
         .headers()
         .get("mcp-session-id")
-        .expect("session id issued")
-        .to_str()
-        .expect("session id is ascii")
-        .to_string();
+        .map(|value| value.to_str().expect("session id is ascii").to_string());
     let body = response.text().await.expect("discover body");
     let frame = extract_frame(&body, 1);
     assert!(frame.get("result").is_some(), "discover failed: {frame}");
@@ -444,7 +447,7 @@ async fn tasks_round_trip_over_http() {
     let http = reqwest::Client::new();
     let caps = tasks_capabilities();
     let (_discovered, session) = discover_session(&http, &server, &caps).await;
-    let session = Some(session.as_str());
+    let session = session.as_deref();
 
     // Create → working → completed, result inlined.
     let frame = call_fixture(&http, &server, 2, &caps, json!({"input": "abc", "work_ms": 50}), session).await;
@@ -647,7 +650,7 @@ async fn tasks_refusals_are_typed() {
     let http = reqwest::Client::new();
     let caps = tasks_capabilities();
     let (_discovered, session) = discover_session(&http, &server, &caps).await;
-    let session = Some(session.as_str());
+    let session = session.as_deref();
 
     // Unknown task id (in the caller's own session): typed -32602.
     let frame = get_task(&http, &server, 2, &caps, "no-such-task", session).await;
