@@ -4,6 +4,7 @@ _spine:
   version: "1"
   required:
     - AGENTS.md
+    - CLAUDE.md
     - LICENSE
     - Cargo.toml
     - Cargo.lock
