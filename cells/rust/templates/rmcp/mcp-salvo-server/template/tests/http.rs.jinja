@@ -23,7 +23,9 @@
 //!   non-declaring client gets the plain synchronous result —
 //!   same bytes, no handle; a `required` call from a
 //!   non-declaring client draws `-32021`; an unknown task id
-//!   is a typed `-32602`.
+//!   is a typed `-32602`. Tasks bind to the creating session:
+//!   the harness echoes the `Mcp-Session-Id` the transport
+//!   issues at discover, as a real client must.
 //! - Request headers (`tasks-request-headers` — the scenario
 //!   the stdio cell's proof names as binding the first
 //!   HTTP-serving lane, i.e. this one): a request without the
@@ -139,6 +141,7 @@ async fn rpc(
     method: &str,
     mut params: Value,
     name_header: Option<&str>,
+    session: Option<&str>,
 ) -> Value {
     if params.get("_meta").is_none() {
         params
@@ -156,6 +159,9 @@ async fn rpc(
         .json(&frame);
     if let Some(name) = name_header {
         request = request.header("Mcp-Name", name);
+    }
+    if let Some(session_id) = session {
+        request = request.header("Mcp-Session-Id", session_id);
     }
     let response = request.send().await.expect("rpc send");
     let body = response.text().await.expect("rpc body");
@@ -194,10 +200,44 @@ async fn discover(http: &reqwest::Client, server: &Server, caps: &Value) -> Valu
         "server/discover",
         json!({"_meta": meta(caps)}),
         None,
+        None,
     )
     .await;
     assert!(frame.get("result").is_some(), "discover failed: {frame}");
     frame["result"].clone()
+}
+
+
+/// Discover and keep the session: the transport issues a
+/// session id in the `Mcp-Session-Id` response header, and
+/// session-bound state (tasks) is visible only to requests
+/// that echo it. Returns the discover result and the id.
+async fn discover_session(http: &reqwest::Client, server: &Server, caps: &Value) -> (Value, String) {
+    let frame = json!({
+        "jsonrpc": "2.0", "id": 1, "method": "server/discover",
+        "params": {"_meta": meta(caps)}
+    });
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", "2026-07-28")
+        .header("Mcp-Method", "server/discover")
+        .json(&frame)
+        .send()
+        .await
+        .expect("discover send");
+    let session = response
+        .headers()
+        .get("mcp-session-id")
+        .expect("session id issued")
+        .to_str()
+        .expect("session id is ascii")
+        .to_string();
+    let body = response.text().await.expect("discover body");
+    let frame = extract_frame(&body, 1);
+    assert!(frame.get("result").is_some(), "discover failed: {frame}");
+    (frame["result"].clone(), session)
 }
 
 async fn call_fixture(
@@ -206,6 +246,7 @@ async fn call_fixture(
     id: i64,
     caps: &Value,
     arguments: Value,
+    session: Option<&str>,
 ) -> Value {
     rpc(
         http,
@@ -214,11 +255,19 @@ async fn call_fixture(
         "tools/call",
         json!({"name": FIXTURE_TOOL, "arguments": arguments, "_meta": meta(caps)}),
         Some(FIXTURE_TOOL),
+        session,
     )
     .await
 }
 
-async fn get_task(http: &reqwest::Client, server: &Server, id: i64, caps: &Value, task_id: &str) -> Value {
+async fn get_task(
+    http: &reqwest::Client,
+    server: &Server,
+    id: i64,
+    caps: &Value,
+    task_id: &str,
+    session: Option<&str>,
+) -> Value {
     rpc(
         http,
         server,
@@ -226,6 +275,7 @@ async fn get_task(http: &reqwest::Client, server: &Server, id: i64, caps: &Value
         "tasks/get",
         json!({"taskId": task_id, "_meta": meta(caps)}),
         Some(task_id),
+        session,
     )
     .await
 }
@@ -235,12 +285,13 @@ async fn poll_terminal(
     server: &Server,
     caps: &Value,
     task_id: &str,
+    session: Option<&str>,
 ) -> Value {
     let deadline = Instant::now() + POLL_BUDGET;
     let mut id = 1_000;
     loop {
         id += 1;
-        let frame = get_task(http, server, id, caps, task_id).await;
+        let frame = get_task(http, server, id, caps, task_id, session).await;
         let status = frame["result"]["status"].as_str().unwrap_or("");
         if matches!(status, "completed" | "cancelled" | "failed") {
             return frame;
@@ -306,7 +357,7 @@ async fn tools_list_carries_annotations_and_output_schema() {
     wait_ready(&server).await;
     let http = reqwest::Client::new();
     discover(&http, &server, &no_capabilities()).await;
-    let frame = rpc(&http, &server, 2, "tools/list", json!({}), None).await;
+    let frame = rpc(&http, &server, 2, "tools/list", json!({}), None, None).await;
     let tools = frame["result"]["tools"].as_array().expect("tools array");
     assert_eq!(tools.len(), 1, "shipped policy lists one tool: {frame}");
     let tool = &tools[0];
@@ -336,6 +387,7 @@ async fn dashboard_data_text_and_structured_content_agree() {
             "tools/call",
             json!({"name": "dashboard_data", "arguments": {}, "_meta": meta(&caps)}),
             Some("dashboard_data"),
+            None,
         )
         .await;
         let result = &frame["result"];
@@ -357,7 +409,7 @@ async fn dashboard_resource_reads_over_http() {
     let http = reqwest::Client::new();
     let caps = ui_capabilities();
     discover(&http, &server, &caps).await;
-    let frame = rpc(&http, &server, 2, "resources/list", json!({}), None).await;
+    let frame = rpc(&http, &server, 2, "resources/list", json!({}), None, None).await;
     let resources = frame["result"]["resources"].as_array().expect("resources");
     assert_eq!(resources.len(), 1);
     assert_eq!(resources[0]["uri"], json!(DASHBOARD_URI));
@@ -370,6 +422,7 @@ async fn dashboard_resource_reads_over_http() {
         "resources/read",
         json!({"uri": DASHBOARD_URI, "_meta": meta(&caps)}),
         Some(DASHBOARD_URI),
+        None,
     )
     .await;
     let contents = &frame["result"]["contents"][0];
@@ -390,16 +443,17 @@ async fn tasks_round_trip_over_http() {
     wait_ready(&server).await;
     let http = reqwest::Client::new();
     let caps = tasks_capabilities();
-    discover(&http, &server, &caps).await;
+    let (_discovered, session) = discover_session(&http, &server, &caps).await;
+    let session = Some(session.as_str());
 
     // Create → working → completed, result inlined.
-    let frame = call_fixture(&http, &server, 2, &caps, json!({"input": "abc", "work_ms": 50})).await;
+    let frame = call_fixture(&http, &server, 2, &caps, json!({"input": "abc", "work_ms": 50}), session).await;
     let result = &frame["result"];
     assert_eq!(result["resultType"], json!("task"), "create: {frame}");
     let task_id = result["taskId"].as_str().expect("taskId").to_string();
     assert!(is_uuid_shape(&task_id), "unguessable id: {task_id}");
     assert_eq!(result["status"], json!("working"));
-    let frame = poll_terminal(&http, &server, &caps, &task_id).await;
+    let frame = poll_terminal(&http, &server, &caps, &task_id, session).await;
     assert_eq!(frame["result"]["status"], json!("completed"), "get: {frame}");
     assert_eq!(
         frame["result"]["result"]["content"][0]["text"],
@@ -414,12 +468,13 @@ async fn tasks_round_trip_over_http() {
         3,
         &caps,
         json!({"input": "held", "hold": true, "work_ms": 10}),
+        session,
     )
     .await;
     let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
     let deadline = Instant::now() + POLL_BUDGET;
     loop {
-        let frame = get_task(&http, &server, 4, &caps, &task_id).await;
+        let frame = get_task(&http, &server, 4, &caps, &task_id, session).await;
         if frame["result"]["status"].as_str() == Some("input_required") {
             break;
         }
@@ -437,10 +492,11 @@ async fn tasks_round_trip_over_http() {
             "_meta": meta(&caps)
         }),
         Some(task_id.as_str()),
+        session,
     )
     .await;
     assert_eq!(frame["result"]["resultType"], json!("complete"), "update ack: {frame}");
-    let frame = poll_terminal(&http, &server, &caps, &task_id).await;
+    let frame = poll_terminal(&http, &server, &caps, &task_id, session).await;
     assert_eq!(frame["result"]["status"], json!("completed"));
 
     // Cancel a held task → cancelled.
@@ -450,6 +506,7 @@ async fn tasks_round_trip_over_http() {
         6,
         &caps,
         json!({"input": "stop", "hold": true, "work_ms": 10}),
+        session,
     )
     .await;
     let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
@@ -460,10 +517,11 @@ async fn tasks_round_trip_over_http() {
         "tasks/cancel",
         json!({"taskId": task_id, "_meta": meta(&caps)}),
         Some(task_id.as_str()),
+        session,
     )
     .await;
     assert_eq!(frame["result"]["resultType"], json!("complete"), "cancel ack: {frame}");
-    let frame = poll_terminal(&http, &server, &caps, &task_id).await;
+    let frame = poll_terminal(&http, &server, &caps, &task_id, session).await;
     assert_eq!(frame["result"]["status"], json!("cancelled"), "get: {frame}");
 }
 
@@ -588,17 +646,18 @@ async fn tasks_refusals_are_typed() {
     wait_ready(&server).await;
     let http = reqwest::Client::new();
     let caps = tasks_capabilities();
-    discover(&http, &server, &caps).await;
+    let (_discovered, session) = discover_session(&http, &server, &caps).await;
+    let session = Some(session.as_str());
 
-    // Unknown task id: typed -32602.
-    let frame = get_task(&http, &server, 2, &caps, "no-such-task").await;
+    // Unknown task id (in the caller's own session): typed -32602.
+    let frame = get_task(&http, &server, 2, &caps, "no-such-task", session).await;
     assert_eq!(frame["error"]["code"], json!(-32602), "unknown id: {frame}");
 
     // Non-declaring client: the same fixture call is the plain
     // synchronous result — same bytes, no handle.
     let plain = no_capabilities();
     discover(&http, &server, &plain).await;
-    let frame = call_fixture(&http, &server, 3, &plain, json!({"input": "abc", "work_ms": 10})).await;
+    let frame = call_fixture(&http, &server, 3, &plain, json!({"input": "abc", "work_ms": 10}), None).await;
     let result = &frame["result"];
     assert_eq!(result["content"][0]["text"], json!("done:abc"), "sync shape: {frame}");
     assert!(result.get("taskId").is_none(), "no handle: {frame}");
@@ -610,6 +669,7 @@ async fn tasks_refusals_are_typed() {
         4,
         &plain,
         json!({"input": "abc", "required": true, "work_ms": 10}),
+        None,
     )
     .await;
     assert_eq!(frame["error"]["code"], json!(-32021), "required refusal: {frame}");
