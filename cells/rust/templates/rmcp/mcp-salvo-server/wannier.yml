@@ -1,0 +1,62 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - CLAUDE.md
+    - LICENSE
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - CHANGELOG.md
+    - server.json
+    - manifest.json
+    - flake.nix
+    - flake.lock
+    - .gitignore
+    - rust-toolchain.toml
+    - .well-known/agent-card.json
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - scripts/scip-index.sh
+    - docs/INDEXING.md
+    - src/main.rs
+    - src/lib.rs
+    - src/server.rs
+    - src/app.rs
+    - src/http.rs
+    - src/tasks.rs
+    - tests/http.rs
+    - tests/comparison.rs
+_publish:
+  ecosystem: crates-io
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (Cargo package name; lowercase, hyphens)
+    default: rmcp-salvo-server-demo
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A streamable-HTTP MCP server on Salvo in the full fleet repo shape (Apps dashboard, Tasks wired, bloch + scip wiring)"
+  project_tagline:
+    type: str
+    help: Short tagline for the README (italic line under the badge row, Ache format)
+    default: "The fleet shape, from birth"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder, registry name, provider, and repository URLs
+    choices: [qompassai, ntranch]
+    default: qompassai

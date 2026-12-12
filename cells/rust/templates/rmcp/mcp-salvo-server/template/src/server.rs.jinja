@@ -1,0 +1,426 @@
+//! The MCP handler: a thin rmcp adapter over the pure core in
+//! `lib.rs`. Protocol concerns live here and only here.
+//!
+//! The MCP Apps surface (SEP-1865) rides this handler: the
+//! capabilities advertise `io.modelcontextprotocol/ui` and enable
+//! resources, `dashboard_data` links the dashboard App resource
+//! (see `app.rs`), and the resource is served by the ordinary
+//! `resources/list` / `resources/read` methods. The tool's text
+//! result is unchanged — the App is an enhancement, never the
+//! only path to the data.
+//!
+//! The MCP Tasks surface (SEP-2663) rides the same handler: the
+//! capabilities advertise `io.modelcontextprotocol/tasks`, the
+//! lifecycle methods (`tasks/get`, `tasks/update`,
+//! `tasks/cancel`) delegate to rmcp's `TaskManager`, and a tool
+//! call returns a task handle only when the server's task policy
+//! augments that tool AND the client declared the extension on
+//! that request (see `tasks.rs`). The shipped policy augments no
+//! tool; the proof fixture (`--tasks-fixture`) augments
+//! `fixture_work` only.
+
+use std::borrow::Cow;
+use std::sync::Arc;
+
+use rmcp::model::{
+    CallToolRequestParams, CallToolResponse, CallToolResult, CancelTaskParams, ClientCapabilities,
+    ContentBlock, CreateTaskResult, ExtensionCapabilities, GetTaskParams, GetTaskResult,
+    Implementation, InitializeResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
+    ProtocolVersion, ReadResourceRequestParams, ReadResourceResult, ResourceContents,
+    ServerCapabilities, Tool, ToolAnnotations, UpdateTaskParams,
+};
+use rmcp::service::RequestContext;
+use rmcp::task_manager::{TaskFuture, TaskManager};
+use rmcp::{ErrorData, RoleServer, ServerHandler};
+use serde_json::{Map, Value, json};
+
+use crate::{Config, app, load_data, tasks};
+
+const INSTRUCTIONS: &str = "An rmcp MCP server with one MCP Apps dashboard (SEP-1865) \
+    and the MCP Tasks extension wired (SEP-2663). \
+    The dashboard_data tool returns the server's data document as ordinary text; \
+    it declares an output schema and returns the same document as \
+    structuredContent alongside the text, and the document is rendered as a \
+    ui:// App resource for hosts that support \
+    io.modelcontextprotocol/ui. The text result is complete without the App. \
+    No shipped tool is task-augmented; tasks/get, tasks/update, and tasks/cancel \
+    are served for clients that declare io.modelcontextprotocol/tasks.";
+
+fn empty_schema() -> Map<String, Value> {
+    let mut schema = Map::new();
+    schema.insert("type".to_string(), json!("object"));
+    schema.insert("properties".to_string(), json!({}));
+    schema
+}
+
+/// The output schema for `dashboard_data`: the data document's
+/// own contract, the same shape `load_data` validates — a string
+/// `title` and an `items` array whose entries carry string `name`
+/// and `state` (`detail` optional, string when present). Declared
+/// because the dashboard App is a named machine consumer of the
+/// payload (structured outputs, adopted per-consumer — see
+/// AGENTS.md); the result already rides as `structuredContent`
+/// beside the identical text.
+fn dashboard_output_schema() -> Map<String, Value> {
+    let mut schema = Map::new();
+    schema.insert("type".to_string(), json!("object"));
+    schema.insert(
+        "properties".to_string(),
+        json!({
+            "title": {"type": "string"},
+            "items": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "state": {"type": "string"},
+                        "detail": {"type": "string"},
+                    },
+                    "required": ["name", "state"],
+                    "additionalProperties": true,
+                },
+            },
+        }),
+    );
+    schema.insert("required".to_string(), json!(["title", "items"]));
+    schema.insert("additionalProperties".to_string(), json!(true));
+    schema
+}
+
+/// Fleet tool annotations (SS1 adoption, Owner ruling 2026-12-12):
+/// every tool this server serves carries a title and all four
+/// hints, classified from the tool handler's actual behaviour
+/// (pure read: read_only + idempotent; additive write:
+/// non-destructive, idempotent only if a repeat is effect-free;
+/// delete/overwrite: destructive; open_world only for tools that
+/// reach the public internet). New tools MUST be annotated
+/// through this helper -- an unannotated tool is described to
+/// clients, by spec default, as a destructive open-world write.
+fn tool_annotations(
+    title: &str,
+    read_only: bool,
+    destructive: bool,
+    idempotent: bool,
+    open_world: bool,
+) -> ToolAnnotations {
+    ToolAnnotations::from_raw(
+        Some(title.to_owned()),
+        Some(read_only),
+        Some(destructive),
+        Some(idempotent),
+        Some(open_world),
+    )
+}
+
+fn tool_definitions(policy: &tasks::TaskPolicy) -> Vec<Tool> {
+    let mut tool = Tool::default();
+    tool.name = "dashboard_data".into();
+    // dashboard_data is a pure read of the data document.
+    tool.annotations = Some(tool_annotations("Dashboard data", true, false, true, false));
+    tool.description = Some(
+        "Return the server's data document (title + items) as JSON text. \
+         This is the complete data the dashboard App renders; it is \
+         identical whether or not the client declared the Apps extension."
+            .into(),
+    );
+    tool.input_schema = Arc::new(empty_schema());
+    tool.output_schema = Some(Arc::new(dashboard_output_schema()));
+    tool.meta = Some(app::tool_ui_meta());
+    let mut tools = vec![tool];
+    if policy.is_fixture() {
+        tools.push(fixture_tool_definition());
+    }
+    tools
+}
+
+/// The proof-fixture tool (listed only under the fixture
+/// policy): a modelled workload whose synchronous and task
+/// shapes share one result (`tasks::fixture_result`).
+fn fixture_tool_definition() -> Tool {
+    let mut schema = Map::new();
+    schema.insert("type".to_string(), json!("object"));
+    schema.insert(
+        "properties".to_string(),
+        json!({
+            "input": {"type": "string"},
+            "hold": {"type": "boolean"},
+            "required": {"type": "boolean"},
+            "work_ms": {"type": "integer", "minimum": 0},
+            "ttl_ms": {"type": "integer", "minimum": 1}
+        }),
+    );
+    let mut tool = Tool::default();
+    tool.name = tasks::FIXTURE_TOOL.into();
+    tool.description = Some(
+        "Proof-fixture workload (SEP-2663): returns \"done:<input>\" after \
+         work_ms of modelled work. With hold, the task shape parks in \
+         input_required on an approval elicitation; with required, the call \
+         cannot be served synchronously and refuses -32021 to clients that \
+         did not declare the Tasks extension. Exists only under \
+         --tasks-fixture; never shipped."
+            .into(),
+    );
+    tool.input_schema = Arc::new(schema);
+    // The fixture performs modelled work only; it writes nothing.
+    tool.annotations = Some(tool_annotations("Fixture work", true, false, true, false));
+    tool
+}
+
+/// The server. Its state is the data configuration, the task
+/// runtime, and the task policy; the document itself is re-read
+/// from disk on every call and read.
+#[derive(Clone)]
+pub struct AppServer {
+    cfg: Config,
+    task_manager: TaskManager,
+    policy: tasks::TaskPolicy,
+}
+
+impl AppServer {
+    /// The shipped server: the shipped task policy (no tool is
+    /// task-augmented).
+    pub fn new(cfg: Config) -> Self {
+        AppServer::with_policy(cfg, tasks::TaskPolicy::shipped())
+    }
+
+    /// A server with an explicit task policy — the fixture
+    /// constructor the protocol proof runs against.
+    pub fn with_policy(cfg: Config, policy: tasks::TaskPolicy) -> Self {
+        AppServer {
+            cfg,
+            task_manager: TaskManager::new(),
+            policy,
+        }
+    }
+
+    /// The `fixture_work` call, in whichever shape the request
+    /// negotiated: a task handle for a declaring client (the
+    /// policy augments the tool), the plain synchronous result
+    /// otherwise — or the typed `-32021` refusal when the call
+    /// is marked `required` and the client did not declare.
+    async fn call_fixture(
+        &self,
+        request: CallToolRequestParams,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let args = request.arguments.unwrap_or_default();
+        let input = match args.get("input") {
+            None => String::new(),
+            Some(value) => value
+                .as_str()
+                .map(str::to_string)
+                .ok_or_else(|| ErrorData::invalid_params("input must be a string", None))?,
+        };
+        let hold = bool_arg(&args, "hold")?;
+        let required = bool_arg(&args, "required")?;
+        let work_ms = match args.get("work_ms") {
+            None => 600,
+            Some(value) => value
+                .as_u64()
+                .ok_or_else(|| ErrorData::invalid_params("work_ms must be an integer", None))?,
+        }
+        .min(60_000);
+        let ttl_ms = match args.get("ttl_ms") {
+            None => None,
+            Some(value) => Some(
+                value
+                    .as_u64()
+                    .ok_or_else(|| ErrorData::invalid_params("ttl_ms must be an integer", None))?,
+            ),
+        };
+        let declared = context
+            .client_capabilities()
+            .is_some_and(|caps| caps.supports_tasks());
+        if !declared {
+            if required {
+                return Err(ErrorData::missing_required_client_capability(
+                    ClientCapabilities::builder().enable_tasks().build(),
+                ));
+            }
+            // Structural degradation: the complete synchronous
+            // answer, same bytes, no handle.
+            return Ok(tasks::fixture_work_sync(&input, work_ms).await.into());
+        }
+        let task = self
+            .task_manager
+            .spawn(tasks::task_options(ttl_ms), move |ctx| -> TaskFuture {
+                Box::pin(tasks::fixture_work_task(ctx, input, hold, work_ms))
+            });
+        Ok(CreateTaskResult::new(task).into())
+    }
+}
+
+/// A boolean fixture argument: absent is false, present must be
+/// a JSON boolean.
+fn bool_arg(args: &Map<String, Value>, name: &str) -> Result<bool, ErrorData> {
+    match args.get(name) {
+        None => Ok(false),
+        Some(value) => value
+            .as_bool()
+            .ok_or_else(|| ErrorData::invalid_params(format!("{name} must be a boolean"), None)),
+    }
+}
+
+impl ServerHandler for AppServer {
+    fn get_info(&self) -> InitializeResult {
+        let mut server_info = Implementation::default();
+        server_info.name = "{{ project_name }}".to_string();
+        server_info.version = env!("CARGO_PKG_VERSION").to_string();
+        let mut info = InitializeResult::default();
+        // Fleet standard D-113: modern protocol era only (2026-07-28).
+        info.protocol_version = ProtocolVersion::V_2026_07_28;
+        let mut capabilities = ServerCapabilities::builder()
+            .enable_tools()
+            .enable_resources()
+            .build();
+        let mut extensions = ExtensionCapabilities::new();
+        extensions.insert(app::UI_EXTENSION_ID.to_string(), app::extension_settings());
+        extensions.insert(tasks::EXT_ID.to_string(), tasks::extension_settings());
+        capabilities.extensions = Some(extensions);
+        info.capabilities = capabilities;
+        info.server_info = server_info;
+        info.instructions = Some(INSTRUCTIONS.to_string());
+        info
+    }
+
+    fn supported_protocol_versions(&self) -> Cow<'static, [ProtocolVersion]> {
+        Cow::Borrowed(&[ProtocolVersion::V_2026_07_28])
+    }
+
+    async fn list_tools(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        Ok(ListToolsResult {
+            tools: tool_definitions(&self.policy),
+            ..Default::default()
+        })
+    }
+
+    async fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        Ok(ListResourcesResult {
+            resources: vec![app::dashboard_resource()],
+            ..Default::default()
+        })
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<rmcp::model::ReadResourceResponse, ErrorData> {
+        if request.uri != app::DASHBOARD_URI {
+            return Err(ErrorData::invalid_params(
+                format!("unknown resource: {}", request.uri),
+                None,
+            ));
+        }
+        let cfg = self.cfg.clone();
+        let outcome = tokio::task::spawn_blocking(move || app::render_dashboard(&cfg)).await;
+        match outcome {
+            Ok(Ok(html)) => {
+                Ok(
+                    ReadResourceResult::new(vec![ResourceContents::TextResourceContents {
+                        uri: app::DASHBOARD_URI.to_string(),
+                        mime_type: Some(app::APP_MIME_TYPE.to_string()),
+                        text: html,
+                        meta: Some(app::resource_ui_meta()),
+                    }])
+                    .into(),
+                )
+            }
+            Ok(Err(failure)) => Err(ErrorData::internal_error(failure.to_string(), None)),
+            Err(join) => Err(ErrorData::internal_error(
+                format!("render task failed: {join}"),
+                None,
+            )),
+        }
+    }
+
+    async fn call_tool(
+        &self,
+        request: CallToolRequestParams,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let name = request.name.to_string();
+        if name == tasks::FIXTURE_TOOL && self.policy.augments(&name) {
+            return self.call_fixture(request, context).await;
+        }
+        if name != "dashboard_data" {
+            return Err(ErrorData::invalid_params(
+                format!("unknown tool: {name}"),
+                None,
+            ));
+        }
+        // The tool never inspects the session's negotiated
+        // extensions: its text result is the same bytes for every
+        // client. That is the structural degradation guarantee.
+        let cfg = self.cfg.clone();
+        let outcome = tokio::task::spawn_blocking(move || load_data(&cfg)).await;
+        match outcome {
+            // SEP-1865 data-passing best practice: `content` is the
+            // text representation (for the model and text-only
+            // hosts); `structuredContent` is the same document in
+            // structured form, optimized for UI rendering and not
+            // added to model context. The text bytes are produced
+            // by the one code path every client gets.
+            Ok(Ok(value)) => {
+                let text = serde_json::to_string_pretty(&value).unwrap_or_default();
+                let mut result = CallToolResult::success(vec![ContentBlock::text(text)]);
+                result.structured_content = Some(value);
+                Ok(result.into())
+            }
+            Ok(Err(failure)) => Ok(CallToolResult::error(vec![ContentBlock::text(
+                serde_json::to_string(&json!({
+                    "error": {"code": "APP-DATA", "message": failure.to_string()}
+                }))
+                .unwrap_or_default(),
+            )])
+            .into()),
+            Err(join) => Err(ErrorData::internal_error(
+                format!("tool task failed: {join}"),
+                None,
+            )),
+        }
+    }
+
+    /// SEP-2663 `tasks/get`: the task's current state, with the
+    /// terminal result or error inlined. Unknown ids are the
+    /// runtime's typed `-32602`.
+    async fn get_task(
+        &self,
+        request: GetTaskParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<GetTaskResult, ErrorData> {
+        Ok(GetTaskResult::new(self.task_manager.get_task(&request.task_id)?))
+    }
+
+    /// SEP-2663 `tasks/update`: deliver the client's
+    /// inputResponses to the running work. Unknown or
+    /// already-answered keys are ignored by the runtime, per
+    /// spec; a partial set leaves the task `input_required`.
+    async fn update_task(
+        &self,
+        request: UpdateTaskParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<(), ErrorData> {
+        self.task_manager
+            .update_task(&request.task_id, request.input_responses)
+    }
+
+    /// SEP-2663 `tasks/cancel`: cooperative cancellation. The
+    /// ack is immediate; the task settles as the work decides.
+    async fn cancel_task(
+        &self,
+        request: CancelTaskParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<(), ErrorData> {
+        self.task_manager.cancel_task(&request.task_id)
+    }
+}

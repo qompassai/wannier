@@ -1,0 +1,316 @@
+//! Comparison harness — the two-shape runner, HTTP edition.
+//!
+//! Standing rule it serves (Owner, 2026-12-09): extension
+//! adoption is ADDITIVE by default. Converting a tool call to
+//! an extension shape (an MCP App, a Task, …) is a decision
+//! that needs evidence, and this harness is the evidence
+//! artefact: the SAME workload executed through both shapes,
+//! with the record table filled in — correctness, latency /
+//! round-trips, client-visible behaviour, failure modes. The
+//! harness judges conversions; it does not presume them.
+//! Nothing in this file changes what the server does.
+//!
+//! Shapes compared here (the stdio cell's comparisons,
+//! re-driven over this cell's HTTP face):
+//! - **Apps:** a session that withholds the Apps extension and
+//!   gets the workload done with `tools/call` alone, vs a
+//!   session that negotiates `io.modelcontextprotocol/ui` and
+//!   takes the App path (`resources/list` + `resources/read`
+//!   + `tools/call`). Record: `comparison-record.md` (override
+//!   with `COMPARISON_RECORD`).
+//! - **Tasks:** the fixture workload (`fixture_work`, under
+//!   the proof-only `--tasks-fixture` policy) executed
+//!   synchronously vs as a task. Record:
+//!   `comparison-record-tasks.md` (override with
+//!   `COMPARISON_RECORD_TASKS`). This is the harness the Tasks
+//!   law cites: a conversion decision names its output.
+
+use std::net::TcpListener;
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+
+use {{ project_name | replace('-', '_') }}::app::{DASHBOARD_URI, UI_EXTENSION_ID};
+use {{ project_name | replace('-', '_') }}::tasks::{EXT_ID as TASKS_EXT_ID, FIXTURE_TOOL};
+
+const TIMEOUT: Duration = Duration::from_secs(60);
+const WORKLOAD_CALLS: usize = 5;
+
+struct Server {
+    child: Child,
+    port: u16,
+}
+
+impl Server {
+    fn spawn(extra_args: &[&str]) -> Server {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind ephemeral");
+        let port = listener.local_addr().expect("local addr").port();
+        drop(listener);
+        let child = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"))
+            .arg("--bind")
+            .arg(format!("127.0.0.1:{port}"))
+            .args(extra_args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("spawn server");
+        Server { child, port }
+    }
+
+    fn url(&self, path: &str) -> String {
+        format!("http://127.0.0.1:{}/{path}", self.port)
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+async fn wait_ready(server: &Server) {
+    let http = reqwest::Client::new();
+    let deadline = Instant::now() + TIMEOUT;
+    loop {
+        if let Ok(response) = http.get(server.url("")).send().await
+            && response.status().is_success()
+        {
+            return;
+        }
+        assert!(Instant::now() < deadline, "server did not come up");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+/// One HTTP session: a declared-capabilities set plus a count
+/// of the round-trips it has spent — the comparison's cost
+/// axis is counted, not estimated.
+struct Session {
+    http: reqwest::Client,
+    port: u16,
+    caps: Value,
+    next_id: i64,
+    round_trips: usize,
+}
+
+fn meta(caps: &Value) -> Value {
+    json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": caps,
+    })
+}
+
+impl Session {
+    fn new(port: u16, caps: Value) -> Session {
+        Session {
+            http: reqwest::Client::new(),
+            port,
+            caps,
+            next_id: 0,
+            round_trips: 0,
+        }
+    }
+
+    async fn rpc(&mut self, method: &str, mut params: Value, name_header: Option<&str>) -> Value {
+        self.next_id += 1;
+        let id = self.next_id;
+        params
+            .as_object_mut()
+            .expect("params object")
+            .insert("_meta".to_string(), meta(&self.caps));
+        let frame = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        let mut request = self
+            .http
+            .post(format!("http://127.0.0.1:{}/mcp", self.port))
+            .header("content-type", "application/json")
+            .header("accept", "application/json, text/event-stream")
+            .header("MCP-Protocol-Version", "2026-07-28")
+            .header("Mcp-Method", method)
+            .json(&frame);
+        if let Some(name) = name_header {
+            request = request.header("Mcp-Name", name);
+        }
+        self.round_trips += 1;
+        let response = request.send().await.expect("rpc send");
+        let body = response.text().await.expect("rpc body");
+        extract_frame(&body, id)
+    }
+
+    async fn discover(&mut self) {
+        let frame = self
+            .rpc("server/discover", json!({}), None)
+            .await;
+        assert!(frame.get("result").is_some(), "discover failed: {frame}");
+    }
+}
+
+fn extract_frame(body: &str, id: i64) -> Value {
+    let trimmed = body.trim();
+    if !trimmed.starts_with("data:") && !trimmed.contains("\ndata:") {
+        return serde_json::from_str(trimmed).expect("response is JSON");
+    }
+    for line in trimmed.lines() {
+        let Some(payload) = line.strip_prefix("data: ") else {
+            continue;
+        };
+        let Ok(frame) = serde_json::from_str::<Value>(payload) else {
+            continue;
+        };
+        if frame["id"] == json!(id) {
+            return frame;
+        }
+    }
+    panic!("no frame for id {id} in body: {body}");
+}
+
+fn record_path(env_key: &str, file_name: &str) -> std::path::PathBuf {
+    match std::env::var(env_key) {
+        Ok(path) => std::path::PathBuf::from(path),
+        Err(_) => std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(file_name),
+    }
+}
+
+#[tokio::test]
+async fn apps_two_shape_comparison() {
+    let server = Server::spawn(&[]);
+    wait_ready(&server).await;
+
+    // Plain shape: tools/call alone, extension withheld.
+    let mut plain = Session::new(server.port, json!({}));
+    plain.discover().await;
+    let plain_start = Instant::now();
+    let mut plain_text = String::new();
+    for _ in 0..WORKLOAD_CALLS {
+        let frame = plain
+            .rpc(
+                "tools/call",
+                json!({"name": "dashboard_data", "arguments": {}}),
+                Some("dashboard_data"),
+            )
+            .await;
+        plain_text = frame["result"]["content"][0]["text"]
+            .as_str()
+            .expect("text")
+            .to_string();
+    }
+    let plain_elapsed = plain_start.elapsed();
+
+    // App shape: discover + resources/list + resources/read +
+    // tools/call, per workload call.
+    let mut app = Session::new(server.port, json!({"extensions": {UI_EXTENSION_ID: {}}}));
+    app.discover().await;
+    let app_start = Instant::now();
+    let mut app_text = String::new();
+    for _ in 0..WORKLOAD_CALLS {
+        let frame = app.rpc("resources/list", json!({}), None).await;
+        assert_eq!(frame["result"]["resources"][0]["uri"], json!(DASHBOARD_URI));
+        let frame = app
+            .rpc("resources/read", json!({"uri": DASHBOARD_URI}), None)
+            .await;
+        assert!(
+            frame["result"]["contents"][0]["text"]
+                .as_str()
+                .expect("page")
+                .contains("Example dashboard"),
+            "the App path renders the live document"
+        );
+        let frame = app
+            .rpc(
+                "tools/call",
+                json!({"name": "dashboard_data", "arguments": {}}),
+                Some("dashboard_data"),
+            )
+            .await;
+        app_text = frame["result"]["content"][0]["text"]
+            .as_str()
+            .expect("text")
+            .to_string();
+    }
+    let app_elapsed = app_start.elapsed();
+
+    assert_eq!(plain_text, app_text, "both shapes return the same bytes");
+    let record = format!(
+        "# Apps comparison record (HTTP face)\n\n\
+         Workload: {WORKLOAD_CALLS} x dashboard_data over streamable HTTP.\n\n\
+         | shape | round-trips | elapsed | result bytes identical |\n\
+         |---|---|---|---|\n\
+         | plain (tools/call) | {} | {:?} | yes |\n\
+         | app (list+read+call) | {} | {:?} | yes |\n\n\
+         Reading: the App shape costs {} extra round-trips for the same data; \
+         its value is the rendered page, never the data. Adoption stays an \
+         enhancement decision, per the Apps law.\n",
+        plain.round_trips,
+        plain_elapsed,
+        app.round_trips,
+        app_elapsed,
+        app.round_trips - plain.round_trips,
+    );
+    std::fs::write(record_path("COMPARISON_RECORD", "comparison-record.md"), &record)
+        .expect("write record");
+    println!("{record}");
+}
+
+#[tokio::test]
+async fn tasks_two_shape_comparison() {
+    let server = Server::spawn(&["--tasks-fixture"]);
+    wait_ready(&server).await;
+    let arguments = json!({"input": "compare", "work_ms": 300});
+
+    // Synchronous shape: a client that withholds the extension.
+    let mut sync_session = Session::new(server.port, json!({}));
+    sync_session.discover().await;
+    let sync_start = Instant::now();
+    let frame = sync_session
+        .rpc("tools/call", json!({"name": FIXTURE_TOOL, "arguments": arguments}), Some(FIXTURE_TOOL))
+        .await;
+    let sync_elapsed = sync_start.elapsed();
+    let sync_text = frame["result"]["content"][0]["text"].clone();
+    assert_eq!(sync_text, json!("done:compare"));
+
+    // Task shape: a declaring client; create + poll to terminal.
+    let mut task_session = Session::new(
+        server.port,
+        json!({"extensions": {TASKS_EXT_ID: {}}}),
+    );
+    task_session.discover().await;
+    let task_start = Instant::now();
+    let frame = task_session
+        .rpc("tools/call", json!({"name": FIXTURE_TOOL, "arguments": arguments}), Some(FIXTURE_TOOL))
+        .await;
+    assert_eq!(frame["result"]["resultType"], json!("task"), "create: {frame}");
+    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let task_text = loop {
+        let frame = task_session
+            .rpc("tasks/get", json!({"taskId": task_id}), None)
+            .await;
+        if frame["result"]["status"].as_str() == Some("completed") {
+            break frame["result"]["result"]["content"][0]["text"].clone();
+        }
+        tokio::time::sleep(Duration::from_millis(150)).await;
+    };
+    let task_elapsed = task_start.elapsed();
+
+    assert_eq!(sync_text, task_text, "a task changes lifecycle, never payload");
+    let record = format!(
+        "# Tasks comparison record (HTTP face)\n\n\
+         Workload: fixture_work(work_ms=300) over streamable HTTP.\n\n\
+         | shape | round-trips | elapsed | result |\n\
+         |---|---|---|---|\n\
+         | synchronous | {} | {:?} | done:compare |\n\
+         | task | {} | {:?} | done:compare |\n\n\
+         Reading: identical payloads; the task shape spends extra round-trips \
+         on polling and returns control immediately, the synchronous shape \
+         spends one round-trip and the caller's wait. Adopt per-tool only \
+         where the runtime is genuinely long or approval-gated (Tasks law).\n",
+        sync_session.round_trips, sync_elapsed, task_session.round_trips, task_elapsed,
+    );
+    std::fs::write(
+        record_path("COMPARISON_RECORD_TASKS", "comparison-record-tasks.md"),
+        &record,
+    )
+    .expect("write record");
+    println!("{record}");
+}

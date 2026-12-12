@@ -1,0 +1,713 @@
+//! The Salvo cell's wire proof — the gate test for the HTTP
+//! face (streamable HTTP hosted on Salvo).
+//!
+//! A scripted client drives the real binary (spawned on an
+//! ephemeral loopback port) over HTTP. The scenario set folds
+//! in, by name, the proofs the stdio cell carries as
+//! `tests/apps.rs` and `tests/tasks.rs`, re-expressed for this
+//! transport:
+//! - Apps (SEP-1865): discover advertises
+//!   `io.modelcontextprotocol/ui`; the dashboard lists and
+//!   reads as a `ui://` resource with the Apps MIME type and
+//!   the no-external-origins CSP meta; `dashboard_data` returns
+//!   byte-identical text with and without the extension
+//!   declared, and its `structuredContent` equals the text
+//!   document; the tool carries its §1 annotations and §2
+//!   outputSchema in `tools/list`.
+//! - Tasks (SEP-2663): a declaring client's fixture call
+//!   returns a task handle (unguessable UUID id); the lifecycle
+//!   walks `working` → `completed` through `tasks/get` with
+//!   the result inlined; an approval hold surfaces as
+//!   `input_required` and completes via `tasks/update`; a held
+//!   task settles `cancelled` via `tasks/cancel`; a
+//!   non-declaring client gets the plain synchronous result —
+//!   same bytes, no handle; a `required` call from a
+//!   non-declaring client draws `-32021`; an unknown task id
+//!   is a typed `-32602`.
+//! - Request headers (`tasks-request-headers` — the scenario
+//!   the stdio cell's proof names as binding the first
+//!   HTTP-serving lane, i.e. this one): a request without the
+//!   `Mcp-Method` header is refused `-32020`; a `tools/call`
+//!   without `Mcp-Name` is refused `-32020`; a request whose
+//!   `MCP-Protocol-Version` header names a legacy era is
+//!   refused; a legacy `initialize` is refused `-32022`.
+//! - The HTTP face itself: the agent card is served at its
+//!   well-known path, byte-identical to the identity record on
+//!   disk; CORS is denied by default (no
+//!   `access-control-allow-origin` is emitted for an
+//!   unconfigured origin, preflight included); a body over
+//!   `MAX_REQUEST_BYTES` is refused before protocol work; the
+//!   bearer gate refuses an unauthenticated MCP request 401
+//!   when `MCP_AUTH_TOKEN` is set and admits the bearer.
+
+use std::io::Read;
+use std::net::TcpListener;
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+
+use {{ project_name | replace('-', '_') }}::app::{APP_MIME_TYPE, DASHBOARD_URI, UI_EXTENSION_ID};
+use {{ project_name | replace('-', '_') }}::http::MAX_REQUEST_BYTES;
+use {{ project_name | replace('-', '_') }}::tasks::{APPROVE_KEY, EXT_ID, FIXTURE_TOOL};
+
+const TIMEOUT: Duration = Duration::from_secs(60);
+const POLL_EVERY: Duration = Duration::from_millis(150);
+const POLL_BUDGET: Duration = Duration::from_secs(30);
+
+// ----------------------------------------------------------------
+// Server + client harness
+// ----------------------------------------------------------------
+
+struct Server {
+    child: Child,
+    port: u16,
+}
+
+impl Server {
+    fn spawn(extra_args: &[&str], envs: &[(&str, &str)]) -> Server {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind ephemeral");
+        let port = listener.local_addr().expect("local addr").port();
+        drop(listener);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"));
+        command
+            .arg("--bind")
+            .arg(format!("127.0.0.1:{port}"))
+            .args(extra_args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        for (key, value) in envs {
+            command.env(key, value);
+        }
+        let child = command.spawn().expect("spawn server");
+        Server { child, port }
+    }
+
+    fn url(&self, path: &str) -> String {
+        format!("http://127.0.0.1:{}/{path}", self.port)
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+async fn wait_ready(server: &Server) {
+    let http = reqwest::Client::new();
+    let deadline = Instant::now() + TIMEOUT;
+    loop {
+        if let Ok(response) = http.get(server.url("")).send().await
+            && response.status().is_success()
+        {
+            return;
+        }
+        assert!(Instant::now() < deadline, "server did not come up");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+fn meta(client_capabilities: &Value) -> Value {
+    json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": client_capabilities,
+    })
+}
+
+fn tasks_capabilities() -> Value {
+    json!({"extensions": {EXT_ID: {}}})
+}
+
+fn ui_capabilities() -> Value {
+    json!({"extensions": {UI_EXTENSION_ID: {}}})
+}
+
+fn no_capabilities() -> Value {
+    json!({})
+}
+
+/// One JSON-RPC call over the streamable-HTTP face, with the
+/// era headers the transport requires. Returns the response
+/// frame whose `id` matches the request's.
+async fn rpc(
+    http: &reqwest::Client,
+    server: &Server,
+    id: i64,
+    method: &str,
+    mut params: Value,
+    name_header: Option<&str>,
+) -> Value {
+    if params.get("_meta").is_none() {
+        params
+            .as_object_mut()
+            .expect("params object")
+            .insert("_meta".to_string(), meta(&no_capabilities()));
+    }
+    let frame = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+    let mut request = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", "2026-07-28")
+        .header("Mcp-Method", method)
+        .json(&frame);
+    if let Some(name) = name_header {
+        request = request.header("Mcp-Name", name);
+    }
+    let response = request.send().await.expect("rpc send");
+    let body = response.text().await.expect("rpc body");
+    extract_frame(&body, id)
+}
+
+/// Pull the JSON-RPC frame for `id` out of a response body,
+/// which is either a bare JSON document or an SSE stream of
+/// `data:` lines.
+fn extract_frame(body: &str, id: i64) -> Value {
+    let trimmed = body.trim();
+    if !trimmed.starts_with("data:") && !trimmed.contains("\ndata:") {
+        let frame: Value = serde_json::from_str(trimmed).expect("response is JSON");
+        assert_eq!(frame["id"], json!(id), "response id: {frame}");
+        return frame;
+    }
+    for line in trimmed.lines() {
+        let Some(payload) = line.strip_prefix("data: ") else {
+            continue;
+        };
+        let Ok(frame) = serde_json::from_str::<Value>(payload) else {
+            continue;
+        };
+        if frame["id"] == json!(id) {
+            return frame;
+        }
+    }
+    panic!("no frame for id {id} in body: {body}");
+}
+
+async fn discover(http: &reqwest::Client, server: &Server, caps: &Value) -> Value {
+    let frame = rpc(
+        http,
+        server,
+        1,
+        "server/discover",
+        json!({"_meta": meta(caps)}),
+        None,
+    )
+    .await;
+    assert!(frame.get("result").is_some(), "discover failed: {frame}");
+    frame["result"].clone()
+}
+
+async fn call_fixture(
+    http: &reqwest::Client,
+    server: &Server,
+    id: i64,
+    caps: &Value,
+    arguments: Value,
+) -> Value {
+    rpc(
+        http,
+        server,
+        id,
+        "tools/call",
+        json!({"name": FIXTURE_TOOL, "arguments": arguments, "_meta": meta(caps)}),
+        Some(FIXTURE_TOOL),
+    )
+    .await
+}
+
+async fn get_task(http: &reqwest::Client, server: &Server, id: i64, caps: &Value, task_id: &str) -> Value {
+    rpc(
+        http,
+        server,
+        id,
+        "tasks/get",
+        json!({"taskId": task_id, "_meta": meta(caps)}),
+        None,
+    )
+    .await
+}
+
+async fn poll_terminal(
+    http: &reqwest::Client,
+    server: &Server,
+    caps: &Value,
+    task_id: &str,
+) -> Value {
+    let deadline = Instant::now() + POLL_BUDGET;
+    let mut id = 1_000;
+    loop {
+        id += 1;
+        let frame = get_task(http, server, id, caps, task_id).await;
+        let status = frame["result"]["status"].as_str().unwrap_or("");
+        if matches!(status, "completed" | "cancelled" | "failed") {
+            return frame;
+        }
+        assert!(Instant::now() < deadline, "task {task_id} never settled: {frame}");
+        tokio::time::sleep(POLL_EVERY).await;
+    }
+}
+
+fn is_uuid_shape(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    bytes.len() == 36
+        && [8, 13, 18, 23].iter().all(|&i| bytes[i] == b'-')
+        && text
+            .chars()
+            .filter(|c| *c != '-')
+            .all(|c| c.is_ascii_hexdigit())
+}
+
+fn fixture_data() -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("salvo-proof-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("data.json");
+    let doc = json!({
+        "title": "Fixture dashboard",
+        "items": [
+            {"name": "alpha", "state": "ok", "detail": "first"},
+            {"name": "</script><script>alert(1)</script>", "state": "attention"}
+        ]
+    });
+    std::fs::write(&path, serde_json::to_string(&doc).unwrap()).unwrap();
+    path
+}
+
+// ----------------------------------------------------------------
+// Validation half
+// ----------------------------------------------------------------
+
+#[tokio::test]
+async fn discover_advertises_the_modern_surface() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let result = discover(&http, &server, &no_capabilities()).await;
+    let extensions = &result["capabilities"]["extensions"];
+    assert!(
+        extensions.get(UI_EXTENSION_ID).is_some(),
+        "Apps extension advertised: {result}"
+    );
+    assert!(
+        extensions.get(EXT_ID).is_some(),
+        "Tasks extension advertised: {result}"
+    );
+    assert_eq!(
+        result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"],
+        json!(env!("CARGO_PKG_NAME"))
+    );
+}
+
+#[tokio::test]
+async fn tools_list_carries_annotations_and_output_schema() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    discover(&http, &server, &no_capabilities()).await;
+    let frame = rpc(&http, &server, 2, "tools/list", json!({}), None).await;
+    let tools = frame["result"]["tools"].as_array().expect("tools array");
+    assert_eq!(tools.len(), 1, "shipped policy lists one tool: {frame}");
+    let tool = &tools[0];
+    assert_eq!(tool["name"], json!("dashboard_data"));
+    let annotations = &tool["annotations"];
+    assert_eq!(annotations["title"], json!("Dashboard data"));
+    assert_eq!(annotations["readOnlyHint"], json!(true));
+    assert_eq!(annotations["destructiveHint"], json!(false));
+    assert_eq!(annotations["idempotentHint"], json!(true));
+    assert_eq!(annotations["openWorldHint"], json!(false));
+    let schema = &tool["outputSchema"];
+    assert_eq!(schema["required"], json!(["title", "items"]), "schema: {tool}");
+}
+
+#[tokio::test]
+async fn dashboard_data_text_and_structured_content_agree() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let mut texts = Vec::new();
+    for (id, caps) in [(2, ui_capabilities()), (3, no_capabilities())] {
+        discover(&http, &server, &caps).await;
+        let frame = rpc(
+            &http,
+            &server,
+            id,
+            "tools/call",
+            json!({"name": "dashboard_data", "arguments": {}, "_meta": meta(&caps)}),
+            Some("dashboard_data"),
+        )
+        .await;
+        let result = &frame["result"];
+        let text = result["content"][0]["text"].as_str().expect("text content");
+        let structured = result["structuredContent"].clone();
+        assert_ne!(structured, Value::Null, "structuredContent present: {frame}");
+        let parsed: Value = serde_json::from_str(text).expect("text is the document");
+        assert_eq!(parsed, structured, "text and structured forms agree");
+        texts.push(text.to_string());
+    }
+    assert_eq!(texts[0], texts[1], "byte-identical with/without the Apps extension");
+}
+
+#[tokio::test]
+async fn dashboard_resource_reads_over_http() {
+    let data = fixture_data();
+    let server = Server::spawn(&["--data", data.to_str().unwrap()], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let caps = ui_capabilities();
+    discover(&http, &server, &caps).await;
+    let frame = rpc(&http, &server, 2, "resources/list", json!({}), None).await;
+    let resources = frame["result"]["resources"].as_array().expect("resources");
+    assert_eq!(resources.len(), 1);
+    assert_eq!(resources[0]["uri"], json!(DASHBOARD_URI));
+    assert_eq!(resources[0]["mimeType"], json!(APP_MIME_TYPE));
+
+    let frame = rpc(
+        &http,
+        &server,
+        3,
+        "resources/read",
+        json!({"uri": DASHBOARD_URI, "_meta": meta(&caps)}),
+        None,
+    )
+    .await;
+    let contents = &frame["result"]["contents"][0];
+    assert_eq!(contents["mimeType"], json!(APP_MIME_TYPE));
+    let page = contents["text"].as_str().expect("page text");
+    assert!(page.contains("Fixture dashboard"), "page carries live data");
+    assert!(
+        !page.contains("</script><script>alert(1)</script>"),
+        "markup in data cannot close the script block"
+    );
+    let csp = &contents["meta"]["ui"]["csp"];
+    assert_eq!(csp["connectDomains"], json!([]), "CSP allows no origins");
+}
+
+#[tokio::test]
+async fn tasks_round_trip_over_http() {
+    let server = Server::spawn(&["--tasks-fixture"], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let caps = tasks_capabilities();
+    discover(&http, &server, &caps).await;
+
+    // Create → working → completed, result inlined.
+    let frame = call_fixture(&http, &server, 2, &caps, json!({"input": "abc", "work_ms": 50})).await;
+    let result = &frame["result"];
+    assert_eq!(result["resultType"], json!("task"), "create: {frame}");
+    let task_id = result["taskId"].as_str().expect("taskId").to_string();
+    assert!(is_uuid_shape(&task_id), "unguessable id: {task_id}");
+    assert_eq!(result["status"], json!("working"));
+    let frame = poll_terminal(&http, &server, &caps, &task_id).await;
+    assert_eq!(frame["result"]["status"], json!("completed"), "get: {frame}");
+    assert_eq!(
+        frame["result"]["result"]["content"][0]["text"],
+        json!("done:abc"),
+        "terminal result inlined: {frame}"
+    );
+
+    // Hold → input_required → update → completed.
+    let frame = call_fixture(
+        &http,
+        &server,
+        3,
+        &caps,
+        json!({"input": "held", "hold": true, "work_ms": 10}),
+    )
+    .await;
+    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let deadline = Instant::now() + POLL_BUDGET;
+    loop {
+        let frame = get_task(&http, &server, 4, &caps, &task_id).await;
+        if frame["result"]["status"].as_str() == Some("input_required") {
+            break;
+        }
+        assert!(Instant::now() < deadline, "task never held: {frame}");
+        tokio::time::sleep(POLL_EVERY).await;
+    }
+    let frame = rpc(
+        &http,
+        &server,
+        5,
+        "tasks/update",
+        json!({
+            "taskId": task_id,
+            "inputResponses": {APPROVE_KEY: {"action": "accept", "content": {"approved": true}}},
+            "_meta": meta(&caps)
+        }),
+        None,
+    )
+    .await;
+    assert_eq!(frame["result"]["resultType"], json!("complete"), "update ack: {frame}");
+    let frame = poll_terminal(&http, &server, &caps, &task_id).await;
+    assert_eq!(frame["result"]["status"], json!("completed"));
+
+    // Cancel a held task → cancelled.
+    let frame = call_fixture(
+        &http,
+        &server,
+        6,
+        &caps,
+        json!({"input": "stop", "hold": true, "work_ms": 10}),
+    )
+    .await;
+    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let frame = rpc(
+        &http,
+        &server,
+        7,
+        "tasks/cancel",
+        json!({"taskId": task_id, "_meta": meta(&caps)}),
+        None,
+    )
+    .await;
+    assert_eq!(frame["result"]["resultType"], json!("complete"), "cancel ack: {frame}");
+    let frame = poll_terminal(&http, &server, &caps, &task_id).await;
+    assert_eq!(frame["result"]["status"], json!("cancelled"), "get: {frame}");
+}
+
+#[tokio::test]
+async fn agent_card_is_served_byte_identical_to_disk() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let response = http
+        .get(server.url(".well-known/agent-card.json"))
+        .send()
+        .await
+        .expect("card get");
+    assert!(response.status().is_success());
+    let served = response.text().await.expect("card body");
+    let disk_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(".well-known")
+        .join("agent-card.json");
+    let mut disk = String::new();
+    std::fs::File::open(&disk_path)
+        .expect("card on disk")
+        .read_to_string(&mut disk)
+        .expect("card readable");
+    assert_eq!(served, disk, "served card is the identity record");
+    let card: Value = serde_json::from_str(&served).expect("card is JSON");
+    assert_eq!(card["name"], json!(env!("CARGO_PKG_NAME")));
+    assert_eq!(
+        card["url"],
+        json!("http://127.0.0.1:8787/mcp"),
+        "card-level url names the endpoint (§9)"
+    );
+}
+
+// ----------------------------------------------------------------
+// Adversarial half
+// ----------------------------------------------------------------
+
+#[tokio::test]
+async fn legacy_initialize_is_refused() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let frame = json!({
+        "jsonrpc": "2.0", "id": 9, "method": "initialize",
+        "params": {"protocolVersion": "2025-03-26", "capabilities": {},
+                   "clientInfo": {"name": "legacy", "version": "0"}}
+    });
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .json(&frame)
+        .send()
+        .await
+        .expect("legacy send");
+    let body = response.text().await.expect("legacy body");
+    let frame = extract_frame(&body, 9);
+    assert_eq!(frame["error"]["code"], json!(-32022), "era refusal: {frame}");
+}
+
+#[tokio::test]
+async fn request_headers_are_enforced() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let params = json!({"_meta": meta(&no_capabilities())});
+
+    // No Mcp-Method header.
+    let frame = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": params});
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", "2026-07-28")
+        .json(&frame)
+        .send()
+        .await
+        .expect("send");
+    let body = response.text().await.expect("body");
+    let frame = extract_frame(&body, 1);
+    assert_eq!(frame["error"]["code"], json!(-32020), "missing Mcp-Method: {frame}");
+
+    // tools/call without Mcp-Name.
+    let frame = json!({
+        "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+        "params": {"name": "dashboard_data", "arguments": {}, "_meta": meta(&no_capabilities())}
+    });
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", "2026-07-28")
+        .header("Mcp-Method", "tools/call")
+        .json(&frame)
+        .send()
+        .await
+        .expect("send");
+    let body = response.text().await.expect("body");
+    let frame = extract_frame(&body, 2);
+    assert_eq!(frame["error"]["code"], json!(-32020), "missing Mcp-Name: {frame}");
+
+    // A legacy era in the version header.
+    let frame = json!({"jsonrpc": "2.0", "id": 3, "method": "server/discover", "params": params});
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", "2025-03-26")
+        .header("Mcp-Method", "server/discover")
+        .json(&frame)
+        .send()
+        .await
+        .expect("send");
+    let body = response.text().await.expect("body");
+    let frame = extract_frame(&body, 3);
+    assert!(frame.get("error").is_some(), "legacy era refused: {frame}");
+}
+
+#[tokio::test]
+async fn tasks_refusals_are_typed() {
+    let server = Server::spawn(&["--tasks-fixture"], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let caps = tasks_capabilities();
+    discover(&http, &server, &caps).await;
+
+    // Unknown task id: typed -32602.
+    let frame = get_task(&http, &server, 2, &caps, "no-such-task").await;
+    assert_eq!(frame["error"]["code"], json!(-32602), "unknown id: {frame}");
+
+    // Non-declaring client: the same fixture call is the plain
+    // synchronous result — same bytes, no handle.
+    let plain = no_capabilities();
+    discover(&http, &server, &plain).await;
+    let frame = call_fixture(&http, &server, 3, &plain, json!({"input": "abc", "work_ms": 10})).await;
+    let result = &frame["result"];
+    assert_eq!(result["content"][0]["text"], json!("done:abc"), "sync shape: {frame}");
+    assert!(result.get("taskId").is_none(), "no handle: {frame}");
+
+    // A required call from a non-declaring client: -32021.
+    let frame = call_fixture(
+        &http,
+        &server,
+        4,
+        &plain,
+        json!({"input": "abc", "required": true, "work_ms": 10}),
+    )
+    .await;
+    assert_eq!(frame["error"]["code"], json!(-32021), "required refusal: {frame}");
+}
+
+#[tokio::test]
+async fn cors_is_denied_by_default() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let response = http
+        .request(reqwest::Method::OPTIONS, server.url("mcp"))
+        .header("origin", "http://evil.example")
+        .header("access-control-request-method", "POST")
+        .send()
+        .await
+        .expect("preflight");
+    assert!(
+        response.headers().get("access-control-allow-origin").is_none(),
+        "no origin is allowed by default: {:?}",
+        response.headers()
+    );
+    let response = http
+        .get(server.url(""))
+        .header("origin", "http://evil.example")
+        .send()
+        .await
+        .expect("get with origin");
+    assert!(
+        response.headers().get("access-control-allow-origin").is_none(),
+        "no CORS headers on ordinary responses either"
+    );
+}
+
+#[tokio::test]
+async fn oversize_bodies_are_refused_before_protocol_work() {
+    let server = Server::spawn(&[], &[]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+    let body = "x".repeat((MAX_REQUEST_BYTES + 1) as usize);
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .body(body)
+        .send()
+        .await
+        .expect("oversize send");
+    assert_eq!(
+        response.status(),
+        reqwest::StatusCode::PAYLOAD_TOO_LARGE,
+        "the size hoop refuses at the door"
+    );
+}
+
+#[tokio::test]
+async fn bearer_gate_refuses_and_admits() {
+    let server = Server::spawn(&[], &[("MCP_AUTH_TOKEN", "test-token-123")]);
+    wait_ready(&server).await;
+    let http = reqwest::Client::new();
+
+    // No token: 401 at the gate, before protocol work.
+    let frame = json!({
+        "jsonrpc": "2.0", "id": 1, "method": "server/discover",
+        "params": {"_meta": meta(&no_capabilities())}
+    });
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", "2026-07-28")
+        .header("Mcp-Method", "server/discover")
+        .json(&frame)
+        .send()
+        .await
+        .expect("unauthenticated send");
+    assert_eq!(response.status(), reqwest::StatusCode::UNAUTHORIZED);
+
+    // The card is not gated: it is a public discovery record.
+    let response = http
+        .get(server.url(".well-known/agent-card.json"))
+        .send()
+        .await
+        .expect("card send");
+    assert!(response.status().is_success());
+
+    // With the bearer: the protocol answers.
+    let response = http
+        .post(server.url("mcp"))
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", "2026-07-28")
+        .header("Mcp-Method", "server/discover")
+        .header("authorization", "Bearer test-token-123")
+        .json(&frame)
+        .send()
+        .await
+        .expect("authenticated send");
+    let body = response.text().await.expect("body");
+    let frame = extract_frame(&body, 1);
+    assert!(frame.get("result").is_some(), "bearer admitted: {frame}");
+}
