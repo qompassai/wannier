@@ -360,10 +360,7 @@ fn two_shape_comparison_record_tasks() {
     let task_caps = json!({"extensions": {TASKS_EXT_ID: {}}});
     let mut tasked = spawn_fixture_server(&data);
     let started = Instant::now();
-    tasked.rpc(
-        "server/discover",
-        json!({"_meta": meta(task_caps.clone())}),
-    );
+    tasked.rpc("server/discover", json!({"_meta": meta(task_caps.clone())}));
     let mut task_texts = Vec::new();
     for _ in 0..TASK_WORKLOAD_CALLS {
         let frame = tasked.call_fixture(
@@ -383,10 +380,12 @@ fn two_shape_comparison_record_tasks() {
         let text = loop {
             let frame = tasked.get_task(&task_caps, &task_id);
             match frame["result"]["status"].as_str() {
-                Some("completed") => break frame["result"]["result"]["content"][0]["text"]
-                    .as_str()
-                    .expect("task result text")
-                    .to_string(),
+                Some("completed") => {
+                    break frame["result"]["result"]["content"][0]["text"]
+                        .as_str()
+                        .expect("task result text")
+                        .to_string();
+                }
                 Some("working") | Some("input_required") => {
                     std::thread::sleep(Duration::from_millis(150));
                 }
@@ -461,7 +460,11 @@ fn two_shape_comparison_record_tasks() {
     );
     println!("{record}");
     let out = std::env::var("COMPARISON_RECORD_TASKS").unwrap_or_else(|_| {
-        concat!(env!("CARGO_MANIFEST_DIR"), "/target/comparison-record-tasks.md").to_string()
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/target/comparison-record-tasks.md"
+        )
+        .to_string()
     });
     if let Some(parent) = PathBuf::from(&out).parent() {
         let _ = std::fs::create_dir_all(parent);

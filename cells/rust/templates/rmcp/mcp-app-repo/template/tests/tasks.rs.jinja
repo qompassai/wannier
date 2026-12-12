@@ -186,9 +186,7 @@ impl Session {
 fn is_uuid_shape(id: &str) -> bool {
     id.len() == 36
         && id.chars().filter(|c| *c == '-').count() == 4
-        && id
-            .chars()
-            .all(|c| c.is_ascii_hexdigit() || c == '-')
+        && id.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
 }
 
 #[test]
@@ -217,10 +215,15 @@ fn negotiated_session_walks_the_full_lifecycle() {
 
     // Creation: a task handle, unguessable id, estate TTL/poll.
     let frame = session.call_fixture(&caps, json!({"input": "alpha", "work_ms": 400}));
-    let result = frame.get("result").unwrap_or_else(|| panic!("call failed: {frame}"));
+    let result = frame
+        .get("result")
+        .unwrap_or_else(|| panic!("call failed: {frame}"));
     assert_eq!(result["resultType"], json!("task"), "create: {frame}");
     let task_id = result["taskId"].as_str().expect("taskId");
-    assert!(is_uuid_shape(task_id), "task id not unguessable-shaped: {task_id}");
+    assert!(
+        is_uuid_shape(task_id),
+        "task id not unguessable-shaped: {task_id}"
+    );
     assert_eq!(result["status"], json!("working"));
     assert_eq!(result["ttlMs"], json!(TTL_MS));
     assert_eq!(result["pollIntervalMs"], json!(POLL_MS));
@@ -243,8 +246,14 @@ fn input_required_round_trip_completes_via_update() {
     let caps = tasks_capabilities();
     session.discover(caps.clone());
 
-    let frame = session.call_fixture(&caps, json!({"input": "beta", "hold": true, "work_ms": 100}));
-    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let frame = session.call_fixture(
+        &caps,
+        json!({"input": "beta", "hold": true, "work_ms": 100}),
+    );
+    let task_id = frame["result"]["taskId"]
+        .as_str()
+        .expect("taskId")
+        .to_string();
 
     // The hold surfaces as input_required with the elicitation.
     let frame = session.poll_until(&caps, &task_id, |frame| {
@@ -273,7 +282,11 @@ fn input_required_round_trip_completes_via_update() {
     );
 
     let frame = session.poll_terminal(&caps, &task_id);
-    assert_eq!(frame["result"]["status"], json!("completed"), "get: {frame}");
+    assert_eq!(
+        frame["result"]["status"],
+        json!("completed"),
+        "get: {frame}"
+    );
     assert_eq!(
         frame["result"]["result"]["content"][0]["text"],
         json!("done:beta")
@@ -287,7 +300,10 @@ fn cancel_settles_a_held_task_cancelled() {
     session.discover(caps.clone());
 
     let frame = session.call_fixture(&caps, json!({"input": "gamma", "hold": true}));
-    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let task_id = frame["result"]["taskId"]
+        .as_str()
+        .expect("taskId")
+        .to_string();
     session.poll_until(&caps, &task_id, |frame| {
         frame["result"]["status"].as_str() == Some("input_required")
     });
@@ -303,7 +319,11 @@ fn cancel_settles_a_held_task_cancelled() {
     );
 
     let frame = session.poll_terminal(&caps, &task_id);
-    assert_eq!(frame["result"]["status"], json!("cancelled"), "get: {frame}");
+    assert_eq!(
+        frame["result"]["status"],
+        json!("cancelled"),
+        "get: {frame}"
+    );
 }
 
 #[test]
@@ -313,7 +333,10 @@ fn unnegotiated_session_degrades_to_sync_bytes() {
     let caps = tasks_capabilities();
     tasked.discover(caps.clone());
     let frame = tasked.call_fixture(&caps, json!({"input": "delta", "work_ms": 100}));
-    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let task_id = frame["result"]["taskId"]
+        .as_str()
+        .expect("taskId")
+        .to_string();
     let frame = tasked.poll_terminal(&caps, &task_id);
     let task_text = frame["result"]["result"]["content"][0]["text"]
         .as_str()
@@ -325,7 +348,9 @@ fn unnegotiated_session_degrades_to_sync_bytes() {
     let none = no_capabilities();
     plain.discover(none.clone());
     let frame = plain.call_fixture(&none, json!({"input": "delta", "work_ms": 100}));
-    let result = frame.get("result").unwrap_or_else(|| panic!("call failed: {frame}"));
+    let result = frame
+        .get("result")
+        .unwrap_or_else(|| panic!("call failed: {frame}"));
     assert_ne!(
         result["resultType"],
         json!("task"),
@@ -333,7 +358,10 @@ fn unnegotiated_session_degrades_to_sync_bytes() {
     );
     assert!(result.get("taskId").is_none(), "sync shape: {frame}");
     let sync_text = result["content"][0]["text"].as_str().expect("sync text");
-    assert_eq!(sync_text, task_text, "the two shapes must agree on the result");
+    assert_eq!(
+        sync_text, task_text,
+        "the two shapes must agree on the result"
+    );
     assert_eq!(sync_text, "done:delta");
 }
 
@@ -380,11 +408,11 @@ fn a_task_held_past_its_ttl_fails_then_is_evicted() {
     let caps = tasks_capabilities();
     session.discover(caps.clone());
 
-    let frame = session.call_fixture(
-        &caps,
-        json!({"input": "eps", "hold": true, "ttl_ms": 1200}),
-    );
-    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let frame = session.call_fixture(&caps, json!({"input": "eps", "hold": true, "ttl_ms": 1200}));
+    let task_id = frame["result"]["taskId"]
+        .as_str()
+        .expect("taskId")
+        .to_string();
 
     // Past the TTL, the sweep settles the task failed with the
     // expiry named — a typed state, not a hang.
