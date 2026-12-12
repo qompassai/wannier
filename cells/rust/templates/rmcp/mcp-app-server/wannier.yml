@@ -11,6 +11,7 @@ _spine:
     - CHANGELOG.md
     - server.json
     - manifest.json
+    - .mcp.json
     - flake.nix
     - .gitignore
     - rust-toolchain

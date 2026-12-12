@@ -17,6 +17,13 @@ assembled from proven parts:
   and `.well-known/agent-card.json` whose invocation is the /opt
   path of record (`/opt/<name>/bin/<bin>`) — the audit's S1
   defect class designed out.
+- **Client wiring (§8)** — a root `.mcp.json` in the spine:
+  the rendered repo names its own server in the shared
+  `mcpServers` shape, its invocation identical to the agent
+  card's, so a fresh clone self-describes the server its own
+  development uses. Self-only by convention — other fleet
+  servers join a repo's file only where its development
+  genuinely uses them, never by default.
 - **Account parameterisation** — one `account` question
   (qompassai | ntranch) drives the copyright holder (Qompass AI
   | Nice Thoughts Ranch), registry name, provider, and

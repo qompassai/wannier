@@ -127,6 +127,11 @@ plain tool server, use `mcp-server`.
   bytes for every client.
 - **(h) The gate:** `tests/apps.rs`, the two-session protocol
   proof (below).
+- **(i) Client wiring (§8):** the payload carries a root
+  `.mcp.json` (spine-required) naming the rendered repo's own
+  server in the shared `mcpServers` shape, its invocation
+  identical to the agent card's — a fresh clone self-describes
+  its server. Self-only by convention.
 
 ## Template flake
 
