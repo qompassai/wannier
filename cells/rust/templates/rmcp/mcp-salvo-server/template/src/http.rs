@@ -49,9 +49,9 @@ use salvo::cors::Cors;
 use salvo::prelude::*;
 use salvo::size_limiter::max_size;
 
+use crate::Config;
 use crate::server::AppServer;
 use crate::tasks::TaskPolicy;
-use crate::Config;
 
 /// The default bind for the HTTP face: loopback only. A
 /// deployment that wants a wider bind names it with `--bind`;
@@ -128,7 +128,12 @@ async fn index() -> &'static str {
 /// Assemble the face's router: the card route, the index, and
 /// the MCP route with its hoop chain. `auth_token` is the bearer
 /// gate's expected token (`None` = open gate, see module docs).
-pub fn router(cfg: Config, policy: TaskPolicy, card_json: String, auth_token: Option<String>) -> Router {
+pub fn router(
+    cfg: Config,
+    policy: TaskPolicy,
+    card_json: String,
+    auth_token: Option<String>,
+) -> Router {
     let task_manager = TaskManager::new();
     let service = StreamableHttpService::new(
         move || {
@@ -148,7 +153,9 @@ pub fn router(cfg: Config, policy: TaskPolicy, card_json: String, auth_token: Op
         .push(
             Router::with_path(MCP_PATH)
                 .hoop(Cors::new().into_handler())
-                .hoop(BearerGate { expected: auth_token })
+                .hoop(BearerGate {
+                    expected: auth_token,
+                })
                 .hoop(max_size(MAX_REQUEST_BYTES))
                 .goal(mcp),
         )
