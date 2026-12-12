@@ -263,7 +263,9 @@ fn dashboard_data_carries_structured_content_matching_its_text() {
             "_meta": meta(caps.clone()),
         }),
     );
-    let result = frame.get("result").unwrap_or_else(|| panic!("no result: {frame}"));
+    let result = frame
+        .get("result")
+        .unwrap_or_else(|| panic!("no result: {frame}"));
     let structured = result
         .get("structuredContent")
         .expect("structuredContent present");
