@@ -360,7 +360,9 @@ impl ServerHandler for AppServer {
         request: GetTaskParams,
         _context: RequestContext<RoleServer>,
     ) -> Result<GetTaskResult, ErrorData> {
-        Ok(GetTaskResult::new(self.task_manager.get_task(&request.task_id)?))
+        Ok(GetTaskResult::new(
+            self.task_manager.get_task(&request.task_id)?,
+        ))
     }
 
     /// SEP-2663 `tasks/update`: deliver the client's
