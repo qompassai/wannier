@@ -133,13 +133,13 @@ pub fn router(cfg: Config, policy: TaskPolicy, card_json: String, auth_token: Op
         Arc::new(LocalSessionManager::default()),
         StreamableHttpServerConfig::default(),
     );
-    let mcp = TowerServiceCompat::<ReqBody, _, _, _>::compat(service);
+    let mcp = TowerServiceCompat::<salvo::http::ReqBody, _, _, _>::compat(service);
     Router::new()
         .get(index)
         .push(Router::with_path(CARD_PATH).get(AgentCard { body: card_json }))
         .push(
             Router::with_path(MCP_PATH)
-                .hoop(Cors::new())
+                .hoop(Cors::new().into_handler())
                 .hoop(BearerGate { expected: auth_token })
                 .hoop(max_size(MAX_REQUEST_BYTES))
                 .goal(mcp),
