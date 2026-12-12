@@ -31,8 +31,7 @@ use {{ project_name | replace('-', '_') }}::http::{DEFAULT_BIND, router};
 use {{ project_name | replace('-', '_') }}::tasks::TaskPolicy;
 use {{ project_name | replace('-', '_') }}::{Config, data_text};
 
-const USAGE: &str =
-    "usage: {{ project_name }} [--bind <addr>] [--data <file.json>] [--card <agent-card.json>] [--tasks-fixture] [serve | data]";
+const USAGE: &str = "usage: {{ project_name }} [--bind <addr>] [--data <file.json>] [--card <agent-card.json>] [--tasks-fixture] [serve | data]";
 
 /// The parsed command line: one struct, named fields, no
 /// positional guessing past the subcommand word.
@@ -70,7 +69,9 @@ fn parse_args(argv: &[String]) -> Result<Args, String> {
             "--tasks-fixture" => args.tasks_fixture = true,
             other => {
                 if args.command.is_some() {
-                    return Err(format!("{{ project_name }}: unexpected argument `{other}`"));
+                    return Err(format!(
+                        "{{ project_name }}: unexpected argument `{other}`"
+                    ));
                 }
                 args.command = Some(other.to_string());
             }
@@ -125,7 +126,9 @@ fn serve(args: Args) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let auth_token = std::env::var("MCP_AUTH_TOKEN").ok().filter(|v| !v.is_empty());
+    let auth_token = std::env::var("MCP_AUTH_TOKEN")
+        .ok()
+        .filter(|v| !v.is_empty());
     let policy = if args.tasks_fixture {
         TaskPolicy::fixture()
     } else {

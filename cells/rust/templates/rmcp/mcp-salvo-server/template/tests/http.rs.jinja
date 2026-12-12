@@ -207,7 +207,6 @@ async fn discover(http: &reqwest::Client, server: &Server, caps: &Value) -> Valu
     frame["result"].clone()
 }
 
-
 /// Discover and keep the session: when the transport issues
 /// a session id (the `Mcp-Session-Id` response header), a real
 /// client echoes it on later requests, and session-bound
@@ -299,7 +298,10 @@ async fn poll_terminal(
         if matches!(status, "completed" | "cancelled" | "failed") {
             return frame;
         }
-        assert!(Instant::now() < deadline, "task {task_id} never settled: {frame}");
+        assert!(
+            Instant::now() < deadline,
+            "task {task_id} never settled: {frame}"
+        );
         tokio::time::sleep(POLL_EVERY).await;
     }
 }
@@ -372,7 +374,11 @@ async fn tools_list_carries_annotations_and_output_schema() {
     assert_eq!(annotations["idempotentHint"], json!(true));
     assert_eq!(annotations["openWorldHint"], json!(false));
     let schema = &tool["outputSchema"];
-    assert_eq!(schema["required"], json!(["title", "items"]), "schema: {tool}");
+    assert_eq!(
+        schema["required"],
+        json!(["title", "items"]),
+        "schema: {tool}"
+    );
 }
 
 #[tokio::test]
@@ -396,12 +402,19 @@ async fn dashboard_data_text_and_structured_content_agree() {
         let result = &frame["result"];
         let text = result["content"][0]["text"].as_str().expect("text content");
         let structured = result["structuredContent"].clone();
-        assert_ne!(structured, Value::Null, "structuredContent present: {frame}");
+        assert_ne!(
+            structured,
+            Value::Null,
+            "structuredContent present: {frame}"
+        );
         let parsed: Value = serde_json::from_str(text).expect("text is the document");
         assert_eq!(parsed, structured, "text and structured forms agree");
         texts.push(text.to_string());
     }
-    assert_eq!(texts[0], texts[1], "byte-identical with/without the Apps extension");
+    assert_eq!(
+        texts[0], texts[1],
+        "byte-identical with/without the Apps extension"
+    );
 }
 
 #[tokio::test]
@@ -450,14 +463,26 @@ async fn tasks_round_trip_over_http() {
     let session = session.as_deref();
 
     // Create → working → completed, result inlined.
-    let frame = call_fixture(&http, &server, 2, &caps, json!({"input": "abc", "work_ms": 50}), session).await;
+    let frame = call_fixture(
+        &http,
+        &server,
+        2,
+        &caps,
+        json!({"input": "abc", "work_ms": 50}),
+        session,
+    )
+    .await;
     let result = &frame["result"];
     assert_eq!(result["resultType"], json!("task"), "create: {frame}");
     let task_id = result["taskId"].as_str().expect("taskId").to_string();
     assert!(is_uuid_shape(&task_id), "unguessable id: {task_id}");
     assert_eq!(result["status"], json!("working"));
     let frame = poll_terminal(&http, &server, &caps, &task_id, session).await;
-    assert_eq!(frame["result"]["status"], json!("completed"), "get: {frame}");
+    assert_eq!(
+        frame["result"]["status"],
+        json!("completed"),
+        "get: {frame}"
+    );
     assert_eq!(
         frame["result"]["result"]["content"][0]["text"],
         json!("done:abc"),
@@ -474,7 +499,10 @@ async fn tasks_round_trip_over_http() {
         session,
     )
     .await;
-    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let task_id = frame["result"]["taskId"]
+        .as_str()
+        .expect("taskId")
+        .to_string();
     let deadline = Instant::now() + POLL_BUDGET;
     loop {
         let frame = get_task(&http, &server, 4, &caps, &task_id, session).await;
@@ -498,7 +526,11 @@ async fn tasks_round_trip_over_http() {
         session,
     )
     .await;
-    assert_eq!(frame["result"]["resultType"], json!("complete"), "update ack: {frame}");
+    assert_eq!(
+        frame["result"]["resultType"],
+        json!("complete"),
+        "update ack: {frame}"
+    );
     let frame = poll_terminal(&http, &server, &caps, &task_id, session).await;
     assert_eq!(frame["result"]["status"], json!("completed"));
 
@@ -512,7 +544,10 @@ async fn tasks_round_trip_over_http() {
         session,
     )
     .await;
-    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let task_id = frame["result"]["taskId"]
+        .as_str()
+        .expect("taskId")
+        .to_string();
     let frame = rpc(
         &http,
         &server,
@@ -523,9 +558,17 @@ async fn tasks_round_trip_over_http() {
         session,
     )
     .await;
-    assert_eq!(frame["result"]["resultType"], json!("complete"), "cancel ack: {frame}");
+    assert_eq!(
+        frame["result"]["resultType"],
+        json!("complete"),
+        "cancel ack: {frame}"
+    );
     let frame = poll_terminal(&http, &server, &caps, &task_id, session).await;
-    assert_eq!(frame["result"]["status"], json!("cancelled"), "get: {frame}");
+    assert_eq!(
+        frame["result"]["status"],
+        json!("cancelled"),
+        "get: {frame}"
+    );
 }
 
 #[tokio::test]
@@ -582,7 +625,11 @@ async fn legacy_initialize_is_refused() {
         .expect("legacy send");
     let body = response.text().await.expect("legacy body");
     let frame = extract_frame(&body, 9);
-    assert_eq!(frame["error"]["code"], json!(-32022), "era refusal: {frame}");
+    assert_eq!(
+        frame["error"]["code"],
+        json!(-32022),
+        "era refusal: {frame}"
+    );
 }
 
 #[tokio::test]
@@ -605,7 +652,11 @@ async fn request_headers_are_enforced() {
         .expect("send");
     let body = response.text().await.expect("body");
     let frame = extract_frame(&body, 1);
-    assert_eq!(frame["error"]["code"], json!(-32020), "missing Mcp-Method: {frame}");
+    assert_eq!(
+        frame["error"]["code"],
+        json!(-32020),
+        "missing Mcp-Method: {frame}"
+    );
 
     // tools/call without Mcp-Name.
     let frame = json!({
@@ -624,7 +675,11 @@ async fn request_headers_are_enforced() {
         .expect("send");
     let body = response.text().await.expect("body");
     let frame = extract_frame(&body, 2);
-    assert_eq!(frame["error"]["code"], json!(-32020), "missing Mcp-Name: {frame}");
+    assert_eq!(
+        frame["error"]["code"],
+        json!(-32020),
+        "missing Mcp-Name: {frame}"
+    );
 
     // A legacy era in the version header.
     let frame = json!({"jsonrpc": "2.0", "id": 3, "method": "server/discover", "params": params});
@@ -660,9 +715,21 @@ async fn tasks_refusals_are_typed() {
     // synchronous result — same bytes, no handle.
     let plain = no_capabilities();
     discover(&http, &server, &plain).await;
-    let frame = call_fixture(&http, &server, 3, &plain, json!({"input": "abc", "work_ms": 10}), None).await;
+    let frame = call_fixture(
+        &http,
+        &server,
+        3,
+        &plain,
+        json!({"input": "abc", "work_ms": 10}),
+        None,
+    )
+    .await;
     let result = &frame["result"];
-    assert_eq!(result["content"][0]["text"], json!("done:abc"), "sync shape: {frame}");
+    assert_eq!(
+        result["content"][0]["text"],
+        json!("done:abc"),
+        "sync shape: {frame}"
+    );
     assert!(result.get("taskId").is_none(), "no handle: {frame}");
 
     // A required call from a non-declaring client: -32021.
@@ -675,7 +742,11 @@ async fn tasks_refusals_are_typed() {
         None,
     )
     .await;
-    assert_eq!(frame["error"]["code"], json!(-32021), "required refusal: {frame}");
+    assert_eq!(
+        frame["error"]["code"],
+        json!(-32021),
+        "required refusal: {frame}"
+    );
 }
 
 #[tokio::test]
@@ -691,7 +762,10 @@ async fn cors_is_denied_by_default() {
         .await
         .expect("preflight");
     assert!(
-        response.headers().get("access-control-allow-origin").is_none(),
+        response
+            .headers()
+            .get("access-control-allow-origin")
+            .is_none(),
         "no origin is allowed by default: {:?}",
         response.headers()
     );
@@ -702,7 +776,10 @@ async fn cors_is_denied_by_default() {
         .await
         .expect("get with origin");
     assert!(
-        response.headers().get("access-control-allow-origin").is_none(),
+        response
+            .headers()
+            .get("access-control-allow-origin")
+            .is_none(),
         "no CORS headers on ordinary responses either"
     );
 }

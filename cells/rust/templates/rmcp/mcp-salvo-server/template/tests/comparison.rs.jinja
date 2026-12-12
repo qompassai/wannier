@@ -15,8 +15,8 @@
 //! - **Apps:** a session that withholds the Apps extension and
 //!   gets the workload done with `tools/call` alone, vs a
 //!   session that negotiates `io.modelcontextprotocol/ui` and
-//!   takes the App path (`resources/list` + `resources/read`
-//!   + `tools/call`). Record: `comparison-record.md` (override
+//!   takes the App path (`resources/list`, `resources/read`,
+//!   and `tools/call`). Record: `comparison-record.md` (override
 //!   with `COMPARISON_RECORD`).
 //! - **Tasks:** the fixture workload (`fixture_work`, under
 //!   the proof-only `--tasks-fixture` policy) executed
@@ -150,9 +150,7 @@ impl Session {
     }
 
     async fn discover(&mut self) {
-        let frame = self
-            .rpc("server/discover", json!({}), None)
-            .await;
+        let frame = self.rpc("server/discover", json!({}), None).await;
         assert!(frame.get("result").is_some(), "discover failed: {frame}");
     }
 }
@@ -218,7 +216,11 @@ async fn apps_two_shape_comparison() {
         let frame = app.rpc("resources/list", json!({}), None).await;
         assert_eq!(frame["result"]["resources"][0]["uri"], json!(DASHBOARD_URI));
         let frame = app
-            .rpc("resources/read", json!({"uri": DASHBOARD_URI}), Some(DASHBOARD_URI))
+            .rpc(
+                "resources/read",
+                json!({"uri": DASHBOARD_URI}),
+                Some(DASHBOARD_URI),
+            )
             .await;
         assert!(
             frame["result"]["contents"][0]["text"]
@@ -258,8 +260,11 @@ async fn apps_two_shape_comparison() {
         app_elapsed,
         app.round_trips - plain.round_trips,
     );
-    std::fs::write(record_path("COMPARISON_RECORD", "comparison-record.md"), &record)
-        .expect("write record");
+    std::fs::write(
+        record_path("COMPARISON_RECORD", "comparison-record.md"),
+        &record,
+    )
+    .expect("write record");
     println!("{record}");
 }
 
@@ -274,28 +279,44 @@ async fn tasks_two_shape_comparison() {
     sync_session.discover().await;
     let sync_start = Instant::now();
     let frame = sync_session
-        .rpc("tools/call", json!({"name": FIXTURE_TOOL, "arguments": arguments}), Some(FIXTURE_TOOL))
+        .rpc(
+            "tools/call",
+            json!({"name": FIXTURE_TOOL, "arguments": arguments}),
+            Some(FIXTURE_TOOL),
+        )
         .await;
     let sync_elapsed = sync_start.elapsed();
     let sync_text = frame["result"]["content"][0]["text"].clone();
     assert_eq!(sync_text, json!("done:compare"));
 
     // Task shape: a declaring client; create + poll to terminal.
-    let mut task_session = Session::new(
-        server.port,
-        json!({"extensions": {TASKS_EXT_ID: {}}}),
-    );
+    let mut task_session = Session::new(server.port, json!({"extensions": {TASKS_EXT_ID: {}}}));
     task_session.discover().await;
     let task_start = Instant::now();
     let frame = task_session
-        .rpc("tools/call", json!({"name": FIXTURE_TOOL, "arguments": arguments}), Some(FIXTURE_TOOL))
+        .rpc(
+            "tools/call",
+            json!({"name": FIXTURE_TOOL, "arguments": arguments}),
+            Some(FIXTURE_TOOL),
+        )
         .await;
-    assert_eq!(frame["result"]["resultType"], json!("task"), "create: {frame}");
-    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    assert_eq!(
+        frame["result"]["resultType"],
+        json!("task"),
+        "create: {frame}"
+    );
+    let task_id = frame["result"]["taskId"]
+        .as_str()
+        .expect("taskId")
+        .to_string();
     let deadline = Instant::now() + TIMEOUT;
     let task_text = loop {
         let frame = task_session
-            .rpc("tasks/get", json!({"taskId": task_id}), Some(task_id.as_str()))
+            .rpc(
+                "tasks/get",
+                json!({"taskId": task_id}),
+                Some(task_id.as_str()),
+            )
             .await;
         if frame["result"]["status"].as_str() == Some("completed") {
             break frame["result"]["result"]["content"][0]["text"].clone();
@@ -305,7 +326,10 @@ async fn tasks_two_shape_comparison() {
     };
     let task_elapsed = task_start.elapsed();
 
-    assert_eq!(sync_text, task_text, "a task changes lifecycle, never payload");
+    assert_eq!(
+        sync_text, task_text,
+        "a task changes lifecycle, never payload"
+    );
     let record = format!(
         "# Tasks comparison record (HTTP face)\n\n\
          Workload: fixture_work(work_ms=300) over streamable HTTP.\n\n\
