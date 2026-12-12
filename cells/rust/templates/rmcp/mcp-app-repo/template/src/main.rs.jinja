@@ -9,10 +9,16 @@
 //! - `{{ project_name }} data`: print the data document as JSON
 //!   text — exactly what the `dashboard_data` tool returns.
 //!
+//! `--tasks-fixture` is a proof surface, never a deployment
+//! mode: it serves with the fixture task policy (the modelled
+//! `fixture_work` tool, task-augmented) so the SEP-2663 wire
+//! flow can be proven end-to-end by `tests/tasks.rs`. The
+//! shipped policy augments no tool.
+//!
 //! Stdout carries protocol frames in serve mode and nothing
 //! else; diagnostics go to stderr.
 //!
-//! Usage: `{{ project_name }} [--data <file.json>] [serve | data]`
+//! Usage: `{{ project_name }} [--data <file.json>] [--tasks-fixture] [serve | data]`
 
 #![forbid(unsafe_code)]
 
@@ -25,6 +31,7 @@ use tokio::sync::Mutex;
 
 use {{ project_name | replace('-', '_') }}::guard;
 use {{ project_name | replace('-', '_') }}::server::AppServer;
+use {{ project_name | replace('-', '_') }}::tasks::TaskPolicy;
 use {{ project_name | replace('-', '_') }}::{Config, data_text};
 
 const DUPLEX_BUFFER_BYTES: usize = 1024 * 1024;
@@ -32,6 +39,7 @@ const DUPLEX_BUFFER_BYTES: usize = 1024 * 1024;
 fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let mut cfg = Config::default();
+    let mut tasks_fixture = false;
     let mut rest: Vec<String> = Vec::new();
     let mut i = 0;
     while i < argv.len() {
@@ -44,12 +52,13 @@ fn main() -> ExitCode {
                 };
                 cfg.data_path = Some(v.into());
             }
+            "--tasks-fixture" => tasks_fixture = true,
             other => rest.push(other.to_string()),
         }
         i += 1;
     }
     match rest.first().map(String::as_str) {
-        None | Some("serve") => serve(cfg),
+        None | Some("serve") => serve(cfg, tasks_fixture),
         Some("data") => match data_text(&cfg) {
             Ok(text) => {
                 println!("{text}");
@@ -62,13 +71,15 @@ fn main() -> ExitCode {
         },
         Some(other) => {
             eprintln!("{{ project_name }}: unknown command `{other}`");
-            eprintln!("usage: {{ project_name }} [--data <file.json>] [serve | data]");
+            eprintln!(
+                "usage: {{ project_name }} [--data <file.json>] [--tasks-fixture] [serve | data]"
+            );
             ExitCode::from(2)
         }
     }
 }
 
-fn serve(cfg: Config) -> ExitCode {
+fn serve(cfg: Config, tasks_fixture: bool) -> ExitCode {
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -80,7 +91,7 @@ fn serve(cfg: Config) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match runtime.block_on(run(cfg)) {
+    match runtime.block_on(run(cfg, tasks_fixture)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{{ project_name }}: serve loop ended: {e}");
@@ -89,14 +100,18 @@ fn serve(cfg: Config) -> ExitCode {
     }
 }
 
-async fn run(cfg: Config) -> std::io::Result<()> {
+async fn run(cfg: Config, tasks_fixture: bool) -> std::io::Result<()> {
     let (client_side, server_side) = tokio::io::duplex(DUPLEX_BUFFER_BYTES);
     let (server_read, server_write) = tokio::io::split(server_side);
     let (client_read, client_write) = tokio::io::split(client_side);
     let stdout: guard::SharedStdout = Arc::new(Mutex::new(tokio::io::stdout()));
 
     let ordering = guard::Ordering::new();
-    let handler = AppServer::new(cfg);
+    let handler = if tasks_fixture {
+        AppServer::with_policy(cfg, TaskPolicy::fixture())
+    } else {
+        AppServer::new(cfg)
+    };
     let serve = tokio::spawn(async move {
         let transport = AsyncRwTransport::new_server(server_read, server_write);
         match handler.serve(transport).await {

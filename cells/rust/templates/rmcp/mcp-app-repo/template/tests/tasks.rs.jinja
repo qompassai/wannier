@@ -1,0 +1,417 @@
+//! The MCP Tasks template's protocol proof (SEP-2663) — the
+//! template's gate test for the wired Tasks surface.
+//!
+//! A scripted client drives the real binary (spawned with
+//! `--tasks-fixture`, the proof-only policy that task-augments
+//! the modelled `fixture_work` tool) over stdio through two
+//! sessions:
+//! - Session A declares `io.modelcontextprotocol/tasks` in its
+//!   per-request client capabilities: discover must advertise
+//!   the extension back, a fixture call must return a
+//!   `CreateTaskResult` with an unguessable (UUID) task id, the
+//!   lifecycle must walk `working` → `completed` through
+//!   `tasks/get` with the result inlined, an approval hold must
+//!   surface as `input_required` and complete via
+//!   `tasks/update`, and a held task must settle `cancelled`
+//!   via `tasks/cancel`.
+//! - Session B withholds the extension: the same call must
+//!   return the plain synchronous result — byte-identical text,
+//!   no task handle (the structural degradation rule).
+//!
+//! Adversarial half: `tasks/get` from a non-declaring client is
+//! refused `-32021` by the SDK's capability gate; an unknown
+//! task id is a typed `-32602`; a `required` call from a
+//! non-declaring client draws `-32021` with
+//! `data.requiredCapabilities`; a taskId-less `tasks/get` is
+//! refused at the era guard with `-32602`; and a task held past
+//! its TTL settles `failed` (TTL elapsed) and is then evicted,
+//! after which `tasks/get` is a typed `-32602` refusal — never
+//! a hang or a leak.
+//!
+//! Conformance mapping (SEP-2663's ten dedicated scenarios,
+//! `not_scored` under SEP-1730; the estate proof substitutes,
+//! per the Tasks skill §5): `tasks-lifecycle`,
+//! `tasks-capability-negotiation`, `tasks-wire-fields`,
+//! `tasks-dispatch-and-envelope` — covered by sessions A/B;
+//! `tasks-mrtr-input` and `tasks-mrtr-composition` — the
+//! approval round-trip; `tasks-required-task-error` — the
+//! `-32021` legs; `tasks-request-state-removal` — the TTL leg.
+//! NOT covered, by design: `tasks-status-notifications` (the
+//! notifications channel is optional in this estate; polling
+//! is the contract) and `tasks-request-headers` (HTTP routing
+//! headers — no HTTP transport exists here; the clause binds
+//! the first HTTP-serving lane, which must name it in its
+//! record). The official conformance harness speaks HTTP to a
+//! URL endpoint; this server is stdio-only, so the scenarios
+//! are folded in as a scripted stdio proof rather than by
+//! running the harness — a named limitation, not a silent
+//! substitution.
+
+use std::io::{BufRead, BufReader, Write};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+
+use {{ project_name | replace('-', '_') }}::tasks::{APPROVE_KEY, EXT_ID, FIXTURE_TOOL, POLL_MS, TTL_MS};
+
+const TIMEOUT: Duration = Duration::from_secs(60);
+const POLL_EVERY: Duration = Duration::from_millis(150);
+const POLL_BUDGET: Duration = Duration::from_secs(30);
+
+struct Session {
+    stdin: std::process::ChildStdin,
+    lines: mpsc::Receiver<String>,
+    next_id: i64,
+    _child: Child,
+}
+
+fn spawn_fixture_server() -> Session {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"))
+        .arg("--tasks-fixture")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn server");
+    let stdin = child.stdin.take().expect("stdin");
+    let stdout = child.stdout.take().expect("stdout");
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        let mut line = String::new();
+        loop {
+            line.clear();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    if tx.send(line.clone()).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+    Session {
+        stdin,
+        lines: rx,
+        next_id: 0,
+        _child: child,
+    }
+}
+
+fn meta(client_capabilities: Value) -> Value {
+    json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": client_capabilities,
+    })
+}
+
+fn tasks_capabilities() -> Value {
+    json!({"extensions": {EXT_ID: {}}})
+}
+
+fn no_capabilities() -> Value {
+    json!({})
+}
+
+impl Session {
+    fn rpc(&mut self, method: &str, params: Value) -> Value {
+        self.next_id += 1;
+        let id = self.next_id;
+        let frame = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        let mut line = serde_json::to_string(&frame).unwrap();
+        line.push('\n');
+        self.stdin.write_all(line.as_bytes()).unwrap();
+        self.stdin.flush().unwrap();
+        loop {
+            let line = self
+                .lines
+                .recv_timeout(TIMEOUT)
+                .unwrap_or_else(|_| panic!("no response to {method} within {TIMEOUT:?}"));
+            let frame: Value = serde_json::from_str(&line).expect("response is JSON");
+            if frame.get("id").and_then(Value::as_i64) == Some(id) {
+                return frame;
+            }
+        }
+    }
+
+    fn discover(&mut self, client_capabilities: Value) -> Value {
+        let frame = self.rpc(
+            "server/discover",
+            json!({"_meta": meta(client_capabilities)}),
+        );
+        assert!(frame.get("result").is_some(), "discover failed: {frame}");
+        frame["result"].clone()
+    }
+
+    fn call_fixture(&mut self, caps: &Value, arguments: Value) -> Value {
+        self.rpc(
+            "tools/call",
+            json!({"name": FIXTURE_TOOL, "arguments": arguments, "_meta": meta(caps.clone())}),
+        )
+    }
+
+    fn get_task(&mut self, caps: &Value, task_id: &str) -> Value {
+        self.rpc(
+            "tasks/get",
+            json!({"taskId": task_id, "_meta": meta(caps.clone())}),
+        )
+    }
+
+    /// Poll `tasks/get` until `done` accepts the result frame,
+    /// or the budget expires.
+    fn poll_until(&mut self, caps: &Value, task_id: &str, done: impl Fn(&Value) -> bool) -> Value {
+        let started = Instant::now();
+        loop {
+            let frame = self.get_task(caps, task_id);
+            if done(&frame) || started.elapsed() > POLL_BUDGET {
+                return frame;
+            }
+            std::thread::sleep(POLL_EVERY);
+        }
+    }
+
+    fn poll_terminal(&mut self, caps: &Value, task_id: &str) -> Value {
+        self.poll_until(caps, task_id, |frame| {
+            matches!(
+                frame["result"]["status"].as_str(),
+                Some("completed" | "failed" | "cancelled")
+            )
+        })
+    }
+}
+
+fn is_uuid_shape(id: &str) -> bool {
+    id.len() == 36
+        && id.chars().filter(|c| *c == '-').count() == 4
+        && id
+            .chars()
+            .all(|c| c.is_ascii_hexdigit() || c == '-')
+}
+
+#[test]
+fn negotiated_session_walks_the_full_lifecycle() {
+    let mut session = spawn_fixture_server();
+    let caps = tasks_capabilities();
+
+    // Advertisement: discover returns the extension, settings {}.
+    let info = session.discover(caps.clone());
+    assert_eq!(
+        info["capabilities"]["extensions"][EXT_ID],
+        json!({}),
+        "tasks advertisement missing: {info}"
+    );
+
+    // The fixture tool is listed under the fixture policy.
+    let frame = session.rpc("tools/list", json!({"_meta": meta(caps.clone())}));
+    let names: Vec<&str> = frame["result"]["tools"]
+        .as_array()
+        .expect("tools array")
+        .iter()
+        .filter_map(|t| t["name"].as_str())
+        .collect();
+    assert!(names.contains(&FIXTURE_TOOL), "tools: {names:?}");
+    assert!(names.contains(&"dashboard_data"), "tools: {names:?}");
+
+    // Creation: a task handle, unguessable id, estate TTL/poll.
+    let frame = session.call_fixture(&caps, json!({"input": "alpha", "work_ms": 400}));
+    let result = frame.get("result").unwrap_or_else(|| panic!("call failed: {frame}"));
+    assert_eq!(result["resultType"], json!("task"), "create: {frame}");
+    let task_id = result["taskId"].as_str().expect("taskId");
+    assert!(is_uuid_shape(task_id), "task id not unguessable-shaped: {task_id}");
+    assert_eq!(result["status"], json!("working"));
+    assert_eq!(result["ttlMs"], json!(TTL_MS));
+    assert_eq!(result["pollIntervalMs"], json!(POLL_MS));
+
+    // Lifecycle: poll to the terminal state; the result inlines.
+    let frame = session.poll_terminal(&caps, task_id);
+    let result = &frame["result"];
+    assert_eq!(result["resultType"], json!("complete"), "get: {frame}");
+    assert_eq!(result["status"], json!("completed"), "get: {frame}");
+    assert_eq!(
+        result["result"]["content"][0]["text"],
+        json!("done:alpha"),
+        "inlined result: {frame}"
+    );
+}
+
+#[test]
+fn input_required_round_trip_completes_via_update() {
+    let mut session = spawn_fixture_server();
+    let caps = tasks_capabilities();
+    session.discover(caps.clone());
+
+    let frame = session.call_fixture(&caps, json!({"input": "beta", "hold": true, "work_ms": 100}));
+    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+
+    // The hold surfaces as input_required with the elicitation.
+    let frame = session.poll_until(&caps, &task_id, |frame| {
+        frame["result"]["status"].as_str() == Some("input_required")
+    });
+    let requests = &frame["result"]["inputRequests"];
+    assert_eq!(
+        requests[APPROVE_KEY]["method"],
+        json!("elicitation/create"),
+        "input requests: {frame}"
+    );
+
+    // Answer it: the ack is an empty resultType-complete result.
+    let frame = session.rpc(
+        "tasks/update",
+        json!({
+            "taskId": task_id,
+            "inputResponses": {APPROVE_KEY: {"action": "accept", "content": {"approved": true}}},
+            "_meta": meta(caps.clone()),
+        }),
+    );
+    assert_eq!(
+        frame["result"]["resultType"],
+        json!("complete"),
+        "update ack: {frame}"
+    );
+
+    let frame = session.poll_terminal(&caps, &task_id);
+    assert_eq!(frame["result"]["status"], json!("completed"), "get: {frame}");
+    assert_eq!(
+        frame["result"]["result"]["content"][0]["text"],
+        json!("done:beta")
+    );
+}
+
+#[test]
+fn cancel_settles_a_held_task_cancelled() {
+    let mut session = spawn_fixture_server();
+    let caps = tasks_capabilities();
+    session.discover(caps.clone());
+
+    let frame = session.call_fixture(&caps, json!({"input": "gamma", "hold": true}));
+    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    session.poll_until(&caps, &task_id, |frame| {
+        frame["result"]["status"].as_str() == Some("input_required")
+    });
+
+    let frame = session.rpc(
+        "tasks/cancel",
+        json!({"taskId": task_id, "_meta": meta(caps.clone())}),
+    );
+    assert_eq!(
+        frame["result"]["resultType"],
+        json!("complete"),
+        "cancel ack: {frame}"
+    );
+
+    let frame = session.poll_terminal(&caps, &task_id);
+    assert_eq!(frame["result"]["status"], json!("cancelled"), "get: {frame}");
+}
+
+#[test]
+fn unnegotiated_session_degrades_to_sync_bytes() {
+    // Task shape first, for the same input.
+    let mut tasked = spawn_fixture_server();
+    let caps = tasks_capabilities();
+    tasked.discover(caps.clone());
+    let frame = tasked.call_fixture(&caps, json!({"input": "delta", "work_ms": 100}));
+    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+    let frame = tasked.poll_terminal(&caps, &task_id);
+    let task_text = frame["result"]["result"]["content"][0]["text"]
+        .as_str()
+        .expect("task result text")
+        .to_string();
+
+    // Withholding session: the plain result, no handle.
+    let mut plain = spawn_fixture_server();
+    let none = no_capabilities();
+    plain.discover(none.clone());
+    let frame = plain.call_fixture(&none, json!({"input": "delta", "work_ms": 100}));
+    let result = frame.get("result").unwrap_or_else(|| panic!("call failed: {frame}"));
+    assert_ne!(
+        result["resultType"],
+        json!("task"),
+        "sync shape leaked a handle: {frame}"
+    );
+    assert!(result.get("taskId").is_none(), "sync shape: {frame}");
+    let sync_text = result["content"][0]["text"].as_str().expect("sync text");
+    assert_eq!(sync_text, task_text, "the two shapes must agree on the result");
+    assert_eq!(sync_text, "done:delta");
+}
+
+#[test]
+fn adversarial_refusals_are_typed() {
+    let mut session = spawn_fixture_server();
+    let caps = tasks_capabilities();
+    let none = no_capabilities();
+    session.discover(caps.clone());
+
+    // tasks/get from a client that did not declare: -32021 at
+    // the SDK's capability gate.
+    let frame = session.get_task(&none, "9c1b2f3e-0000-4000-8000-000000000000");
+    assert_eq!(frame["error"]["code"], json!(-32021), "gate: {frame}");
+
+    // Unknown task id from a declaring client: typed -32602.
+    let frame = session.get_task(&caps, "00000000-0000-4000-8000-000000000000");
+    assert_eq!(frame["error"]["code"], json!(-32602), "unknown: {frame}");
+
+    // A required call from a non-declaring client: -32021 with
+    // the required capabilities named in data.
+    let frame = session.call_fixture(&none, json!({"input": "x", "required": true}));
+    assert_eq!(frame["error"]["code"], json!(-32021), "required: {frame}");
+    assert!(
+        frame["error"]["data"]["requiredCapabilities"].is_object(),
+        "required capabilities named: {frame}"
+    );
+
+    // A taskId-less tasks/get: refused at the era guard -32602.
+    let frame = session.rpc("tasks/get", json!({"_meta": meta(caps.clone())}));
+    assert_eq!(frame["error"]["code"], json!(-32602), "guard: {frame}");
+    assert!(
+        frame["error"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("taskId"),
+        "guard message names the missing taskId: {frame}"
+    );
+}
+
+#[test]
+fn a_task_held_past_its_ttl_fails_then_is_evicted() {
+    let mut session = spawn_fixture_server();
+    let caps = tasks_capabilities();
+    session.discover(caps.clone());
+
+    let frame = session.call_fixture(
+        &caps,
+        json!({"input": "eps", "hold": true, "ttl_ms": 1200}),
+    );
+    let task_id = frame["result"]["taskId"].as_str().expect("taskId").to_string();
+
+    // Past the TTL, the sweep settles the task failed with the
+    // expiry named — a typed state, not a hang.
+    let frame = session.poll_until(&caps, &task_id, |frame| {
+        frame["result"]["status"].as_str() == Some("failed")
+    });
+    assert_eq!(frame["result"]["status"], json!("failed"), "ttl: {frame}");
+    assert!(
+        frame["result"]["error"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("expired"),
+        "expiry named: {frame}"
+    );
+
+    // After the retention window the entry is evicted: the same
+    // poll becomes a typed -32602 refusal.
+    let started = Instant::now();
+    loop {
+        let frame = session.get_task(&caps, &task_id);
+        if frame["error"]["code"] == json!(-32602) {
+            break;
+        }
+        assert!(
+            started.elapsed() <= Duration::from_secs(30),
+            "task never evicted: {frame}"
+        );
+        std::thread::sleep(POLL_EVERY);
+    }
+}

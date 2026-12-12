@@ -1,227 +1,211 @@
-//! MCP Tasks core (`io.modelcontextprotocol/tasks`, Beta ->
-//! Core): durable task handles over long-running tool work.
+//! MCP Tasks (`io.modelcontextprotocol/tasks`, SEP-2663): the
+//! wired async face of this server.
 //!
-//! Carried from the wannier task-server cell (estate code,
-//! re-derived from ext-tasks @ 09781e8, Apache-2.0; no upstream
-//! code copied). It ships UNWIRED on purpose: no tool in this
-//! template is task-augmented and the extension is not
-//! advertised. Adoption is per-tool, only where a tool's runtime
-//! is genuinely long or approval-gated, and only where a
-//! recorded comparison favours it (AGENTS.md, Tasks law). A
-//! subsecond tool given a task handle is pure overhead.
+//! The mechanism is WIRED and advertised: the handler advertises
+//! the extension, the era guard forwards `tasks/get`,
+//! `tasks/update`, and `tasks/cancel`, and the lifecycle runs on
+//! rmcp's `TaskManager` — the SDK's own SEP-2663 runtime
+//! (spec-exact wire shapes, unguessable UUID task ids, TTL sweep,
+//! never-reused input keys, cooperative cancel). This module
+//! carries what is estate-specific rather than protocol-generic:
+//! the adoption policy, the estate TTL/poll defaults, the proof
+//! fixture workload, and the broker seam.
 //!
-//! When a tool adopts this core, the shape is: create the handle
-//! BEFORE the work runs, run the work on the server's job fabric,
-//! complete/fail the handle from the worker, surface operator
-//! holds as `input_required`, and degrade to the plain
-//! synchronous result — same bytes, no handle — for clients
-//! that did not negotiate the extension.
-use std::collections::BTreeMap;
+//! Adoption law (AGENTS.md, Tasks law): per-tool, only where a
+//! tool's runtime is genuinely long or approval-gated, and only
+//! where a recorded comparison (the `tests/comparison.rs`
+//! harness) favours the task shape. The SHIPPED policy augments
+//! no tool: this template's one tool is subsecond, and a task
+//! handle on it is pure overhead. The proof fixture
+//! (`--tasks-fixture`, gated by `tests/tasks.rs`) enables the
+//! fixture policy, which augments `fixture_work` only — a
+//! modelled workload that exists to prove the wire flow
+//! end-to-end without contaminating the shipped tool set.
+//!
+//! Broker seam (doctrine: `docs/TASKS.md`): a task handle is a
+//! view onto work, never an admission ticket. Class I tasks
+//! (long wall-clock, light resources — waits, orchestration,
+//! approval-gated flows) run on the server's own job fabric.
+//! Class B tasks (heavy compute) delegate to the estate heavy
+//! broker: the worker submits under a task-derived job-id and
+//! the task state mirrors the broker job. No path from
+//! `tools/call` to heavy compute exists except through broker
+//! admission; wiring Tasks changes the response shape of long
+//! calls, never their admission path. A client that did not
+//! declare the extension on a request gets the plain synchronous
+//! result — same bytes, no handle.
 
-pub const EXT_ID: &str = "io.modelcontextprotocol/tasks";
+use std::time::Duration;
+
+use rmcp::model::{CallToolResult, ContentBlock, InputRequest};
+use rmcp::task_manager::{TaskContext, TaskExit, TaskOptions};
+use serde_json::{Map, Value, json};
+
+/// The Tasks extension identifier (SEP-2663).
+pub const EXT_ID: &str = rmcp::model::TASKS_EXTENSION_ID;
+/// The estate's suggested poll interval for spawned tasks.
 pub const POLL_MS: u64 = 250;
+/// The estate's default task retention bound (15 minutes).
 pub const TTL_MS: u64 = 900_000;
+/// The proof-fixture tool. It exists only under the fixture
+/// policy; the shipped server never lists it.
+pub const FIXTURE_TOOL: &str = "fixture_work";
+/// The fixture's approval input key (unique over a task's life).
+pub const APPROVE_KEY: &str = "approve";
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Status {
-    Working,
-    InputRequired,
-    Completed,
-    Failed,
-    Cancelled,
+/// The settings object advertised for the extension: an empty
+/// object — SEP-2663 defines no settings; presence is support.
+pub fn extension_settings() -> Map<String, Value> {
+    Map::new()
 }
-impl Status {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Status::Working => "working",
-            Status::InputRequired => "input_required",
-            Status::Completed => "completed",
-            Status::Failed => "failed",
-            Status::Cancelled => "cancelled",
+
+/// Which tools this server task-augments. Decided at
+/// construction; the handler consults it per call. Adding a tool
+/// to an adopting server's policy is the adoption act, and the
+/// Tasks law requires the recorded comparison first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TaskPolicy {
+    fixture: bool,
+}
+
+impl TaskPolicy {
+    /// The shipped policy: no tool is task-augmented.
+    pub fn shipped() -> Self {
+        TaskPolicy { fixture: false }
+    }
+
+    /// The proof-fixture policy: `fixture_work` is
+    /// task-augmented (and listed). Proof only — never shipped.
+    pub fn fixture() -> Self {
+        TaskPolicy { fixture: true }
+    }
+
+    pub fn is_fixture(&self) -> bool {
+        self.fixture
+    }
+
+    /// Whether a call to `tool` may return a task handle (for a
+    /// client that declared the extension on that request).
+    pub fn augments(&self, tool: &str) -> bool {
+        self.fixture && tool == FIXTURE_TOOL
+    }
+}
+
+/// Spawn options for an adopted task: the estate TTL/poll
+/// defaults, with a per-call TTL override where the workload
+/// names one.
+pub fn task_options(ttl_ms: Option<u64>) -> TaskOptions {
+    TaskOptions::new()
+        .with_ttl_ms(ttl_ms.unwrap_or(TTL_MS))
+        .with_poll_interval_ms(POLL_MS)
+}
+
+/// The fixture workload's one result — shared by the synchronous
+/// and task shapes, so the two can never drift. The comparison
+/// harness's correctness axis rests on this function: a task
+/// changes a call's lifecycle, never its payload.
+pub fn fixture_result(input: &str) -> CallToolResult {
+    CallToolResult::success(vec![ContentBlock::text(format!("done:{input}"))])
+}
+
+/// The synchronous shape of the fixture workload: the modelled
+/// work blocks the call for `work_ms`, then the plain result.
+/// This is the shape every non-declaring client gets.
+pub async fn fixture_work_sync(input: &str, work_ms: u64) -> CallToolResult {
+    tokio::time::sleep(Duration::from_millis(work_ms)).await;
+    fixture_result(input)
+}
+
+/// The task shape of the fixture workload: with `hold`, park in
+/// `input_required` on the approval elicitation until
+/// `tasks/update` answers it; then run the modelled work in
+/// slices, honouring cooperative cancellation between slices.
+/// Cancellation while parked is delivered by the runtime as
+/// `TaskExit::Cancelled` from `request_input` itself.
+pub async fn fixture_work_task(
+    ctx: TaskContext,
+    input: String,
+    hold: bool,
+    work_ms: u64,
+) -> Result<CallToolResult, TaskExit> {
+    if hold {
+        ctx.request_input(APPROVE_KEY, approval_request()?).await?;
+    }
+    let mut slept = 0u64;
+    while slept < work_ms {
+        if ctx.is_cancel_requested() {
+            return Err(TaskExit::Cancelled);
         }
+        let slice = (work_ms - slept).min(25);
+        tokio::time::sleep(Duration::from_millis(slice)).await;
+        slept += slice;
     }
-    pub fn terminal(self) -> bool {
-        matches!(self, Status::Completed | Status::Failed | Status::Cancelled)
+    if ctx.is_cancel_requested() {
+        return Err(TaskExit::Cancelled);
     }
+    Ok(fixture_result(&input))
 }
 
-#[derive(Clone, Debug)]
-pub struct Task {
-    pub id: String,
-    pub status: Status,
-    pub result: Option<String>,
-    pub error: Option<String>,
-    pub input_requests: BTreeMap<String, String>,
-    pub poll_ms: u64,
-    pub ttl_ms: u64,
-}
-
-#[derive(Default)]
-pub struct Store {
-    tasks: Vec<Task>,
-    next: u64,
-}
-
-impl Store {
-    pub fn new() -> Self {
-        Store::default()
-    }
-    /// Extension shape, step 1: create the durable handle BEFORE
-    /// the work runs (the task exists before the response is sent).
-    pub fn create(&mut self, _tool: &str) -> String {
-        self.next += 1;
-        let id = format!("task-{}", self.next);
-        self.tasks.push(Task {
-            id: id.clone(),
-            status: Status::Working,
-            result: None,
-            error: None,
-            input_requests: BTreeMap::new(),
-            poll_ms: POLL_MS,
-            ttl_ms: TTL_MS,
-        });
-        id
-    }
-    pub fn get(&self, id: &str) -> Option<Task> {
-        self.tasks.iter().find(|t| t.id == id).cloned()
-    }
-    fn find_mut(&mut self, id: &str) -> Option<&mut Task> {
-        self.tasks.iter_mut().find(|t| t.id == id)
-    }
-    pub fn complete(&mut self, id: &str, result: String) -> Result<(), String> {
-        let t = self
-            .find_mut(id)
-            .ok_or_else(|| format!("unknown task {id}"))?;
-        if t.status.terminal() {
-            return Err(format!("task {id} is terminal ({})", t.status.as_str()));
+/// The fixture's approval elicitation (MRTR input request). The
+/// response value is not interpreted — any answer releases the
+/// hold; the fixture models the wait, not a decision.
+fn approval_request() -> Result<InputRequest, TaskExit> {
+    serde_json::from_value(json!({
+        "method": "elicitation/create",
+        "params": {
+            "message": "fixture_work is approval-gated in this run: approve to proceed",
+            "requestedSchema": {"type": "object", "properties": {}}
         }
-        t.status = Status::Completed;
-        t.result = Some(result);
-        Ok(())
-    }
-    pub fn fail(&mut self, id: &str, error: String) -> Result<(), String> {
-        let t = self
-            .find_mut(id)
-            .ok_or_else(|| format!("unknown task {id}"))?;
-        if t.status.terminal() {
-            return Err(format!("task {id} is terminal ({})", t.status.as_str()));
-        }
-        t.status = Status::Failed;
-        t.error = Some(error);
-        Ok(())
-    }
-    /// Operator hold: the task waits in `input_required` until
-    /// `update` supplies the input.
-    pub fn request_input(&mut self, id: &str, key: &str, prompt: &str) -> Result<(), String> {
-        let t = self
-            .find_mut(id)
-            .ok_or_else(|| format!("unknown task {id}"))?;
-        if t.status != Status::Working {
-            return Err(format!("task {id} is not working"));
-        }
-        t.status = Status::InputRequired;
-        t.input_requests.insert(key.to_string(), prompt.to_string());
-        Ok(())
-    }
-    pub fn update(&mut self, id: &str) -> Result<(), String> {
-        let t = self
-            .find_mut(id)
-            .ok_or_else(|| format!("unknown task {id}"))?;
-        if t.status != Status::InputRequired {
-            return Err(format!("task {id} is not input_required"));
-        }
-        t.status = Status::Working;
-        t.input_requests.clear();
-        Ok(())
-    }
-    /// Cooperative cancel: terminal tasks refuse.
-    pub fn cancel(&mut self, id: &str) -> Result<(), String> {
-        let t = self
-            .find_mut(id)
-            .ok_or_else(|| format!("unknown task {id}"))?;
-        if t.status.terminal() {
-            return Err(format!("task {id} is terminal ({})", t.status.as_str()));
-        }
-        t.status = Status::Cancelled;
-        Ok(())
-    }
-}
-
-/// Plain tool-call shape: a workload, run synchronously. An
-/// adopting tool replaces this with its real work.
-pub fn plain_work(input: &str) -> String {
-    format!("done:{input}")
-}
-
-/// Graceful degradation: when the client did not negotiate the
-/// extension, the server answers synchronously with the plain
-/// result — same bytes, no task handle.
-pub fn call_tool(store: &mut Store, input: &str, negotiated: bool) -> String {
-    if !negotiated {
-        return plain_work(input);
-    }
-    let id = store.create("long_work");
-    // The worker step is modelled synchronously here; a real
-    // adopting server runs it on its job fabric and completes later.
-    let r = plain_work(input);
-    let _ = store.complete(&id, r);
-    format!("task:{id}")
-}
-
-pub fn describe() -> String {
-    // Built with serde_json rather than the task-server cell's
-    // hand-rolled literal: in a .jinja payload the literal's brace pair
-    // is a template-escape collision. Key order is serde_json's;
-    // no consumer depends on it.
-    serde_json::json!({
-        "name": "{{ project_name }}",
-        "extension": EXT_ID,
-        "revision": "beta",
-    })
-    .to_string()
+    }))
+    .map_err(|e| TaskExit::Error(rmcp::ErrorData::internal_error(e.to_string(), None)))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
     // validation half
     #[test]
-    fn lifecycle() {
-        let mut s = Store::new();
-        let id = s.create("long_work");
-        assert_eq!(s.get(&id).unwrap().status, Status::Working);
-        s.complete(&id, plain_work("x")).unwrap();
-        let t = s.get(&id).unwrap();
-        assert_eq!(t.status, Status::Completed);
-        assert_eq!(t.result.as_deref(), Some("done:x"));
+    fn extension_id_is_the_sep2663_identifier() {
+        assert_eq!(EXT_ID, "io.modelcontextprotocol/tasks");
+        assert!(extension_settings().is_empty());
     }
+
     #[test]
-    fn input_required_round_trip() {
-        let mut s = Store::new();
-        let id = s.create("long_work");
-        s.request_input(&id, "approve", "may this run?").unwrap();
-        assert_eq!(s.get(&id).unwrap().status, Status::InputRequired);
-        s.update(&id).unwrap();
-        assert_eq!(s.get(&id).unwrap().status, Status::Working);
+    fn shipped_policy_augments_nothing() {
+        let policy = TaskPolicy::shipped();
+        assert!(!policy.is_fixture());
+        assert!(!policy.augments(FIXTURE_TOOL));
+        assert!(!policy.augments("dashboard_data"));
     }
+
     #[test]
-    fn unnegotiated_degrades_to_sync() {
-        let mut s = Store::new();
-        assert_eq!(call_tool(&mut s, "abc", false), "done:abc");
+    fn fixture_result_is_the_plain_shape() {
+        let value = serde_json::to_value(fixture_result("abc")).unwrap();
+        assert_eq!(value["isError"], serde_json::json!(false));
+        assert_eq!(value["content"][0]["type"], serde_json::json!("text"));
+        assert_eq!(value["content"][0]["text"], serde_json::json!("done:abc"));
     }
+
     // adversarial half
     #[test]
-    fn terminal_refuses_further_transitions() {
-        let mut s = Store::new();
-        let id = s.create("long_work");
-        s.cancel(&id).unwrap();
-        assert!(s.complete(&id, "late".into()).is_err());
-        assert!(s.cancel(&id).is_err());
+    fn fixture_policy_augments_only_the_fixture_tool() {
+        let policy = TaskPolicy::fixture();
+        assert!(policy.is_fixture());
+        assert!(policy.augments(FIXTURE_TOOL));
+        // The template's real tool is never augmented, in any
+        // policy: its runtime is subsecond (the fit test).
+        assert!(!policy.augments("dashboard_data"));
+        assert!(!policy.augments(""));
+        assert!(!policy.augments("fixture_work_2"));
     }
+
     #[test]
-    fn unknown_task_refused() {
-        let mut s = Store::new();
-        assert!(s.get("task-99").is_none());
-        assert!(s.update("task-99").is_err());
+    fn task_options_carry_the_estate_defaults() {
+        let options = task_options(None);
+        assert_eq!(options.ttl_ms, Some(TTL_MS));
+        assert_eq!(options.poll_interval_ms, Some(POLL_MS));
+        let options = task_options(Some(1_200));
+        assert_eq!(options.ttl_ms, Some(1_200));
     }
 }

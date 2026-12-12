@@ -38,12 +38,17 @@ assembled from proven parts:
   slot, badge row, italic tagline, Quickstart, Install (nix
   first), Configure, Connect a client, Use it, About, Start
   here, Roadmap.
-- **Tasks core** — the task-server cell's pure Tasks state
-  machine (`src/tasks.rs`, tests carried), shipped UNWIRED and
-  unadvertised: adoption is per-tool, for genuinely long or
-  approval-gated tools, behind a recorded comparison. The
+- **Tasks (SEP-2663)** — the extension WIRED and advertised:
+  the handler advertises `io.modelcontextprotocol/tasks`, the
+  guard forwards the three lifecycle methods, the lifecycle
+  runs on rmcp's `TaskManager`, and `src/tasks.rs` carries the
+  adoption policy plus the proof fixture (`--tasks-fixture`,
+  gated by `tests/tasks.rs`). Adoption stays per-tool, for
+  genuinely long or approval-gated tools, behind a recorded
+  comparison: the shipped policy augments no tool, because the
   family's own decision tree forbids task handles on subsecond
-  tools, and this template's one tool is subsecond.
+  tools and this template's one tool is subsecond. Doctrine
+  (incl. the broker seam): the payload's `docs/TASKS.md`.
 
 - **Taxonomy:** language `rust` · framework `rmcp` ·
   use-case `mcp-app-repo`.
