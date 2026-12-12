@@ -94,6 +94,7 @@ struct Session {
     caps: Value,
     next_id: i64,
     round_trips: usize,
+    session: Option<String>,
 }
 
 fn meta(caps: &Value) -> Value {
@@ -111,6 +112,7 @@ impl Session {
             caps,
             next_id: 0,
             round_trips: 0,
+            session: None,
         }
     }
 
@@ -133,8 +135,16 @@ impl Session {
         if let Some(name) = name_header {
             request = request.header("Mcp-Name", name);
         }
+        if let Some(session_id) = &self.session {
+            request = request.header("Mcp-Session-Id", session_id.clone());
+        }
         self.round_trips += 1;
         let response = request.send().await.expect("rpc send");
+        if let Some(session_id) = response.headers().get("mcp-session-id")
+            && let Ok(session_id) = session_id.to_str()
+        {
+            self.session = Some(session_id.to_string());
+        }
         let body = response.text().await.expect("rpc body");
         extract_frame(&body, id)
     }
