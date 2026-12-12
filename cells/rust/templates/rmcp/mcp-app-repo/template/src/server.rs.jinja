@@ -27,7 +27,7 @@ use rmcp::model::{
     ContentBlock, CreateTaskResult, ExtensionCapabilities, GetTaskParams, GetTaskResult,
     Implementation, InitializeResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
     ProtocolVersion, ReadResourceRequestParams, ReadResourceResult, ResourceContents,
-    ServerCapabilities, Tool, UpdateTaskParams,
+    ServerCapabilities, Tool, ToolAnnotations, UpdateTaskParams,
 };
 use rmcp::service::RequestContext;
 use rmcp::task_manager::{TaskFuture, TaskManager};
@@ -51,9 +51,36 @@ fn empty_schema() -> Map<String, Value> {
     schema
 }
 
+/// Fleet tool annotations (SS1 adoption, Owner ruling 2026-12-12):
+/// every tool this server serves carries a title and all four
+/// hints, classified from the tool handler's actual behaviour
+/// (pure read: read_only + idempotent; additive write:
+/// non-destructive, idempotent only if a repeat is effect-free;
+/// delete/overwrite: destructive; open_world only for tools that
+/// reach the public internet). New tools MUST be annotated
+/// through this helper -- an unannotated tool is described to
+/// clients, by spec default, as a destructive open-world write.
+fn tool_annotations(
+    title: &str,
+    read_only: bool,
+    destructive: bool,
+    idempotent: bool,
+    open_world: bool,
+) -> ToolAnnotations {
+    ToolAnnotations::from_raw(
+        Some(title.to_owned()),
+        Some(read_only),
+        Some(destructive),
+        Some(idempotent),
+        Some(open_world),
+    )
+}
+
 fn tool_definitions(policy: &tasks::TaskPolicy) -> Vec<Tool> {
     let mut tool = Tool::default();
     tool.name = "dashboard_data".into();
+    // dashboard_data is a pure read of the data document.
+    tool.annotations = Some(tool_annotations("Dashboard data", true, false, true, false));
     tool.description = Some(
         "Return the server's data document (title + items) as JSON text. \
          This is the complete data the dashboard App renders; it is \
@@ -97,6 +124,8 @@ fn fixture_tool_definition() -> Tool {
             .into(),
     );
     tool.input_schema = Arc::new(schema);
+    // The fixture performs modelled work only; it writes nothing.
+    tool.annotations = Some(tool_annotations("Fixture work", true, false, true, false));
     tool
 }
 
