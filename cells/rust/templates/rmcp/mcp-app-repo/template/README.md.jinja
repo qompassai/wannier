@@ -113,12 +113,13 @@ expected: a stdio server waits for a client on stdin.
 **Roadmap**
 
 - **Now — v0.1.0.** The shape-of-record release: one tool
-  (`dashboard_data`), one Apps dashboard resource, the Tasks core
-  (`src/tasks.rs`) carried unwired for per-tool adoption, bloch + SCIP
-  wiring from birth.
+  (`dashboard_data`), one Apps dashboard resource, the Tasks
+  extension (SEP-2663) wired and advertised with the adoption
+  policy in `src/tasks.rs` (no shipped tool is task-augmented),
+  bloch + SCIP wiring from birth.
 - **Shipped — the fleet shape.** server.json + agent card with the
   /opt invocation of record, canonical Apache-2.0, the maximal flake
   (devShell, package, checks), and the `.agents/` agent-state skeleton.
-- **Design stage.** Wiring the Tasks core into the first tool whose
+- **Design stage.** Adopting the Tasks shape for the first tool whose
   runtime is genuinely long or approval-gated — per-tool, only where
   a recorded comparison favours it.

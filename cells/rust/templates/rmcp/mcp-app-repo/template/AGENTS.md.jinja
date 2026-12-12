@@ -11,10 +11,12 @@ Rust × rmcp `mcp-app-repo` cell (the consolidated fleet-shape template)).
 - **Protocol era:** modern only (2026-07-28). The era guard
   (`src/guard.rs`) fronts the SDK: `resources/list` is forwarded,
   `resources/read` is shape-validated (a missing or non-string
-  `uri` is refused at the guard with `-32602`); unknown methods
-  get `-32601` at the guard. Do not remove the resource methods
-  from the guard's forward list — without them no App resource
-  can ever reach the SDK.
+  `uri` is refused at the guard with `-32602`); the Tasks
+  lifecycle methods (`tasks/get`, `tasks/update`, `tasks/cancel`)
+  are forwarded with `taskId` shape validation; unknown methods
+  get `-32601` at the guard. Do not remove the resource or tasks
+  methods from the guard's forward list — without them no App
+  resource and no task lifecycle can ever reach the SDK.
 - **Apps law (SEP-1865):** the dashboard is an enhancement, never
   the only path. `dashboard_data` must return byte-identical text
   whether or not the client declared `io.modelcontextprotocol/ui`
@@ -39,13 +41,19 @@ Rust × rmcp `mcp-app-repo` cell (the consolidated fleet-shape template)).
   `tests/apps.rs` two-session protocol proof),
   `cargo clippy -- -D warnings`, `cargo fmt --check`.
 
-- **Tasks law (SEP-2663):** the Tasks core (`src/tasks.rs`) ships
-  unwired and the extension is NOT advertised. Adopt it per-tool
+- **Tasks law (SEP-2663):** the Tasks mechanism is WIRED and
+  advertised: the handler advertises `io.modelcontextprotocol/tasks`,
+  `tasks/get` / `tasks/update` / `tasks/cancel` are served from
+  rmcp's `TaskManager`, and `src/tasks.rs` carries the adoption
+  policy (doctrine: `docs/TASKS.md`, including the broker seam).
+  The shipped policy augments NO tool — adoption is per-tool
   only: the tool's runtime is genuinely long or approval-gated,
-  a recorded comparison (the `tests/comparison.rs` harness shape)
-  favours the task shape, and clients that did not negotiate the
-  extension degrade to the plain synchronous result — same bytes,
-  no handle. Never blanket-convert a tool call.
+  a recorded comparison (the `tests/comparison.rs` harness)
+  favours the task shape, and clients that did not negotiate
+  the extension degrade to the plain synchronous result — same
+  bytes, no handle. Never blanket-convert a tool call. The
+  `--tasks-fixture` policy and its `fixture_work` tool are a
+  proof surface for `tests/tasks.rs`, never a deployment mode.
 - **Bloch + SCIP:** this repo is bloch-registered from birth —
   `.agents/` is the agent-state tree, `.agents/roadmap.md` the roadmap,
   `.agents/lane` the content label (keep it true; labels never change

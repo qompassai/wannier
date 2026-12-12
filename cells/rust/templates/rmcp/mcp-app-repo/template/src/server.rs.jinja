@@ -8,26 +8,41 @@
 //! `resources/list` / `resources/read` methods. The tool's text
 //! result is unchanged — the App is an enhancement, never the
 //! only path to the data.
+//!
+//! The MCP Tasks surface (SEP-2663) rides the same handler: the
+//! capabilities advertise `io.modelcontextprotocol/tasks`, the
+//! lifecycle methods (`tasks/get`, `tasks/update`,
+//! `tasks/cancel`) delegate to rmcp's `TaskManager`, and a tool
+//! call returns a task handle only when the server's task policy
+//! augments that tool AND the client declared the extension on
+//! that request (see `tasks.rs`). The shipped policy augments no
+//! tool; the proof fixture (`--tasks-fixture`) augments
+//! `fixture_work` only.
 
 use std::borrow::Cow;
 use std::sync::Arc;
 
 use rmcp::model::{
-    CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ExtensionCapabilities,
+    CallToolRequestParams, CallToolResponse, CallToolResult, CancelTaskParams, ClientCapabilities,
+    ContentBlock, CreateTaskResult, ExtensionCapabilities, GetTaskParams, GetTaskResult,
     Implementation, InitializeResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
     ProtocolVersion, ReadResourceRequestParams, ReadResourceResult, ResourceContents,
-    ServerCapabilities, Tool,
+    ServerCapabilities, Tool, UpdateTaskParams,
 };
 use rmcp::service::RequestContext;
+use rmcp::task_manager::{TaskFuture, TaskManager};
 use rmcp::{ErrorData, RoleServer, ServerHandler};
 use serde_json::{Map, Value, json};
 
-use crate::{Config, app, load_data};
+use crate::{Config, app, load_data, tasks};
 
-const INSTRUCTIONS: &str = "An rmcp MCP server with one MCP Apps dashboard (SEP-1865). \
+const INSTRUCTIONS: &str = "An rmcp MCP server with one MCP Apps dashboard (SEP-1865) \
+    and the MCP Tasks extension wired (SEP-2663). \
     The dashboard_data tool returns the server's data document as ordinary text; \
     the same document is rendered as a ui:// App resource for hosts that support \
-    io.modelcontextprotocol/ui. The text result is complete without the App.";
+    io.modelcontextprotocol/ui. The text result is complete without the App. \
+    No shipped tool is task-augmented; tasks/get, tasks/update, and tasks/cancel \
+    are served for clients that declare io.modelcontextprotocol/tasks.";
 
 fn empty_schema() -> Map<String, Value> {
     let mut schema = Map::new();
@@ -36,7 +51,7 @@ fn empty_schema() -> Map<String, Value> {
     schema
 }
 
-fn tool_definitions() -> Vec<Tool> {
+fn tool_definitions(policy: &tasks::TaskPolicy) -> Vec<Tool> {
     let mut tool = Tool::default();
     tool.name = "dashboard_data".into();
     tool.description = Some(
@@ -47,19 +62,136 @@ fn tool_definitions() -> Vec<Tool> {
     );
     tool.input_schema = Arc::new(empty_schema());
     tool.meta = Some(app::tool_ui_meta());
-    vec![tool]
+    let mut tools = vec![tool];
+    if policy.is_fixture() {
+        tools.push(fixture_tool_definition());
+    }
+    tools
 }
 
-/// The server. Its only state is the data configuration; the
-/// document itself is re-read from disk on every call and read.
-#[derive(Debug, Clone)]
+/// The proof-fixture tool (listed only under the fixture
+/// policy): a modelled workload whose synchronous and task
+/// shapes share one result (`tasks::fixture_result`).
+fn fixture_tool_definition() -> Tool {
+    let mut schema = Map::new();
+    schema.insert("type".to_string(), json!("object"));
+    schema.insert(
+        "properties".to_string(),
+        json!({
+            "input": {"type": "string"},
+            "hold": {"type": "boolean"},
+            "required": {"type": "boolean"},
+            "work_ms": {"type": "integer", "minimum": 0},
+            "ttl_ms": {"type": "integer", "minimum": 1}
+        }),
+    );
+    let mut tool = Tool::default();
+    tool.name = tasks::FIXTURE_TOOL.into();
+    tool.description = Some(
+        "Proof-fixture workload (SEP-2663): returns \"done:<input>\" after \
+         work_ms of modelled work. With hold, the task shape parks in \
+         input_required on an approval elicitation; with required, the call \
+         cannot be served synchronously and refuses -32021 to clients that \
+         did not declare the Tasks extension. Exists only under \
+         --tasks-fixture; never shipped."
+            .into(),
+    );
+    tool.input_schema = Arc::new(schema);
+    tool
+}
+
+/// The server. Its state is the data configuration, the task
+/// runtime, and the task policy; the document itself is re-read
+/// from disk on every call and read.
+#[derive(Clone)]
 pub struct AppServer {
     cfg: Config,
+    task_manager: TaskManager,
+    policy: tasks::TaskPolicy,
 }
 
 impl AppServer {
+    /// The shipped server: the shipped task policy (no tool is
+    /// task-augmented).
     pub fn new(cfg: Config) -> Self {
-        AppServer { cfg }
+        AppServer::with_policy(cfg, tasks::TaskPolicy::shipped())
+    }
+
+    /// A server with an explicit task policy — the fixture
+    /// constructor the protocol proof runs against.
+    pub fn with_policy(cfg: Config, policy: tasks::TaskPolicy) -> Self {
+        AppServer {
+            cfg,
+            task_manager: TaskManager::new(),
+            policy,
+        }
+    }
+
+    /// The `fixture_work` call, in whichever shape the request
+    /// negotiated: a task handle for a declaring client (the
+    /// policy augments the tool), the plain synchronous result
+    /// otherwise — or the typed `-32021` refusal when the call
+    /// is marked `required` and the client did not declare.
+    async fn call_fixture(
+        &self,
+        request: CallToolRequestParams,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let args = request.arguments.unwrap_or_default();
+        let input = match args.get("input") {
+            None => String::new(),
+            Some(value) => value
+                .as_str()
+                .map(str::to_string)
+                .ok_or_else(|| ErrorData::invalid_params("input must be a string", None))?,
+        };
+        let hold = bool_arg(&args, "hold")?;
+        let required = bool_arg(&args, "required")?;
+        let work_ms = match args.get("work_ms") {
+            None => 600,
+            Some(value) => value
+                .as_u64()
+                .ok_or_else(|| ErrorData::invalid_params("work_ms must be an integer", None))?,
+        }
+        .min(60_000);
+        let ttl_ms = match args.get("ttl_ms") {
+            None => None,
+            Some(value) => Some(
+                value
+                    .as_u64()
+                    .ok_or_else(|| ErrorData::invalid_params("ttl_ms must be an integer", None))?,
+            ),
+        };
+        let declared = context
+            .client_capabilities()
+            .is_some_and(|caps| caps.supports_tasks());
+        if !declared {
+            if required {
+                return Err(ErrorData::missing_required_client_capability(
+                    ClientCapabilities::builder().enable_tasks().build(),
+                ));
+            }
+            // Structural degradation: the complete synchronous
+            // answer, same bytes, no handle.
+            return Ok(tasks::fixture_work_sync(&input, work_ms).await.into());
+        }
+        let task = self
+            .task_manager
+            .spawn(tasks::task_options(ttl_ms), move |ctx| -> TaskFuture {
+                Box::pin(tasks::fixture_work_task(ctx, input, hold, work_ms))
+            });
+        Ok(CreateTaskResult::new(task).into())
+    }
+}
+
+/// A boolean fixture argument: absent is false, present must be
+/// a JSON boolean.
+fn bool_arg(args: &Map<String, Value>, name: &str) -> Result<bool, ErrorData> {
+    match args.get(name) {
+        None => Ok(false),
+        Some(value) => value
+            .as_bool()
+            .ok_or_else(|| ErrorData::invalid_params(format!("{name} must be a boolean"), None)),
     }
 }
 
@@ -77,6 +209,7 @@ impl ServerHandler for AppServer {
             .build();
         let mut extensions = ExtensionCapabilities::new();
         extensions.insert(app::UI_EXTENSION_ID.to_string(), app::extension_settings());
+        extensions.insert(tasks::EXT_ID.to_string(), tasks::extension_settings());
         capabilities.extensions = Some(extensions);
         info.capabilities = capabilities;
         info.server_info = server_info;
@@ -94,7 +227,7 @@ impl ServerHandler for AppServer {
         _context: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, ErrorData> {
         Ok(ListToolsResult {
-            tools: tool_definitions(),
+            tools: tool_definitions(&self.policy),
             ..Default::default()
         })
     }
@@ -146,9 +279,12 @@ impl ServerHandler for AppServer {
     async fn call_tool(
         &self,
         request: CallToolRequestParams,
-        _context: RequestContext<RoleServer>,
+        context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
         let name = request.name.to_string();
+        if name == tasks::FIXTURE_TOOL && self.policy.augments(&name) {
+            return self.call_fixture(request, context).await;
+        }
         if name != "dashboard_data" {
             return Err(ErrorData::invalid_params(
                 format!("unknown tool: {name}"),
@@ -185,5 +321,39 @@ impl ServerHandler for AppServer {
                 None,
             )),
         }
+    }
+
+    /// SEP-2663 `tasks/get`: the task's current state, with the
+    /// terminal result or error inlined. Unknown ids are the
+    /// runtime's typed `-32602`.
+    async fn get_task(
+        &self,
+        request: GetTaskParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<GetTaskResult, ErrorData> {
+        Ok(GetTaskResult::new(self.task_manager.get_task(&request.task_id)?))
+    }
+
+    /// SEP-2663 `tasks/update`: deliver the client's
+    /// inputResponses to the running work. Unknown or
+    /// already-answered keys are ignored by the runtime, per
+    /// spec; a partial set leaves the task `input_required`.
+    async fn update_task(
+        &self,
+        request: UpdateTaskParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<(), ErrorData> {
+        self.task_manager
+            .update_task(&request.task_id, request.input_responses)
+    }
+
+    /// SEP-2663 `tasks/cancel`: cooperative cancellation. The
+    /// ack is immediate; the task settles as the work decides.
+    async fn cancel_task(
+        &self,
+        request: CancelTaskParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<(), ErrorData> {
+        self.task_manager.cancel_task(&request.task_id)
     }
 }

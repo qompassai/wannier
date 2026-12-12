@@ -25,6 +25,12 @@
 //!   `tools/call` / `resources/read` frames are forwarded to the
 //!   SDK (the two resource methods arrived with the MCP Apps
 //!   pilot, SEP-1865: the dashboard is a `ui://` resource)
+//! - the SEP-2663 lifecycle methods `tasks/get`, `tasks/update`,
+//!   and `tasks/cancel` are forwarded with the same shape
+//!   validation (a missing or non-string `taskId` is refused
+//!   here with `-32602`; `tasks/update`'s `inputResponses` must
+//!   be an object when present) — the server advertises the
+//!   Tasks extension, so its methods must reach the SDK
 //! - notifications (no `id`) are dropped silently, as before
 //!
 //! Forwarded frames pass through byte-for-byte except that a missing
@@ -182,6 +188,14 @@ fn classify(line: &[u8]) -> Action {
             Ok(()) => Action::Forward(value),
             Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
         },
+        "tasks/get" | "tasks/cancel" => match validate_task_ref(object, method) {
+            Ok(()) => Action::Forward(value),
+            Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
+        },
+        "tasks/update" => match validate_task_update(object) {
+            Ok(()) => Action::Forward(value),
+            Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
+        },
         _ => Action::Respond(error_frame(id, METHOD_NOT_FOUND, "method not found")),
     }
 }
@@ -212,6 +226,34 @@ fn validate_read(object: &serde_json::Map<String, Value>) -> Result<(), String> 
         Some(uri) if !uri.is_empty() => Ok(()),
         _ => Err("resources/read requires a uri".to_string()),
     }
+}
+
+/// Shape-check a `tasks/get` / `tasks/cancel` frame: the params
+/// contract is a non-empty string `taskId`. A malformed frame is
+/// refused here with the baseline's `-32602` shape instead of
+/// dying inside the SDK's typed parser.
+fn validate_task_ref(object: &serde_json::Map<String, Value>, method: &str) -> Result<(), String> {
+    let Some(params) = object.get("params").filter(|p| p.is_object()) else {
+        return Err(format!("{method} requires a taskId"));
+    };
+    match params.get("taskId").and_then(Value::as_str) {
+        Some(task_id) if !task_id.is_empty() => Ok(()),
+        _ => Err(format!("{method} requires a taskId")),
+    }
+}
+
+/// Shape-check a `tasks/update` frame: the `taskId` contract
+/// above, plus `inputResponses` must be a JSON object when
+/// present (it is the response map the SDK routes by key).
+fn validate_task_update(object: &serde_json::Map<String, Value>) -> Result<(), String> {
+    validate_task_ref(object, "tasks/update")?;
+    let params = object.get("params").filter(|p| p.is_object());
+    if let Some(responses) = params.and_then(|p| p.get("inputResponses"))
+        && !responses.is_object()
+    {
+        return Err("inputResponses must be a JSON object".to_string());
+    }
+    Ok(())
 }
 
 /// Shape-check a `tools/call` frame against the baseline's params
@@ -487,6 +529,44 @@ mod tests {
     }
 
     #[test]
+    fn malformed_task_frames_get_baseline_params_errors() {
+        for (frame, message) in [
+            (
+                "{\"id\":1,\"method\":\"tasks/get\",\"params\":{}}",
+                "tasks/get requires a taskId",
+            ),
+            (
+                "{\"id\":1,\"method\":\"tasks/get\"}",
+                "tasks/get requires a taskId",
+            ),
+            (
+                "{\"id\":1,\"method\":\"tasks/get\",\"params\":{\"taskId\":7}}",
+                "tasks/get requires a taskId",
+            ),
+            (
+                "{\"id\":1,\"method\":\"tasks/cancel\",\"params\":{\"taskId\":\"\"}}",
+                "tasks/cancel requires a taskId",
+            ),
+            (
+                "{\"id\":1,\"method\":\"tasks/update\",\"params\":{}}",
+                "tasks/update requires a taskId",
+            ),
+            (
+                "{\"id\":1,\"method\":\"tasks/update\",\"params\":{\"taskId\":\"x\",\"inputResponses\":\"nope\"}}",
+                "inputResponses must be a JSON object",
+            ),
+        ] {
+            match classify_str(frame) {
+                Action::Respond(f) => {
+                    assert_eq!(f["error"]["code"], INVALID_PARAMS);
+                    assert_eq!(f["error"]["message"], message);
+                }
+                other => panic!("expected respond for {frame}, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
     fn valid_modern_frames_forward() {
         for frame in [
             "{\"id\":1,\"method\":\"server/discover\",\"params\":{\"_meta\":{}}}",
@@ -495,6 +575,9 @@ mod tests {
             "{\"id\":4,\"method\":\"ping\"}",
             "{\"id\":5,\"method\":\"resources/list\",\"params\":{\"_meta\":{}}}",
             "{\"id\":6,\"method\":\"resources/read\",\"params\":{\"uri\":\"ui://gunsmith/census-dashboard\",\"_meta\":{}}}",
+            "{\"id\":7,\"method\":\"tasks/get\",\"params\":{\"taskId\":\"9c1b2f3e-0000-4000-8000-000000000000\",\"_meta\":{}}}",
+            "{\"id\":8,\"method\":\"tasks/update\",\"params\":{\"taskId\":\"9c1b2f3e-0000-4000-8000-000000000000\",\"inputResponses\":{\"approve\":{\"action\":\"accept\"}},\"_meta\":{}}}",
+            "{\"id\":9,\"method\":\"tasks/cancel\",\"params\":{\"taskId\":\"9c1b2f3e-0000-4000-8000-000000000000\",\"_meta\":{}}}",
         ] {
             match classify_str(frame) {
                 Action::Forward(_) => {}

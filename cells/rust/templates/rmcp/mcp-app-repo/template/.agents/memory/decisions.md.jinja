@@ -15,6 +15,8 @@ Durable decisions with rationale. Newest first.
 - **Content lane:** `general` (`.agents/lane`). If this repo's content
   lane is not general, change the label at birth — labels never
   change at transfer time, and defaults fail closed.
-- **Tasks core:** carried unwired (`src/tasks.rs`). Adoption is
-  per-tool, long-or-approval-gated tools only, behind a recorded
-  comparison. See AGENTS.md.
+- **Tasks (SEP-2663):** mechanism wired and advertised; the
+  lifecycle runs on rmcp's `TaskManager`, `src/tasks.rs` carries
+  the adoption policy. Adoption is per-tool, long-or-approval-gated
+  tools only, behind a recorded comparison. See AGENTS.md and
+  `docs/TASKS.md`.

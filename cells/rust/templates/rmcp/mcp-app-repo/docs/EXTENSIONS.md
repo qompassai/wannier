@@ -8,17 +8,23 @@ named here so a rendered project — and the sibling template
 entries that follow this one — start from the same map.
 
 - **Tasks** (`io.modelcontextprotocol/tasks`, ext-tasks,
-  Apache-2.0; SEP-2663 lineage in that repo's current shape):
-  *template note for task-shaped surfaces.* If a rendered
-  project's tool becomes genuinely long-running or
-  approval-gated, the standard shape is a durable task handle
+  Apache-2.0; SEP-2663, Final): *wired in this template.* The
+  standard shape for a genuinely long-running or
+  approval-gated call is a durable task handle
   (`CreateTaskResult`, poll `tasks/get`, `input_required` for
-  mid-flight input, cooperative `tasks/cancel`) — not a bespoke
-  status tool. This template's tool is synchronous and short;
-  it does **not** advertise Tasks. Estate sequencing of record:
-  Tasks lands on phlow first, then fathom (audit §10.1 items
-  1–2); a task-shaped variant of this cell follows that pattern,
-  as its own entry.
+  mid-flight input, cooperative `tasks/cancel`) — not a
+  bespoke status tool. This template advertises the extension
+  and serves the lifecycle from rmcp's `TaskManager`; its one
+  tool is synchronous and short, so the shipped adoption
+  policy augments nothing — adoption is per-tool, behind a
+  recorded comparison (the payload's `docs/TASKS.md` carries
+  the doctrine, including the broker seam). Updated
+  2026-12-12: the Owner ruled "wire task support now"
+  (Conventions walk, audit §6, overruling the hold-staged
+  recommendation); the earlier note here — Tasks unadvertised,
+  landing on phlow first — is superseded by that ruling and by
+  the fleet rollout order in the wiring record (fathom and
+  phlow first, per the planning pass).
 - **Server Cards** (ext-server-card, Apache-2.0; SEP-2127):
   *note only.* A card is a static document describing a
   **remote** server for pre-connection discovery; it excludes

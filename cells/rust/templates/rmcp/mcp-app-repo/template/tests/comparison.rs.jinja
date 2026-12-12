@@ -21,6 +21,14 @@
 //! The record table is written to `comparison-record.md` in the
 //! target directory (override with `COMPARISON_RECORD`) and
 //! printed to stdout (`--nocapture` to see it in `cargo test`).
+//!
+//! A second comparison below runs the same two-shape discipline
+//! for the Tasks extension (SEP-2663): the fixture workload
+//! (`fixture_work`, under the proof-only `--tasks-fixture`
+//! policy) executed synchronously vs as a task. Its record is
+//! `comparison-record-tasks.md` (override with
+//! `COMPARISON_RECORD_TASKS`). This is the harness the Tasks
+//! law cites: a conversion decision names its output.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
@@ -31,6 +39,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 
 use {{ project_name | replace('-', '_') }}::app::{APP_MIME_TYPE, DASHBOARD_URI, UI_EXTENSION_ID};
+use {{ project_name | replace('-', '_') }}::tasks::{EXT_ID as TASKS_EXT_ID, FIXTURE_TOOL};
 
 const TIMEOUT: Duration = Duration::from_secs(60);
 const WORKLOAD_CALLS: usize = 5;
@@ -58,9 +67,20 @@ struct Session {
 }
 
 fn spawn_server(data: &PathBuf) -> Session {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"))
-        .arg("--data")
-        .arg(data)
+    spawn_server_inner(data, false)
+}
+
+fn spawn_fixture_server(data: &PathBuf) -> Session {
+    spawn_server_inner(data, true)
+}
+
+fn spawn_server_inner(data: &PathBuf, tasks_fixture: bool) -> Session {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"));
+    command.arg("--data").arg(data);
+    if tasks_fixture {
+        command.arg("--tasks-fixture");
+    }
+    let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -131,6 +151,20 @@ impl Session {
             .as_str()
             .expect("text content")
             .to_string()
+    }
+
+    fn call_fixture(&mut self, caps: &Value, arguments: Value) -> Value {
+        self.rpc(
+            "tools/call",
+            json!({"name": FIXTURE_TOOL, "arguments": arguments, "_meta": meta(caps.clone())}),
+        )
+    }
+
+    fn get_task(&mut self, caps: &Value, task_id: &str) -> Value {
+        self.rpc(
+            "tasks/get",
+            json!({"taskId": task_id, "_meta": meta(caps.clone())}),
+        )
     }
 }
 
@@ -271,4 +305,166 @@ fn extract_embedded(html: &str) -> Option<Value> {
     let start = html.find("id=\"dashboard-data\">")? + "id=\"dashboard-data\">".len();
     let end = html[start..].find("</script>")? + start;
     serde_json::from_str(&html[start..end]).ok()
+}
+
+// ---------------------------------------------------------------------
+// The Tasks comparison (SEP-2663): the same fixture workload in
+// its synchronous shape vs its task shape. This harness is the
+// evidence artefact the Tasks law cites — a conversion of a
+// real tool is decided by a record in this shape, produced
+// against that tool's real workload.
+// ---------------------------------------------------------------------
+
+const TASK_WORKLOAD_CALLS: usize = 3;
+const TASK_WORK_MS: u64 = 600;
+
+#[test]
+fn two_shape_comparison_record_tasks() {
+    let data = fixture_data();
+
+    // ---- Synchronous shape: the client blocks on each call ----
+    let plain_caps = json!({});
+    let mut plain = spawn_fixture_server(&data);
+    let started = Instant::now();
+    plain.rpc(
+        "server/discover",
+        json!({"_meta": meta(plain_caps.clone())}),
+    );
+    let mut plain_texts = Vec::new();
+    for _ in 0..TASK_WORKLOAD_CALLS {
+        let frame = plain.call_fixture(
+            &plain_caps,
+            json!({"input": "load", "work_ms": TASK_WORK_MS}),
+        );
+        plain_texts.push(
+            frame["result"]["content"][0]["text"]
+                .as_str()
+                .expect("sync text")
+                .to_string(),
+        );
+    }
+    // Failure/behaviour probe (sync): an approval hold cannot be
+    // expressed — the call completes with no input round-trip.
+    let hold_frame = plain.call_fixture(
+        &plain_caps,
+        json!({"input": "load", "hold": true, "work_ms": 0}),
+    );
+    assert_eq!(
+        hold_frame["result"]["content"][0]["text"],
+        json!("done:load"),
+        "sync hold probe: {hold_frame}"
+    );
+    let plain_elapsed = started.elapsed().as_millis();
+
+    // ---- Task shape: handles first, results via tasks/get ----
+    let task_caps = json!({"extensions": {TASKS_EXT_ID: {}}});
+    let mut tasked = spawn_fixture_server(&data);
+    let started = Instant::now();
+    tasked.rpc(
+        "server/discover",
+        json!({"_meta": meta(task_caps.clone())}),
+    );
+    let mut task_texts = Vec::new();
+    for _ in 0..TASK_WORKLOAD_CALLS {
+        let frame = tasked.call_fixture(
+            &task_caps,
+            json!({"input": "load", "work_ms": TASK_WORK_MS}),
+        );
+        assert_eq!(
+            frame["result"]["resultType"],
+            json!("task"),
+            "create: {frame}"
+        );
+        let task_id = frame["result"]["taskId"]
+            .as_str()
+            .expect("taskId")
+            .to_string();
+        // Poll at the advertised interval until terminal.
+        let text = loop {
+            let frame = tasked.get_task(&task_caps, &task_id);
+            match frame["result"]["status"].as_str() {
+                Some("completed") => break frame["result"]["result"]["content"][0]["text"]
+                    .as_str()
+                    .expect("task result text")
+                    .to_string(),
+                Some("working") | Some("input_required") => {
+                    std::thread::sleep(Duration::from_millis(150));
+                }
+                other => panic!("task settled unexpectedly: {other:?} in {frame}"),
+            }
+        };
+        task_texts.push(text);
+    }
+    let task_elapsed = started.elapsed().as_millis();
+
+    // Correctness is judged on the payload: identical results.
+    assert_eq!(
+        plain_texts, task_texts,
+        "the task shape changed the result — a lifecycle may not change payload semantics"
+    );
+
+    let rows = vec![
+        ShapeResult {
+            shape: "plain tool-call",
+            correct: true,
+            elapsed_ms: plain_elapsed,
+            round_trips: plain.round_trips,
+            payload_bytes: plain_texts.iter().map(String::len).sum(),
+            client_visible: "blocked on each call for the work's full duration; no handle, \
+                             no progress, no approval channel"
+                .to_string(),
+            failure_mode: "an approval hold is not expressible: `hold` completes with no \
+                           input round-trip (recorded by the probe above)"
+                .to_string(),
+        },
+        ShapeResult {
+            shape: "MCP Task (SEP-2663)",
+            correct: true,
+            elapsed_ms: task_elapsed,
+            round_trips: tasked.round_trips,
+            payload_bytes: task_texts.iter().map(String::len).sum(),
+            client_visible: "handle returned at once; state, progress, and input_required \
+                             observable via tasks/get; cancellable via tasks/cancel"
+                .to_string(),
+            failure_mode: "cancel settles `cancelled`; TTL expiry settles `failed`, then \
+                           -32602 after eviction (proven in tests/tasks.rs)"
+                .to_string(),
+        },
+    ];
+
+    let mut record = String::from(
+        "# Comparison record — plain tool-call vs MCP Task shape\n\n\
+         Same workload: discover + 3 × fixture_work (600 ms modelled work each),\n\
+         under the proof fixture policy. Generated by tests/comparison.rs.\n\n\
+         | Shape | Correct | Latency (ms) | Round-trips | Payload bytes | Client-visible behaviour | Failure mode |\n\
+         |---|---|---|---|---|---|---|\n",
+    );
+    for row in &rows {
+        record.push_str(&format!(
+            "| {} | {} | {} | {} | {} | {} | {} |\n",
+            row.shape,
+            if row.correct { "yes" } else { "NO" },
+            row.elapsed_ms,
+            row.round_trips,
+            row.payload_bytes,
+            row.client_visible,
+            row.failure_mode,
+        ));
+    }
+    record.push_str(
+        "\nReading: on this workload the two shapes tie on correctness and the\n\
+         task shape pays polling round-trips for its latency. What the plain\n\
+         shape cannot match is the client-visible row: a handle, an observable\n\
+         wait, an approval channel, and a cancellation path. A conversion is\n\
+         justified only where that row matters to the tool's real callers —\n\
+         never by the extension existing.\n",
+    );
+    println!("{record}");
+    let out = std::env::var("COMPARISON_RECORD_TASKS").unwrap_or_else(|_| {
+        concat!(env!("CARGO_MANIFEST_DIR"), "/target/comparison-record-tasks.md").to_string()
+    });
+    if let Some(parent) = PathBuf::from(&out).parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    std::fs::write(&out, &record).expect("write tasks comparison record");
 }
