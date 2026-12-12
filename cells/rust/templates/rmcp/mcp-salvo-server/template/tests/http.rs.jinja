@@ -433,7 +433,7 @@ async fn dashboard_resource_reads_over_http() {
         !page.contains("</script><script>alert(1)</script>"),
         "markup in data cannot close the script block"
     );
-    let csp = &contents["meta"]["ui"]["csp"];
+    let csp = &contents["_meta"]["ui"]["csp"];
     assert_eq!(csp["connectDomains"], json!([]), "CSP allows no origins");
 }
 

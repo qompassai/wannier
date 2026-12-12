@@ -42,6 +42,7 @@
 
 use std::sync::Arc;
 
+use rmcp::task_manager::TaskManager;
 use rmcp::transport::streamable_http_server::session::local::LocalSessionManager;
 use rmcp::transport::streamable_http_server::{StreamableHttpServerConfig, StreamableHttpService};
 use salvo::cors::Cors;
@@ -128,8 +129,15 @@ async fn index() -> &'static str {
 /// the MCP route with its hoop chain. `auth_token` is the bearer
 /// gate's expected token (`None` = open gate, see module docs).
 pub fn router(cfg: Config, policy: TaskPolicy, card_json: String, auth_token: Option<String>) -> Router {
+    let task_manager = TaskManager::new();
     let service = StreamableHttpService::new(
-        move || Ok(AppServer::with_policy(cfg.clone(), policy.clone())),
+        move || {
+            Ok(AppServer::with_task_manager(
+                cfg.clone(),
+                policy.clone(),
+                task_manager.clone(),
+            ))
+        },
         Arc::new(LocalSessionManager::default()),
         StreamableHttpServerConfig::default(),
     );

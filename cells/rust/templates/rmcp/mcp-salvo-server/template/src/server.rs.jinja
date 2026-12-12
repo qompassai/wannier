@@ -194,6 +194,26 @@ impl AppServer {
         }
     }
 
+    /// A server whose task runtime is SHARED with its siblings.
+    /// The HTTP face's service factory builds one handler per
+    /// session; tasks bind to the manager, so every handler the
+    /// factory builds must carry a clone of the SAME manager —
+    /// a per-handler manager makes every task unknown to the
+    /// next request (the HTTP face's founding defect, cured
+    /// here). Single-instance faces (a stdio connection) use
+    /// `with_policy` and never notice the difference.
+    pub fn with_task_manager(
+        cfg: Config,
+        policy: tasks::TaskPolicy,
+        task_manager: TaskManager,
+    ) -> Self {
+        AppServer {
+            cfg,
+            task_manager,
+            policy,
+        }
+    }
+
     /// The `fixture_work` call, in whichever shape the request
     /// negotiated: a task handle for a declaring client (the
     /// policy augments the tool), the plain synchronous result
