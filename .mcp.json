@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wannier": {
+      "command": "/opt/wannier/bin/wannier",
+      "args": ["serve"]
+    }
+  }
+}
