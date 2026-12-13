@@ -1,0 +1,20 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Leptos `web-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Leptos `=0.8.23` (exact pin, census
+  of record CENSUS.md row 9) with exactly one rendering-mode feature
+  (`ssr` in the template) in the surface crate only.
+- **Shape law:** the core crate (`leptos-web-app-core`) never
+  depends on the framework — domain logic and its typed errors live
+  there and are tested without a renderer. The surface crate owns
+  the component tree (`App`, `ItemRow`), the SSR entry point
+  (`render_page` via `RenderHtml::to_html` under a reactive owner),
+  and presentation of core errors.
+- **Testing:** surface tests render the real component tree
+  headlessly to an HTML string and assert on it — no browser, no
+  server, no port. Markup-bearing core data must arrive escaped.
+- **Licence:** estate code Apache-2.0; Leptos is MIT (census row 9).
+- **Skill of record:** `local-leptos` (estate custom skills).
