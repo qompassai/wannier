@@ -1,0 +1,25 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Actix `web-service` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). actix-web `=4.23.0` (exact pin,
+  census of record CENSUS.md row 3) in the surface crate only. The
+  crate is `actix-web` — the `actix` crate is the separate actor
+  framework; never pin it for web work.
+- **Shape law:** the core crate (`actix-web-service-core`) never
+  depends on Actix — domain state, validation, and invariants live
+  there and are tested without a framework. The surface crate owns
+  the `App`, handlers, extractors, `web::Data` shared state, and the
+  one core-error → HTTP-status mapping (`ResponseError` on the
+  surface-owned `ApiError` newtype).
+- **State discipline:** shared state is created outside the
+  `HttpServer::new` factory closure and the `web::Data` handle is
+  cloned in; the mutex guard is never held across an await.
+- **Testing:** headless only, through `actix_web::test`
+  (`init_service` / `TestRequest` / `call_service`). No test binds a
+  port.
+- **Licence:** estate code Apache-2.0; actix-web is MIT OR
+  Apache-2.0.
+- **Skill of record:** `local-actix` (estate custom skills).
