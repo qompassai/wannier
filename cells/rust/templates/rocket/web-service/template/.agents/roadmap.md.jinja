@@ -1,0 +1,10 @@
+# Roadmap — {{ project_name }}
+
+Rendered from the wannier Rocket web-service cell (2026-12-12).
+
+- [ ] State the real domain in the core crate (validated types,
+      bounded store, typed errors) with unit + adversarial tests.
+- [ ] Add surface routes one at a time, each with a headless
+      local-client test (happy path + the error status that matters).
+- [ ] Keep the core crate Rocket-free (grep gate on its
+      `[dependencies]` section).

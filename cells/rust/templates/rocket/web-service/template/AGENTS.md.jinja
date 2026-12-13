@@ -1,0 +1,17 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Rocket `web-service` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Rocket `=0.5.4` (exact pin, census
+  of record CENSUS.md row 4) in the surface crate only.
+- **Shape law:** the core crate (`rocket-web-service-core`) never
+  depends on Rocket — domain rules and typed errors live there and
+  are tested without a server. The surface crate owns the Rocket
+  builder, managed state, route handlers, and responder mapping:
+  handlers extract guards, call one core operation, and map the
+  typed outcome to a status. Instance creation is separate from
+  launch, so tests dispatch through the local client.
+- **Licence:** estate code Apache-2.0; Rocket is MIT OR Apache-2.0.
+- **Skill of record:** `local-rocket` (estate custom skills).
