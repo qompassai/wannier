@@ -290,6 +290,7 @@ cells:
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
     freeze: 502ad5e9941171ac87df9a9f1fa1726ce665725bd1328403f7fdf5dc5ab8d4a3
+    freeze: be032ed22d70c5ec5c3fb72e0bf76cc86ccb4a70623b71296fe3c95487076635
   - path: cells/rust/templates/rmcp/mcp-salvo-server
     ref: 882385776b6ee399ad983ea3160f85e185ec7d24
     family: template
@@ -318,6 +319,10 @@ cells:
     ref: fc62f3b1a92b3e95b51137cb607f5e3a293c7156
     family: template
     freeze: 9b42eb83d8ae765c6508600c68b73941dca39603b96daffc9aa24db0755ee1f3
+  - path: cells/rust/templates/warp/web-service
+    ref: bccc1f8a27fe7c8e53ec9b238587c5ab59513ea4
+    family: template
+    freeze: fe9e576edd6c3e71405cad9f213d469511f4affeb539572c790d3a7e297c6d91
   - path: cells/salesforce-template
     ref: 4ffdaef2cc00955bb4150fb4c31e12c47d0e97c8
     source: qompassai/salesforce-template@ed7e22f8d5fff69fb0be55c203fd7f201ae8cb8f

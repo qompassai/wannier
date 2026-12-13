@@ -1,0 +1,36 @@
+{
+  description = "{{ project_name }} — {{ project_description }}";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/7a0f122f5090cf4c2ade2a13a0e229d4e19ba71f";
+  };
+
+  outputs = { self, nixpkgs }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+    in
+    {
+      metadata = {
+        copyrightHolder = "{% if account == "ntranch" %}Nice Thoughts Ranch{% else %}Qompass AI{% endif %}";
+        description = "{{ project_description }}";
+        format = "warp-web-service/1";
+        framework = "warp";
+        language = "rust";
+        license = "Apache-2.0";
+        name = "{{ project_name }}";
+        path = ".";
+        revision = "0.1.0";
+        source = "estate-authored";
+        useCase = "web-service";
+      };
+
+      devShells.${system}.default = pkgs.mkShell {
+        nativeBuildInputs = [
+          pkgs.cargo
+          pkgs.rustc
+          pkgs.pkg-config
+        ];
+      };
+    };
+}

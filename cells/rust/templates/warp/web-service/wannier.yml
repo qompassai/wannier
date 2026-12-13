@@ -1,0 +1,52 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - CHANGELOG.md
+    - flake.nix
+    - flake.lock
+    - .gitignore
+    - rust-toolchain.toml
+    - bacon.toml
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - crates/warp-web-service-core/Cargo.toml
+    - crates/warp-web-service-core/src/lib.rs
+    - crates/warp-web-service-core/tests/adversarial.rs
+    - crates/warp-web-service-surface/Cargo.toml
+    - crates/warp-web-service-surface/src/lib.rs
+    - crates/warp-web-service-surface/src/main.rs
+    - crates/warp-web-service-surface/tests/routes.rs
+_publish:
+  ecosystem: crates-io
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (used in the rendered README, AGENTS.md, and flake metadata)
+    default: warp-web-service
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A Warp web service in the estate core/surface shape (framework-free core, Warp surface)"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder and flake metadata
+    choices: [qompassai, ntranch]
+    default: ntranch
