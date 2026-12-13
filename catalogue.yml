@@ -286,7 +286,6 @@ cells:
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
     freeze: 6796a8b479417cbfc209d50cb7455dce4d7fa6d76cd7d9fe62cc3b1e9d05102e
-    freeze: 83d739a3fdb3d65147dc8ff365514c9c01f5d21f5bc266803f9a9b6337cf3b7f
   - path: cells/rust/templates/rmcp/mcp-salvo-server
     ref: 882385776b6ee399ad983ea3160f85e185ec7d24
     family: template
