@@ -1,0 +1,24 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Bevy game scene in the estate core/surface shape: a
+framework-free core crate (`bevy-game-scene-core` — a validated,
+bounded in-memory item store) and a Bevy surface crate
+(`bevy-game-scene-surface`, the only Bevy dependent, pinned
+`bevy = "=0.20.1"` with default-features off and the documented
+headless `default_app` collection).
+
+Rendered from the wannier cell `cells/rust/templates/bevy/game-scene`.
+Census of record: CENSUS.md row 21 (bevy 0.20.1, MIT OR Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests build the app with `MinimalPlugins`,
+run counted `app.update()` calls, and assert on the resulting ECS
+world state; no window is opened and no GPU is used.
