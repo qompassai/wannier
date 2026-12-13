@@ -1,0 +1,8 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never depends
+  on Relm4 or GTK (template gate: grep its Cargo.toml; build+test
+  headless).
+- 2026-12-13: Relm4 pinned `=0.11.0` (census of record, CENSUS.md
+  row 17), default features only; the component's message logic is
+  the headless test route (widget construction is compile-gated).
