@@ -1,0 +1,21 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+macroquad `game-loop` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). macroquad `=0.4.16` (exact pin,
+  census of record CENSUS.md row 22) in the surface crate only, no
+  optional features. System prerequisite: X11/GL class libraries
+  for the surface link (miniquad's native backends).
+- **Shape law:** the core crate (`macroquad-game-loop-core`) never
+  depends on macroquad or miniquad — game state, validation,
+  bounds, and the step transition live there and are tested
+  without a window. The surface crate owns the `GameApp`, the
+  `window_conf`, the `#[macroquad::main]` loop, input polling,
+  and every `draw_*` call.
+- **Testing law:** surface tests run headlessly by driving
+  `GameApp::step_frame` (the factored transition) and asserting on
+  core state; no test opens the loop, a window, or a GL context.
+- **Licence:** estate code Apache-2.0; macroquad is MIT OR Apache-2.0.
+- **Skill of record:** `local-macroquad` (estate custom skills).

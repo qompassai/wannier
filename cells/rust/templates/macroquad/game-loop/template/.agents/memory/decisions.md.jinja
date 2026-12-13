@@ -1,0 +1,8 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never depends
+  on macroquad or miniquad (template gate: grep its Cargo.toml;
+  build+test headless).
+- 2026-12-13: macroquad pinned `=0.4.16` (census of record, CENSUS.md
+  row 22), no optional features; the factored `step_frame` method is
+  the headless test route (window creation is compile-gated only).

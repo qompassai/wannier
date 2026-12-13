@@ -1,0 +1,11 @@
+# Roadmap — {{ project_name }}
+
+- [ ] Replace the template's example sprite store with the game's
+      real state (core crate first, with tests).
+- [ ] Grow the loop in the surface: input polling feeding
+      validated core operations through factored `GameApp`
+      methods, one headless step test per behaviour.
+- [ ] Choose the delivery route (native window, WASM, Android —
+      macroquad's documented single-command deploys) in the
+      surface `main.rs` (the template's binary runs the loop on a
+      display only).
