@@ -285,11 +285,15 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 6ef184bcd11bf0c7af9f074dd43daba4b2973f27783a7462ffba58b4f0bb8aea
+    freeze: 83d739a3fdb3d65147dc8ff365514c9c01f5d21f5bc266803f9a9b6337cf3b7f
   - path: cells/rust/templates/rmcp/mcp-salvo-server
     ref: 882385776b6ee399ad983ea3160f85e185ec7d24
     family: template
     freeze: e6b2e19680120e0bfec5a137042967fc6d1b02e8b1bbc303460a73266ca8ed09
+  - path: cells/rust/templates/slint/game-shell
+    ref: 11191df60f5568bad96770f8d1fe0ed6dc1abee3
+    family: template
+    freeze: 64f9dacc92e2df8e5b94c40e5a1b46b536e034b2c7b54eafe8b3abb839f07232
   - path: cells/salesforce-template
     ref: 4ffdaef2cc00955bb4150fb4c31e12c47d0e97c8
     source: qompassai/salesforce-template@ed7e22f8d5fff69fb0be55c203fd7f201ae8cb8f
