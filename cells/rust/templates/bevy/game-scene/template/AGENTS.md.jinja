@@ -1,0 +1,21 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Bevy `game-scene` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Bevy `=0.20.1` (exact pin,
+  census of record CENSUS.md row 21) in the surface crate only,
+  with `default-features = false` and the headless `default_app`
+  collection.
+- **Shape law:** the core crate (`bevy-game-scene-core`) never
+  depends on Bevy — domain state, validation, and bounds live
+  there and are tested without an engine. The surface crate owns
+  the `GameScenePlugin`, the `StoreResource`, the item
+  components, and the sync system.
+- **Testing law:** surface tests run headlessly with
+  `MinimalPlugins` and counted `app.update()` calls; no test opens
+  a window or needs a GPU or display, and `run()` is never called
+  in tests.
+- **Licence:** estate code Apache-2.0; Bevy is MIT OR Apache-2.0.
+- **Skill of record:** `local-bevy` (estate custom skills).

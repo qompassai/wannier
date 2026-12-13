@@ -1,0 +1,8 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: Core/surface split is law — the core crate never depends
+  on Bevy (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-13: Bevy pinned `=0.20.1` (census of record, CENSUS.md
+  row 21) with `default-features = false` and the headless
+  `default_app` collection; `MinimalPlugins` + counted
+  `App::update()` calls are the headless test route.
