@@ -1,0 +1,24 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Yew web app in the estate core/surface shape: a framework-free
+core crate (`yew-web-app-core` — validated, bounded item store with
+typed errors) and a Yew surface crate (`yew-web-app-surface`, the
+only framework dependent, pinned `yew = "=0.23.0"` with the `ssr`
+feature, `tokio = "=1.54.2"` as the SSR runtime), rendering the
+store through a `#[component]` function component.
+
+Rendered from the wannier cell `cells/rust/templates/yew/web-app`.
+Census of record: CENSUS.md row 11 (Yew 0.23.0, MIT OR Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests render the app via Yew's documented
+`ServerRenderer` SSR route and assert on the HTML string; no
+browser, no server left running.
