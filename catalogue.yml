@@ -451,6 +451,11 @@ cells:
     source: qompassai/Vulkan@d35dc7d420445f3eb703378fc4cb136db952d23f
     family: template
     freeze: 59ec5ba538cd33622c021993457481b6089451c8dea44eee0912724c04fe5d54
+  - path: cells/vrm-census
+    ref: ce9ec9241abb14ee40e4c000dfc2aa7b466d514e
+    source: estate-study game-character-re-studies-20261204/vesper-isles/tools/vrm_census.py@sha256:bc9d83c64b2f819c79a806e0734cc2c3220bc9b0aa8c919791dd61cfe582d5d9
+    family: template
+    freeze: a3cda362b221a479ed6eec9eecc915d4e05c997711a3816d19e2332cb5a0c834
   - path: cells/wasm
     ref: bd83026ce0bdf894eb8edfd3016a30b095685d54
     source: qompassai/wasm@7c950fda7c3c34b59a640f238397a8d8d9d5eda4
