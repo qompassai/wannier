@@ -1,0 +1,23 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Loco web service in the estate core/surface shape: a framework-free
+core crate (`loco-web-service-core` — validated item store / domain
+service) and a Loco surface crate (`loco-web-service-surface`, the
+only Loco dependent, pinned `loco-rs = "=1.4.0"` with default
+features off: `cli` + `cache_inmem`, `testing` in dev-dependencies).
+
+Rendered from the wannier cell `cells/rust/templates/loco/web-service`.
+Census of record: CENSUS.md row 8 (Loco / loco-rs 1.4.0, Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+The surface tests exercise the routes headlessly through Loco's
+documented testing route (`loco_rs::testing::request`); no server
+is left running.

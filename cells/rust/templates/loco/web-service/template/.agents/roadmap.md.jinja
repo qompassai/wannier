@@ -1,0 +1,10 @@
+# Roadmap — {{ project_name }}
+
+- [ ] Replace the template's item store with the service's real
+      domain (core crate first, with tests).
+- [ ] Add controllers per endpoint group; mount each in
+      `src/app.rs` (`Hooks::routes`) and cover it with a request
+      test.
+- [ ] When the first persisted model lands: switch `src/app.rs` to
+      the with-DB `create_app::<Self, Migrator>` boot and enable
+      Loco's `with-db` feature deliberately.

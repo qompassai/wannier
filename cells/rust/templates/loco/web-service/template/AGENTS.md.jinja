@@ -1,0 +1,21 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Loco `web-service` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Loco `loco-rs = "=1.4.0"` (exact
+  pin, census of record CENSUS.md row 8) in the surface crate only,
+  default features off (`cli` + `cache_inmem`; `testing` in
+  dev-dependencies).
+- **Shape law:** the core crate (`loco-web-service-core`) never
+  depends on Loco — the domain service and its validation live there
+  and are tested without a framework. The surface crate owns the
+  `Hooks` impl, the controllers, the config YAML, and the CLI
+  binary: handlers extract, call the core, and map core errors onto
+  Loco's client-facing error variants in exactly one place.
+- **Testing law:** surface behaviour is proven headlessly through
+  `loco_rs::testing::request` with `#[serial]` request tests — no
+  server is left running.
+- **Licence:** estate code Apache-2.0; Loco is Apache-2.0.
+- **Skill of record:** `local-loco` (estate custom skills).
