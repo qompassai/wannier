@@ -1,0 +1,19 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Sycamore `web-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Sycamore `=0.9.4` (exact pin,
+  census of record CENSUS.md row 12) in the surface crate only,
+  default features only.
+- **Shape law:** the core crate (`sycamore-web-app-core`) never
+  depends on Sycamore — domain state, validation, and bounds live
+  there and are tested without a renderer. The surface crate owns
+  the component tree, the `view!` markup, and every render entry
+  point (`render_to_string` for SSR, `render` for the browser).
+- **Testing law:** surface tests run headlessly through
+  `render_to_string` on the native target; no test launches a
+  browser or starts a server.
+- **Licence:** estate code Apache-2.0; Sycamore is MIT.
+- **Skill of record:** `local-sycamore` (estate custom skills).

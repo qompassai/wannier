@@ -1,0 +1,6 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never depends
+  on Sycamore (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-12: Sycamore pinned `=0.9.4` (census of record, CENSUS.md
+  row 12), default features only; SSR is the headless test route.

@@ -1,0 +1,23 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Sycamore web app in the estate core/surface shape: a
+framework-free core crate (`sycamore-web-app-core` — a validated,
+bounded in-memory item store) and a Sycamore surface crate
+(`sycamore-web-app-surface`, the only sycamore dependent, pinned
+`sycamore = "=0.9.4"`, default features only).
+
+Rendered from the wannier cell `cells/rust/templates/sycamore/web-app`.
+Census of record: CENSUS.md row 12 (Sycamore 0.9.4, MIT).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests render the app through
+`render_to_string` (SSR on the native target) and assert on the
+HTML string; no browser is launched and no server is started.
