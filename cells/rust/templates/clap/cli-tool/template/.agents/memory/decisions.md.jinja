@@ -1,0 +1,7 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never depends
+  on clap (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-13: clap pinned `=4.6.10` (census of record, CENSUS.md
+  row 19) with the `derive` feature; `try_parse_from` +
+  `debug_assert()` are the headless test route.

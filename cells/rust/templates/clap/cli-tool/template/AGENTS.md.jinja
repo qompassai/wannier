@@ -1,0 +1,21 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+clap `cli-tool` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). clap `=4.6.10` (exact pin,
+  census of record CENSUS.md row 19) with the `derive` feature, in
+  the surface crate only.
+- **Shape law:** the core crate (`clap-cli-tool-core`) never
+  depends on clap — domain state, validation, and bounds live
+  there and are tested without an argument vector. The surface
+  crate owns the `Cli` type, its `Command` subcommand enum, the
+  dispatch into the core, and the binary entry point
+  (`Cli::parse()` in `main.rs`).
+- **Testing law:** surface tests run headlessly in-process through
+  `Cli::try_parse_from` argument vectors plus
+  `Cli::command().debug_assert()`; no test spawns a subprocess or
+  needs a terminal.
+- **Licence:** estate code Apache-2.0; clap is MIT OR Apache-2.0.
+- **Skill of record:** `local-clap` (estate custom skills).

@@ -1,0 +1,24 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A clap command-line tool in the estate core/surface shape: a
+framework-free core crate (`clap-cli-tool-core` — a validated,
+bounded in-memory item store) and a clap surface crate
+(`clap-cli-tool-surface`, the only clap dependent, pinned
+`clap = "=4.6.10"` with the `derive` feature).
+
+Rendered from the wannier cell `cells/rust/templates/clap/cli-tool`.
+Census of record: CENSUS.md row 19 (clap 4.6.10, MIT OR Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests drive the CLI in-process through
+`Cli::command().debug_assert()` and `Cli::try_parse_from([...])`
+argument vectors, asserting parsed values and `ErrorKind`s; no
+subprocess is spawned and no terminal is needed.
