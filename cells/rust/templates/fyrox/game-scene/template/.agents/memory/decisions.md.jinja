@@ -1,0 +1,7 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never depends
+  on Fyrox (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-13: Fyrox pinned `=1.0.1` (census of record, CENSUS.md
+  row 23), default features only; the scene-graph route is the headless
+  test route.
