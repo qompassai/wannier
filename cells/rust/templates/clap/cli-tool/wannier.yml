@@ -1,0 +1,52 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - CHANGELOG.md
+    - flake.nix
+    - flake.lock
+    - .gitignore
+    - rust-toolchain.toml
+    - bacon.toml
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - crates/clap-cli-tool-core/Cargo.toml
+    - crates/clap-cli-tool-core/src/lib.rs
+    - crates/clap-cli-tool-core/tests/adversarial.rs
+    - crates/clap-cli-tool-surface/Cargo.toml
+    - crates/clap-cli-tool-surface/src/lib.rs
+    - crates/clap-cli-tool-surface/src/main.rs
+    - crates/clap-cli-tool-surface/tests/cli.rs
+_publish:
+  ecosystem: crates-io
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (used in the rendered README, AGENTS.md, and flake metadata)
+    default: clap-cli-tool
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A clap CLI tool in the estate core/surface shape (framework-free core, clap surface)"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder and flake metadata
+    choices: [qompassai, ntranch]
+    default: ntranch
