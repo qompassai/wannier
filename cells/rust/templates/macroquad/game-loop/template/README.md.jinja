@@ -1,0 +1,27 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A macroquad game loop in the estate core/surface shape: a
+framework-free core crate (`macroquad-game-loop-core` — a validated,
+bounded sprite store with the per-frame step transition) and a
+macroquad surface crate (`macroquad-game-loop-surface`, the only
+macroquad dependent, pinned `macroquad = "=0.4.16"`, no optional
+features).
+
+Rendered from the wannier cell `cells/rust/templates/macroquad/game-loop`.
+Census of record: CENSUS.md row 22 (macroquad 0.4.16, MIT OR Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless boundary: macroquad documents no in-process headless test
+route — the `#[macroquad::main]` loop creates a window/GL context.
+The surface tests drive `GameApp::step_frame` (the factored
+per-frame transition delegating to the core) and assert on core
+state; the entry point, `window_conf`, and the draw path are
+compile-gated only. No test opens a window.
