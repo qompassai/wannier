@@ -1,0 +1,19 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Iced `desktop-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Iced `=0.14.0` (exact pin,
+  census of record CENSUS.md row 15) in the surface crate only,
+  default features only.
+- **Shape law:** the core crate (`iced-desktop-app-core`) never
+  depends on Iced — domain state, validation, and bounds live
+  there and are tested without a GUI. The surface crate owns the
+  application state, the `Message` enum, and the
+  `new`/`update`/`view` triplet.
+- **Testing law:** surface tests run headlessly — drive `update`
+  directly and use the `iced_test` Simulator; no test opens a
+  window or starts the runtime.
+- **Licence:** estate code Apache-2.0; Iced is MIT.
+- **Skill of record:** `local-iced` (estate custom skills).

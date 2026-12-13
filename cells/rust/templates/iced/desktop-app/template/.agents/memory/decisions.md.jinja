@@ -1,0 +1,7 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never depends
+  on Iced (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-13: Iced pinned `=0.14.0` (census of record, CENSUS.md
+  row 15), default features only; headless tests drive `update`
+  directly and use the `iced_test` Simulator.

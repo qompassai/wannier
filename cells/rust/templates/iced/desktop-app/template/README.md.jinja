@@ -1,0 +1,23 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+An Iced desktop app in the estate core/surface shape: a
+framework-free core crate (`iced-desktop-app-core` — a validated,
+bounded in-memory item store) and an Iced surface crate
+(`iced-desktop-app-surface`, the only iced dependent, pinned
+`iced = "=0.14.0"`, default features only).
+
+Rendered from the wannier cell `cells/rust/templates/iced/desktop-app`.
+Census of record: CENSUS.md row 15 (Iced 0.14.0, MIT).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests drive the app's `update` function
+directly and run the view through the documented `iced_test`
+Simulator; no window is opened and no runtime is started.
