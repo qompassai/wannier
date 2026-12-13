@@ -1,0 +1,28 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Tauri desktop app in the estate core/surface shape: a framework-free
+core crate (`tauri-desktop-app-core` — validated, bounded domain logic
+with typed errors) and a Tauri surface crate
+(`tauri-desktop-app-surface`, the only framework dependent, pinned
+`tauri = "=2.13.1"`), following the documented Tauri 2 app shape
+(`build.rs`, `tauri.conf.json`, `capabilities/`, `frontend/`,
+`icons/`) with the core store exposed through two commands
+(`list_items`, `add_item`).
+
+Rendered from the wannier cell `cells/rust/templates/tauri/desktop-app`.
+Census of record: CENSUS.md row 13 (Tauri 2.13.1, Apache-2.0 OR MIT).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests exercise the app through Tauri's documented
+test route (`tauri::test`, mock runtime); no window is opened and no
+display server is involved. Linux build prerequisites (webkit2gtk-4.1,
+gtk+-3.0, libsoup-3.0, openssl, librsvg) are system libraries — see the
+flake devShell.
