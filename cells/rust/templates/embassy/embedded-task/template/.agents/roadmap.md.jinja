@@ -1,0 +1,9 @@
+# Roadmap — {{ project_name }}
+
+- [ ] Replace the template's example item store with the app's real
+      domain (core crate first, with tests).
+- [ ] Grow the task set in the surface `lib.rs`: one `#[task]` per
+      concurrent activity, shared state only through embassy-sync
+      statics, spawn sites only in the bootstrap helper.
+- [ ] Pick the target platform: swap the surface's `platform-std`
+      feature for the target HAL's platform and keep the tasks.

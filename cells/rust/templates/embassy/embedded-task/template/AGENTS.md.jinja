@@ -1,0 +1,23 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+embassy `embedded-task` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Embassy pinned as a set in the
+  surface crate only: embassy-executor `=0.10.0` (host features
+  `platform-std` + `executor-thread`; 0.10.0 has no `arch-*`
+  feature), embassy-sync `=0.9.0`, embassy-time `=0.5.2` (std
+  driver), critical-section `=1.2.0` (std implementation).
+- **Shape law:** the core crate (`embassy-embedded-task-core`) never
+  depends on Embassy — domain state, validation, and bounds live
+  there and are tested without a framework. The surface crate owns
+  the executor bootstrap, the `#[task]` producer/consumer pair, and
+  the embassy-sync statics (`Mutex` over the store, readiness
+  `Signal`).
+- **Testing law:** exactly one host test runs the executor (a
+  `#[task]`'s default pool size is 1); it asserts on the consumer's
+  report received with a bounded `recv_timeout`. No test needs an
+  embedded target or simulated hardware.
+- **Licence:** estate code Apache-2.0; Embassy is MIT OR Apache-2.0.
+- **Skill of record:** `local-embassy` (estate custom skills).
