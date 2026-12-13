@@ -1,0 +1,9 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never
+  depends on Leptos (template gate: grep its Cargo.toml
+  `[dependencies]` section; build+test headless).
+- 2026-12-12: Leptos pinned `=0.8.23` (census of record, CENSUS.md
+  row 9) with exactly one rendering-mode feature (`ssr`).
+- 2026-12-12: surface tests render via `RenderHtml::to_html`
+  under a reactive owner — the documented 0.8 SSR route.

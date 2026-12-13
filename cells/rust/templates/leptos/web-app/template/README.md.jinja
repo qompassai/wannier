@@ -1,0 +1,25 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Leptos web app in the estate core/surface shape: a
+framework-free core crate (`leptos-web-app-core` — validated,
+bounded domain logic with typed errors) and a Leptos surface crate
+(`leptos-web-app-surface`, the only framework dependent, pinned
+`leptos = "=0.8.23"`, features `ssr`).
+
+Rendered from the wannier cell `cells/rust/templates/leptos/web-app`.
+Census of record: CENSUS.md row 9 (Leptos 0.8.23, MIT).
+
+The page: `<App>` renders a heading, the item count, and one
+`<ItemRow>` per core item.
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests render the component tree in-process
+via `RenderHtml::to_html`; no browser, no server left running.
