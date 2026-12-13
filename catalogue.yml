@@ -300,7 +300,7 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 1cfef7056763d5fbd93a7baf4c2a8591300071dd8dd2e17d18c22a8a0adf9054
+    freeze: 64ad9f5d8965aca3d9bca6dd0ade59ff9b7409233a65fd79de5dc25dedc09c4e
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
