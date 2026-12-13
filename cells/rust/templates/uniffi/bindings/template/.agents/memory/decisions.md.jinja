@@ -1,0 +1,7 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never depends
+  on UniFFI (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-13: UniFFI pinned `=0.33.0` (census of record, CENSUS.md
+  row 18), MPL-2.0 dependency-only; the proc-macro route is the
+  interface source of truth and bindings generate in library mode.

@@ -1,0 +1,29 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+UniFFI bindings in the estate core/surface shape: a framework-free
+core crate (`uniffi-bindings-core` — a validated, bounded in-memory
+item store) and a UniFFI surface crate (`uniffi-bindings-surface`,
+the only uniffi dependent, pinned `uniffi = "=0.33.0"`, default
+features + `cli`) that exposes the store across the FFI boundary via
+the proc-macro route and generates the Python binding with
+`uniffi-bindgen` in library mode.
+
+Rendered from the wannier cell `cells/rust/templates/uniffi/bindings`.
+Census of record: CENSUS.md row 18 (UniFFI 0.33.0, MPL-2.0,
+dependency-only).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+cargo run --locked --bin uniffi-bindgen -- generate \
+  --library target/debug/libuniffi_bindings_surface.so \
+  --language python --out-dir bindings/python
+```
+
+Headless: the surface tests exercise the exported object API
+in-process; the generated binding is grepped for the exported
+names. No server is started and no port is bound.
