@@ -285,7 +285,11 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 6ef184bcd11bf0c7af9f074dd43daba4b2973f27783a7462ffba58b4f0bb8aea
+    freeze: f0f5837c66a827370d21a49c3ca62c290e77cd8a36e604d6747d4740f76093f9
+  - path: cells/rust/templates/axum/web-service
+    ref: 40e13939ffdc1f61b4921a4ef54cc61493e89e82
+    family: template
+    freeze: 00d7748490a0a2284cf9d91e1ea5a6adcc56c8d75db6e0a49b9cf54198cda4d6
   - path: cells/rust/templates/rmcp/mcp-salvo-server
     ref: 882385776b6ee399ad983ea3160f85e185ec7d24
     family: template
