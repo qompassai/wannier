@@ -1,0 +1,13 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never
+  depends on Tauri (template gate: grep its Cargo.toml
+  `[dependencies]` section; build+test headless).
+- 2026-12-13: Tauri pinned `=2.13.1` (census of record, CENSUS.md
+  row 13); tauri-build pinned `=2.8.1` as the build companion.
+- 2026-12-13: commands live in the surface `commands` module —
+  `pub` commands at the crate root fail with error[E0255] (the
+  command macro's exported helpers collide with its re-import).
+- 2026-12-13: no optional Tauri feature is enabled (no tray icon —
+  the tray class needs libappindicator, absent on the build host);
+  the `test` feature is dev-dependencies only.

@@ -1,0 +1,26 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Tauri `desktop-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Tauri `=2.13.1` (exact pin, census
+  of record CENSUS.md row 13) and tauri-build `=2.8.1` in the surface
+  crate only.
+- **Shape law:** the core crate (`tauri-desktop-app-core`) never
+  depends on the framework — domain logic and its typed errors live
+  there and are tested without a runtime. The surface crate owns the
+  Tauri app shape (`build.rs`, `tauri.conf.json`, `capabilities/`),
+  the managed core store, and the commands in `src/lib.rs`'s
+  `commands` module: commands are thin adapters (lock, one core call,
+  map the outcome).
+- **Command placement:** `#[tauri::command]` functions that are `pub`
+  must NOT sit at the crate root — the macro's `#[macro_export]`
+  helpers collide with its own re-import there (error[E0255]). Keep
+  commands in the `commands` module.
+- **Testing:** surface tests drive the app headlessly via
+  `tauri::test` (mock runtime, `get_ipc_response`) — no window, no
+  display server, no port.
+- **Licence:** estate code Apache-2.0; Tauri is Apache-2.0 OR MIT
+  (census row 13).
+- **Skill of record:** `local-tauri` (estate custom skills).

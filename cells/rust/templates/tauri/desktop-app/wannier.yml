@@ -1,0 +1,57 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - CHANGELOG.md
+    - flake.nix
+    - flake.lock
+    - .gitignore
+    - rust-toolchain.toml
+    - bacon.toml
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - crates/tauri-desktop-app-core/Cargo.toml
+    - crates/tauri-desktop-app-core/src/lib.rs
+    - crates/tauri-desktop-app-core/tests/adversarial.rs
+    - crates/tauri-desktop-app-surface/Cargo.toml
+    - crates/tauri-desktop-app-surface/build.rs
+    - crates/tauri-desktop-app-surface/src/lib.rs
+    - crates/tauri-desktop-app-surface/src/main.rs
+    - crates/tauri-desktop-app-surface/tests/ipc.rs
+    - crates/tauri-desktop-app-surface/tauri.conf.json
+    - crates/tauri-desktop-app-surface/capabilities/default.json
+    - crates/tauri-desktop-app-surface/frontend/index.html
+    - crates/tauri-desktop-app-surface/icons/icon.png
+_publish:
+  ecosystem: crates-io
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "cargo publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (used in the rendered README, AGENTS.md, and flake metadata)
+    default: tauri-desktop-app
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A Tauri desktop app in the estate core/surface shape (framework-free core, Tauri surface)"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder and flake metadata
+    choices: [qompassai, ntranch]
+    default: ntranch
