@@ -1,0 +1,26 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+An Embassy embedded-task app in the estate core/surface shape: a
+framework-free core crate (`embassy-embedded-task-core` — a validated,
+bounded in-memory item store) and an Embassy surface crate
+(`embassy-embedded-task-surface`, the only Embassy dependent, pinned
+`embassy-executor = "=0.10.0"` with the host features `platform-std` +
+`executor-thread`, companions `embassy-sync = "=0.9.0"` and
+`embassy-time = "=0.5.2"`).
+
+Rendered from the wannier cell `cells/rust/templates/embassy/embedded-task`.
+Census of record: CENSUS.md row 24 (embassy-executor 0.10.0, MIT OR Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface test runs the real executor on its std platform
+(leaked `Executor` on a std thread, tasks spawned from the `run` init
+closure) and asserts on the consumer's report; no embedded target is
+required and no hardware is simulated.
