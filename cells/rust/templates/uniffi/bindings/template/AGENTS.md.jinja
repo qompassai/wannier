@@ -1,0 +1,23 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+UniFFI `bindings` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). UniFFI `=0.33.0` (exact pin,
+  census of record CENSUS.md row 18) in the surface crate only,
+  default features + `cli`.
+- **Shape law:** the core crate (`uniffi-bindings-core`) never
+  depends on UniFFI — domain state, validation, and bounds live
+  there and are tested without any FFI machinery. The surface crate
+  owns the proc-macro surface (`setup_scaffolding!`, exports,
+  derives), the cdylib, and the `uniffi-bindgen` binary.
+- **Mirror law:** core types never cross the boundary; the surface
+  mirrors them (Record/Error) and translates with exhaustive `From`
+  impls. A core change without its mirror fails to compile.
+- **Testing law:** surface tests exercise the exported API
+  in-process; the generated Python binding is a checked artefact —
+  regenerate it (library mode) in the same commit as any API change.
+- **Licence:** estate code Apache-2.0; UniFFI is MPL-2.0,
+  dependency-only (no MPL code copied or vendored).
+- **Skill of record:** `local-uniffi` (estate custom skills).
