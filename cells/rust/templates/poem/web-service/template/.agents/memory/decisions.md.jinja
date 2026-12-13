@@ -1,0 +1,8 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never
+  depends on Poem (template gate: grep its Cargo.toml
+  [dependencies]; build+test headless).
+- 2026-12-12: Poem pinned `=3.1.12` (census of record, CENSUS.md
+  row 5); route tests run through `poem::test::TestClient`, never a
+  live listener.

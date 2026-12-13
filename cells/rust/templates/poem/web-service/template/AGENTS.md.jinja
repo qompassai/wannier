@@ -1,0 +1,17 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Poem `web-service` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Poem `=3.1.12` (exact pin, census
+  of record CENSUS.md row 5) in the surface crate only.
+- **Shape law:** the core crate (`poem-web-service-core`) never
+  depends on Poem — the domain store, its validation, and its typed
+  errors live there and are tested headlessly. The surface crate
+  owns the handlers, the single `Route` assembly (`build_app`), and
+  the error-to-status mapping. Handlers are thin: extract, call one
+  core operation, map the result. The store mutex is never held
+  across an `.await`.
+- **Licence:** estate code Apache-2.0; Poem is MIT OR Apache-2.0.
+- **Skill of record:** `local-poem` (estate custom skills).
