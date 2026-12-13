@@ -1,0 +1,22 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Yew `web-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Yew `=0.23.0` (exact pin, census
+  of record CENSUS.md row 11) with feature `ssr`, and tokio `=1.54.2`,
+  in the surface crate only.
+- **Shape law:** the core crate (`yew-web-app-core`) never depends
+  on the framework — domain logic and its typed errors live there
+  and are tested without a renderer. The surface crate owns the
+  `#[component]` function components, the `html!` views, and the
+  `ServerRenderer` entry. SSR-rendered code paths never touch Web
+  APIs (unavailable during server rendering); `use_effect` does not
+  run during SSR.
+- **Testing:** surface tests render the real app headlessly via
+  `ServerRenderer` and assert on the HTML string — no browser, no
+  listener, no port.
+- **Licence:** estate code Apache-2.0; Yew is MIT OR Apache-2.0
+  (census row 11).
+- **Skill of record:** `local-yew` (estate custom skills).

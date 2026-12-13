@@ -1,0 +1,10 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never
+  depends on Yew (template gate: grep its Cargo.toml
+  `[dependencies]` section; build+test headless via SSR).
+- 2026-12-12: Yew pinned `=0.23.0` (census of record, CENSUS.md
+  row 11) with feature `ssr` only; tokio pinned `=1.54.2` as the
+  SSR runtime.
+- 2026-12-12: the headless test route is the documented
+  `ServerRenderer` SSR route; no browser automation.
