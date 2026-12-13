@@ -1,0 +1,6 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never depends
+  on Salvo (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-12: Salvo pinned `=1.3.0` (census of record, CENSUS.md
+  row 6); Tokio pinned `=1.54.2` as the application-owned runtime.
