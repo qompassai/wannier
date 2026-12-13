@@ -1,0 +1,19 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+fyrox `game-scene` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Fyrox `=1.0.1` (exact pin,
+  census of record CENSUS.md row 23) in the surface crate only,
+  default features (the `fyrox-impl` static route).
+- **Shape law:** the core crate (`fyrox-game-scene-core`) never
+  depends on Fyrox — domain state, validation, and bounds live
+  there and are tested without an engine. The surface crate owns
+  the `GameScene` projection, the `SceneController` plugin shape,
+  and the engine entry point (`Executor` in `main.rs`).
+- **Testing law:** surface tests run headlessly at scene-graph
+  level (`Scene::new` + builders + `Scene::update`); no test opens
+  a window or runs an `Executor`.
+- **Licence:** estate code Apache-2.0; Fyrox is MIT.
+- **Skill of record:** `local-fyrox` (estate custom skills).

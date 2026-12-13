@@ -1,0 +1,23 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Fyrox game scene in the estate core/surface shape: a
+framework-free core crate (`fyrox-game-scene-core` — a validated,
+bounded in-memory item store) and a Fyrox surface crate
+(`fyrox-game-scene-surface`, the only Fyrox dependent, pinned
+`fyrox = "=1.0.1"`).
+
+Rendered from the wannier cell `cells/rust/templates/fyrox/game-scene`.
+Census of record: CENSUS.md row 23 (fyrox 1.0.1, MIT).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests construct a Fyrox `Scene` with no
+engine window, sync nodes from the core store, run
+`Scene::update`, and assert on node state; no window is opened.
