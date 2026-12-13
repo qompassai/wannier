@@ -1,0 +1,9 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never
+  depends on Dioxus (template gate: grep its Cargo.toml
+  `[dependencies]` section; build+test headless).
+- 2026-12-12: Dioxus pinned `=0.7.10` (census of record, CENSUS.md
+  row 10); dioxus-ssr pinned `=0.7.10` as the SSR companion.
+- 2026-12-12: no platform feature is enabled — the app renders
+  through dioxus-ssr; a live platform is a reviewed addition.
