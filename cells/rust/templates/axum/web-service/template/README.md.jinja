@@ -1,0 +1,25 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+An Axum web service in the estate core/surface shape: a
+framework-free core crate (`axum-web-service-core` — validated,
+bounded domain logic with typed errors) and an Axum surface crate
+(`axum-web-service-surface`, the only framework dependent, pinned
+`axum = "=0.8.9"`, `tokio = "=1.54.2"`).
+
+Rendered from the wannier cell `cells/rust/templates/axum/web-service`.
+Census of record: CENSUS.md row 2 (Axum 0.8.9, MIT).
+
+Routes: `GET /health`, `GET /items`, `POST /items`,
+`GET /items/{id}`.
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the route tests drive the router in-process via
+`tower::ServiceExt::oneshot`; no server is left running.
