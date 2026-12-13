@@ -1,0 +1,24 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+An egui desktop app in the estate core/surface shape: a
+framework-free core crate (`egui-desktop-app-core` — a validated,
+bounded in-memory item store) and an egui surface crate
+(`egui-desktop-app-surface`, the only egui dependent, pinned
+`egui = "=0.38.0"` through `eframe = "=0.38.0"`).
+
+Rendered from the wannier cell `cells/rust/templates/egui/desktop-app`.
+Census of record: CENSUS.md row 14 (egui 0.38.0, MIT OR Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests drive the app through
+`Context::run_ui(RawInput::default(), …)` and assert on the
+returned `FullOutput` and the app/core state; no window is opened
+and no GPU is used.
