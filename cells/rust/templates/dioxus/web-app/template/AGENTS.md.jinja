@@ -1,0 +1,22 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Dioxus `web-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Dioxus `=0.7.10` (exact pin,
+  census of record CENSUS.md row 10) and dioxus-ssr `=0.7.10` in the
+  surface crate only.
+- **Shape law:** the core crate (`dioxus-web-app-core`) never
+  depends on the framework — domain logic and its typed errors live
+  there and are tested without a renderer. The surface crate owns
+  the `rsx!` component tree, the props, and the SSR render
+  (`render_page`): core data enters the tree as an owned snapshot,
+  rendering stays deterministic, and the VirtualDom never leaves
+  its thread (it is not `Send`).
+- **Testing:** surface tests render the real component tree
+  headlessly via dioxus-ssr (`VirtualDom` + `dioxus_ssr::render`) —
+  no browser, no server, no port.
+- **Licence:** estate code Apache-2.0; Dioxus is MIT OR Apache-2.0
+  (census row 10).
+- **Skill of record:** `local-dioxus` (estate custom skills).

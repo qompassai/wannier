@@ -1,0 +1,26 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Dioxus web app in the estate core/surface shape: a framework-free
+core crate (`dioxus-web-app-core` — validated, bounded domain logic
+with typed errors) and a Dioxus surface crate
+(`dioxus-web-app-surface`, the only framework dependent, pinned
+`dioxus = "=0.7.10"`, `dioxus-ssr = "=0.7.10"`).
+
+Rendered from the wannier cell `cells/rust/templates/dioxus/web-app`.
+Census of record: CENSUS.md row 10 (Dioxus 0.7.10, MIT OR Apache-2.0).
+
+Page: the root component renders the core store's items as a list
+page (heading `Items`, one row per item, an empty state for an
+empty store).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests render the component tree in-process
+via dioxus-ssr; no browser is driven and no server is left running.
