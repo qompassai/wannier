@@ -405,12 +405,18 @@ cells:
     ref: 5078c53018f8e988f70fc4fd773b793c6ecd2ac0
     source: qompassai/typescript@cb77051809601974623bce98811481e361756b62
     family: language
-    freeze: a377c03e20a5bde8d01f9793b1f9cbf984c00846a1cc7d9aafbc78661ebed90e
+    freeze: cc7583e53510a7ea980df4ba277ede42af6ff1ff25640de703324a76897793c6
   - path: cells/typescript-template
     ref: 7003178f9f89564f92c60ba706f0271ac84cfa41
     source: qompassai/typescript-template@757ae0e7b10fa06aa82c547b9817e85059da7ad2
     family: template
     freeze: 72ffe526b47d33cac37ef8e70266848bdc4046eb038263e927181471f6ee5e5a
+  - path: cells/typescript/templates/threejs/web-3d-app
+    ref: 9a7573c0a0ee56be36ae4f2be77daeb611e9a6a0
+    source: CloudAI-X/threejs-skills (intake, re-derived against three r187)
+    family: template
+    freeze: 092ac2b7ef5db5cb13cd52f10cf41ee5776e9daec4a070349103ac6a6b6bac41
+
   - path: cells/unreal-template
     ref: 9316fbb0026429d7fd2642d947c6f6fd072eabe1
     source: qompassai/unreal-template@9010ea0aa7c8c2c58587a79c651269b71ec1d0db
