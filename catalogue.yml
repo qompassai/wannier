@@ -291,6 +291,11 @@ cells:
     family: template
     freeze: 502ad5e9941171ac87df9a9f1fa1726ce665725bd1328403f7fdf5dc5ab8d4a3
     freeze: be032ed22d70c5ec5c3fb72e0bf76cc86ccb4a70623b71296fe3c95487076635
+    freeze: f0f5837c66a827370d21a49c3ca62c290e77cd8a36e604d6747d4740f76093f9
+  - path: cells/rust/templates/axum/web-service
+    ref: 40e13939ffdc1f61b4921a4ef54cc61493e89e82
+    family: template
+    freeze: 00d7748490a0a2284cf9d91e1ea5a6adcc56c8d75db6e0a49b9cf54198cda4d6
   - path: cells/rust/templates/rmcp/mcp-salvo-server
     ref: 882385776b6ee399ad983ea3160f85e185ec7d24
     family: template

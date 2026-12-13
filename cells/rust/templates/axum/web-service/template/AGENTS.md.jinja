@@ -1,0 +1,20 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Axum `web-service` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Axum `=0.8.9` (exact pin, census
+  of record CENSUS.md row 2) and tokio `=1.54.2` in the surface crate
+  only.
+- **Shape law:** the core crate (`axum-web-service-core`) never
+  depends on the framework — domain logic and its typed errors live
+  there and are tested without HTTP. The surface crate owns the
+  `Router`, the extractors, the DTOs, and the one error-to-response
+  mapping (`ApiError`): validation 400, missing item 404, full
+  store 409. Shared state travels via the `State` extractor as
+  `Arc<Mutex<Core>>`; the mutex is never held across an `.await`.
+- **Testing:** surface tests drive the real router headlessly with
+  `tower::ServiceExt::oneshot` — no listener, no port.
+- **Licence:** estate code Apache-2.0; Axum is MIT (census row 2).
+- **Skill of record:** `local-axum` (estate custom skills).

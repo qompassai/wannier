@@ -1,0 +1,9 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never
+  depends on Axum (template gate: grep its Cargo.toml
+  `[dependencies]` section; build+test headless).
+- 2026-12-12: Axum pinned `=0.8.9` (census of record, CENSUS.md
+  row 2); tokio pinned `=1.54.2` with named features only.
+- 2026-12-12: core errors map to responses in exactly one place
+  (the surface `ApiError` IntoResponse impl).
