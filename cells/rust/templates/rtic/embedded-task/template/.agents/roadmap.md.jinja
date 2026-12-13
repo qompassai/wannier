@@ -1,0 +1,9 @@
+# Roadmap — {{ project_name }}
+
+- [ ] Replace the template's example item store with the app's real
+      domain (core crate first, with tests).
+- [ ] Add the first hardware task (a real interrupt binding) when a
+      peripheral enters the design; keep shared accesses under
+      `.lock()`.
+- [ ] Grow the task set one priority level at a time, extending the
+      `dispatchers` list in step.

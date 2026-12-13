@@ -1,0 +1,7 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-13: core/surface split is law — the core crate never depends
+  on RTIC (template gate: grep its Cargo.toml; host build+test).
+- 2026-12-13: RTIC pinned `=2.4.0` (census of record, CENSUS.md
+  row 25), `thumbv7-backend` only, device of record `lm3s6965`;
+  runtime claims only from an actual QEMU run.

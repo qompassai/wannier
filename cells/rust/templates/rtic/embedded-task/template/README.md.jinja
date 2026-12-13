@@ -1,0 +1,26 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+An RTIC embedded app in the estate core/surface shape: a
+framework-free, `#![no_std]` core crate
+(`rtic-embedded-task-core` — a validated, bounded, fixed-capacity
+item store) and an RTIC surface crate
+(`rtic-embedded-task-surface`, the only rtic dependent, pinned
+`rtic = "=2.4.0"` with the `thumbv7-backend` feature), whose
+`#[rtic::app]` application for the book's `lm3s6965` device class
+shares the core store between producer/consumer tasks.
+
+Rendered from the wannier cell `cells/rust/templates/rtic/embedded-task`.
+Census of record: CENSUS.md row 25 (RTIC 2.4.0, MIT OR Apache-2.0).
+
+## Gate
+
+```sh
+rustup target add thumbv7m-none-eabi --toolchain nightly-2026-09-25
+cargo test --locked -p rtic-embedded-task-core -p rtic-embedded-task-surface
+cargo build --locked --target thumbv7m-none-eabi -p rtic-embedded-task-surface
+qemu-system-arm -cpu cortex-m3 -machine lm3s6965evb -nographic \
+  -semihosting-config enable=on,target=native \
+  -kernel target/thumbv7m-none-eabi/debug/rtic-embedded-task-surface
+```

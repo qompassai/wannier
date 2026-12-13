@@ -1,0 +1,25 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+RTIC `embedded-task` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25, plus the `thumbv7m-none-eabi`
+  target). RTIC `=2.4.0` (exact pin, census of record CENSUS.md
+  row 25) in the surface crate only, `thumbv7-backend` feature,
+  target-gated.
+- **Shape law:** the core crate (`rtic-embedded-task-core`) never
+  depends on RTIC (or anything) — domain state, validation, and
+  bounds live there, `#![no_std]`, and are tested on the host.
+  The surface crate owns the `#[rtic::app]` module, the resource
+  declarations, and the tasks.
+- **Concurrency law:** shared state is an RTIC `#[shared]`
+  resource; every access goes through `.lock()`; never `.await`
+  while holding a lock; one dispatcher per software-task priority
+  level.
+- **Testing law:** core + surface task logic test on the host; the
+  app itself is compile-gated for `thumbv7m-none-eabi` and
+  runtime-tested by the book's QEMU route (lm3s6965evb,
+  semihosting exit) — never claim a run that did not happen.
+- **Licence:** estate code Apache-2.0; RTIC is MIT OR Apache-2.0.
+- **Skill of record:** `local-rtic` (estate custom skills).
