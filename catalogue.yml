@@ -106,6 +106,21 @@ cells:
     source: qompassai/hyprland-template@4f097eb79ee6b9d3cfb4596e78ba21e1407ba71c
     family: template
     freeze: 3e189fc3f7a966c5eb8d6b0b20cf2b9da1a17b40126b180e35584d888d18d5af
+  - path: cells/intel
+    ref: a376662a62590983e306856db0162991480628a1
+    source: qompassai/intel@a359a2866218520f95b77ce640b15d6667912711
+    family: template
+    freeze: 801183fabc5811304ed145f9d3b9096af64266bae7988387226a1014efe5757f
+  - path: cells/intel-oneapi
+    ref: 8fb6e3329c37d610d82de67fe44c658db3b0d539
+    source: qompassai/intel@a359a2866218520f95b77ce640b15d6667912711
+    family: template
+    freeze: 121497d7d883bd76820122200f934864da5a91ea5c8c51b8e2e2e5a6d9a874d3
+  - path: cells/intel-openvino
+    ref: 6ede65838ca02a997ecdfcfa440097809bada4f1
+    source: qompassai/intel@a359a2866218520f95b77ce640b15d6667912711
+    family: template
+    freeze: 09b8b26d94e969778d8faa57227edf441ea766535728ba349fdfd0849eb7b345
   - path: cells/java
     ref: 06d787abd40f5a0a2e27a036d0d4cbd7bc6247b7
     source: qompassai/java@13b63ed914ad2306a237a2b93662227b61a6573d
