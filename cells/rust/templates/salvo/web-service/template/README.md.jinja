@@ -1,0 +1,23 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Salvo web service in the estate core/surface shape: a
+framework-free core crate (`salvo-web-service-core` — a validated,
+bounded in-memory item store) and a Salvo surface crate
+(`salvo-web-service-surface`, the only Salvo dependent, pinned
+`salvo = "=1.3.0"`), exposing `GET /health` and the `/items`
+resource.
+
+Rendered from the wannier cell `cells/rust/templates/salvo/web-service`.
+Census of record: CENSUS.md row 6 (Salvo 1.3.0, Apache-2.0).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests drive every route through
+`salvo::test::TestClient` — no port is bound.
