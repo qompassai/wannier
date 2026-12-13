@@ -1,0 +1,19 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+ratatui `tui-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). ratatui `=0.30.2` (exact pin,
+  census of record CENSUS.md row 20) in the surface crate only,
+  with its default features (crossterm backend).
+- **Shape law:** the core crate (`ratatui-tui-app-core`) never
+  depends on ratatui — domain state, validation, and bounds live
+  there and are tested without a terminal. The surface crate owns
+  the `TuiApp` type, its widget tree (`render`), and the terminal
+  entry point (`ratatui::run` event loop in `main.rs`).
+- **Testing law:** surface tests run headlessly through a
+  `TestBackend` terminal; no test opens a real terminal or needs
+  a display.
+- **Licence:** estate code Apache-2.0; ratatui is MIT.
+- **Skill of record:** `local-ratatui` (estate custom skills).

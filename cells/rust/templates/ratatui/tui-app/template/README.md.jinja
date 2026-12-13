@@ -1,0 +1,23 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A ratatui TUI app in the estate core/surface shape: a
+framework-free core crate (`ratatui-tui-app-core` — a validated,
+bounded in-memory item store) and a ratatui surface crate
+(`ratatui-tui-app-surface`, the only ratatui dependent, pinned
+`ratatui = "=0.30.2"` with default features).
+
+Rendered from the wannier cell `cells/rust/templates/ratatui/tui-app`.
+Census of record: CENSUS.md row 20 (ratatui 0.30.2, MIT).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests draw the app into a `Terminal` over a
+`TestBackend` and assert on the resulting buffer contents; no real
+terminal is opened.

@@ -301,6 +301,7 @@ cells:
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
     freeze: 8c78f407368e14401617d2a9f8248bf71825d062c2f2c4c7d2055285e3e412d8
+    freeze: 076cf63abe805956ce0921288df3a2fc0df85e2f1b8c91fbccf1ce9185b3fd42
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
@@ -527,3 +528,7 @@ cells:
 
     family: harness
     freeze: d6711ad21bf38cc57577bbd154cf1e23f3eff48f37892e53b68ff5f1d00dea4a
+  - path: cells/rust/templates/ratatui/tui-app
+    ref: 6c33077108a87fa7c18060b6aa21cc899c8a8c86
+    family: template
+    freeze: a654288c82435b1ddccb1be1d2da13adf9f5c7c4168d2e73b68a463cf16ac0a4
