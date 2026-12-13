@@ -1,0 +1,27 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Rocket 0.5.4 web service in the estate core/surface shape,
+rendered from the wannier cell `cells/rust/templates/rocket/web-service`.
+
+- `crates/rocket-web-service-core/` — framework-free domain core:
+  a validated, bounded in-memory item store with typed errors.
+  It never depends on Rocket (mechanical grep gate on its
+  `[dependencies]` section).
+- `crates/rocket-web-service-surface/` — the Rocket surface: the
+  `build_rocket()` builder, managed state, `GET /health` and
+  `GET /items/<id>` handlers, and headless route tests through
+  `rocket::local::blocking::Client`.
+
+Census of record: CENSUS.md row 4 — Rocket, crate `rocket`, version
+0.5.4, licence MIT OR Apache-2.0 (crates.io API). The surface pins
+`rocket = "=0.5.4"`. Estate code is Apache-2.0. Edition 2024;
+toolchain pin nightly-2026-09-25.
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
