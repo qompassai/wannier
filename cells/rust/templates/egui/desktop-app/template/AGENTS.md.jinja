@@ -1,0 +1,19 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+egui `desktop-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). egui `=0.38.0` (exact pin,
+  census of record CENSUS.md row 14) in the surface crate only,
+  through eframe `=0.38.0` with its default features.
+- **Shape law:** the core crate (`egui-desktop-app-core`) never
+  depends on egui — domain state, validation, and bounds live
+  there and are tested without a GUI. The surface crate owns the
+  `DesktopApp` type, its `eframe::App` impl, the panel content,
+  and the native entry point (`eframe::run_native` in `main.rs`).
+- **Testing law:** surface tests run headlessly through
+  `Context::run_ui` with `RawInput::default()`; no test opens a
+  window or needs a GPU or display.
+- **Licence:** estate code Apache-2.0; egui is MIT OR Apache-2.0.
+- **Skill of record:** `local-egui` (estate custom skills).
