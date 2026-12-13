@@ -301,7 +301,6 @@ cells:
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
     freeze: 4d460e2d2ef0d6de6e0b4ac345869c3aad451e882f03d2e0eea9bb59afe547a1
-    freeze: ad10d71124f08dc00804a5cec6a5f639bfbc94ed0ce810cf966e662d5740507d
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
