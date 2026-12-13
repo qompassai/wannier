@@ -370,10 +370,10 @@ fn real_catalogue_pins_match() {
         return;
     }
     let store = Store::load(&root).unwrap();
-    assert_eq!(store.entries().len(), 83);
+    assert_eq!(store.entries().len(), 84);
     store.census().unwrap();
     let listed = store.list(None, ListView::Full).unwrap();
-    assert_eq!(listed["count"], json!(83));
+    assert_eq!(listed["count"], json!(84));
     // Spot-check one document end to end.
     let (_entry, doc) = store.get_document("cells/rust").unwrap();
     assert_eq!(doc["id"], json!("cells/rust"));
