@@ -300,7 +300,7 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 6a3e7d9817c292d90b8353c68f53179959cf363fd2daf07ef8610bae7495bd6e
+    freeze: 8c78f407368e14401617d2a9f8248bf71825d062c2f2c4c7d2055285e3e412d8
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
@@ -381,6 +381,10 @@ cells:
     ref: 9fe49c1763411827d40328c1b53dc0ee0e234655
     family: template
     freeze: 25b0915b2766b0a9f454da31812a49121120cab8f9ba7ca54c4f53ca7be0bfa1
+  - path: cells/rust/templates/clap/cli-tool
+    ref: 21d4d1755ec65bbbfb352255ad93035371eda6cd
+    family: template
+    freeze: 4df45cf6600526fdcaa2524344d09999b1533560c5fe6060cae7c71ee8b0105f
   - path: cells/salesforce-template
     ref: 4ffdaef2cc00955bb4150fb4c31e12c47d0e97c8
     source: qompassai/salesforce-template@ed7e22f8d5fff69fb0be55c203fd7f201ae8cb8f
