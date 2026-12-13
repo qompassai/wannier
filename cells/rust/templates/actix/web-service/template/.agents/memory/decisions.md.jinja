@@ -1,0 +1,8 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never depends
+  on Actix (template gate: grep its Cargo.toml [dependencies];
+  build+test headless).
+- 2026-12-12: actix-web pinned `=4.23.0` (census of record, CENSUS.md
+  row 3); the web framework's crate is `actix-web`, not the `actix`
+  actor-framework crate.

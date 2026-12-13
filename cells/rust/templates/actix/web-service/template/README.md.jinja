@@ -1,0 +1,24 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+An Actix Web service in the estate core/surface shape: a
+framework-free core crate (`actix-web-service-core` — a validated,
+bounded in-memory item store) and an Actix surface crate
+(`actix-web-service-surface`, the only actix dependent, pinned
+`actix-web = "=4.23.0"`). Routes: `GET /health`, `GET /items`,
+`POST /items`, `GET /items/{id}`.
+
+Rendered from the wannier cell `cells/rust/templates/actix/web-service`.
+Census of record: CENSUS.md row 3 (actix-web 4.23.0, MIT OR
+Apache-2.0, crates.io API quoted).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests run through `actix_web::test`; no socket
+is bound and no server is started.
