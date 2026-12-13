@@ -300,7 +300,7 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 6a3e7d9817c292d90b8353c68f53179959cf363fd2daf07ef8610bae7495bd6e
+    freeze: 1cf8f1a76004f566e97ec558fa757dd7f1165fcd3f77aeb8704bdd9a1bf42bed
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
@@ -523,3 +523,7 @@ cells:
 
     family: harness
     freeze: d6711ad21bf38cc57577bbd154cf1e23f3eff48f37892e53b68ff5f1d00dea4a
+  - path: cells/rust/templates/bevy/game-scene
+    ref: 5b2566f37ed3648863197492f0c64bfd0d847739
+    family: template
+    freeze: da347a644bbd028d45aa6d60fe0281d456ff2659241b7295b688a8e979c09102
