@@ -1,0 +1,22 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Slint game shell in the estate core/surface shape: a framework-free
+deterministic core crate (`slint-game-shell-core`) and a Slint surface
+crate (`slint-game-shell-surface`, the only Slint dependent, pinned
+`slint = "=1.19.1"` / `slint-build = "=1.19.1"`).
+
+Rendered from the wannier cell `cells/rust/templates/slint/game-shell`.
+Census of record: CENSUS.md row 1 (Slint 1.19.1; estate relies on
+LicenseRef-Slint-Royalty-free-2.0 — attribution duty at distribution
+time: AboutSlint widget or the Slint badge on the download page).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: build + test only.
