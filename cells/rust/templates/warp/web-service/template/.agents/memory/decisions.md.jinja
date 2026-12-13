@@ -1,0 +1,6 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never depends
+  on Warp (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-12: Warp pinned `=0.4.4` (census of record, CENSUS.md
+  row 7), features `server` + `test`; tokio pinned `=1.54.2`.

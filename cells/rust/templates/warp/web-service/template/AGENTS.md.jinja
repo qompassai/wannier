@@ -1,0 +1,19 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Warp `web-service` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Warp `=0.4.4` (exact pin, census
+  of record CENSUS.md row 7) in the surface crate only, features
+  `server` + `test`; tokio `=1.54.2`.
+- **Shape law:** the core crate (`warp-web-service-core`) never
+  depends on Warp (or tokio/serde) — domain state, validation, and
+  bounds live there and are tested without HTTP. The surface crate
+  owns the filter tree, the JSON DTOs, the rejection mapping, and
+  `warp::serve`. Core errors map to exactly one HTTP status at the
+  boundary.
+- **Testing law:** surface tests run headlessly through
+  `warp::test`; no test starts a server or binds a port.
+- **Licence:** estate code Apache-2.0; Warp is MIT.
+- **Skill of record:** `local-warp` (estate custom skills).
