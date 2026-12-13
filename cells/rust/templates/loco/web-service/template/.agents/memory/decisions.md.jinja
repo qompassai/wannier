@@ -1,0 +1,10 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-12: core/surface split is law — the core crate never depends
+  on Loco (template gate: grep its Cargo.toml; build+test headless).
+- 2026-12-12: Loco pinned `loco-rs = "=1.4.0"` (census of record,
+  CENSUS.md row 8), default features off — a DB-free service selects
+  `cli` + `cache_inmem` and adds `testing` in dev-dependencies only.
+- 2026-12-12: surface behaviour is proven through Loco's documented
+  testing route (`loco_rs::testing::request`, `#[serial]`), never by
+  leaving a server running.
