@@ -301,6 +301,7 @@ cells:
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
     freeze: 4d460e2d2ef0d6de6e0b4ac345869c3aad451e882f03d2e0eea9bb59afe547a1
+    freeze: 93b86ef69d36a959c40d02dbc16d497d02c2e0416da5e96b7461b71f20dbf86d
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
@@ -353,6 +354,10 @@ cells:
     ref: d0a98436fc4f46ba6b3d0a453e5f189fe9afe6af
     family: template
     freeze: f640f0dddd00d6ef34f1ee593347d6f5edee83a5aa8748a74cd617ef06de630e
+  - path: cells/rust/templates/relm4/desktop-app
+    ref: ddc035fd0b7f172be925a724227e5bc4a4210d48
+    family: template
+    freeze: 931b8cbb8582950b7e6188e9d2b7e4a31fb02b16404772b27ea47ec8a93e9351
   - path: cells/rust/templates/sycamore/web-app
     ref: 3e6d3b2dafd2617a7432351e6182b91e8fadc9fb
     family: template

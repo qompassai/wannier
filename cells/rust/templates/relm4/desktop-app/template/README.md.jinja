@@ -1,0 +1,25 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Relm4 desktop app in the estate core/surface shape: a
+framework-free core crate (`relm4-desktop-app-core` — a validated,
+bounded in-memory item store) and a Relm4 surface crate
+(`relm4-desktop-app-surface`, the only relm4 dependent, pinned
+`relm4 = "=0.11.0"`, default features only).
+
+Rendered from the wannier cell `cells/rust/templates/relm4/desktop-app`.
+Census of record: CENSUS.md row 17 (Relm4 0.11.0, Apache-2.0 OR MIT).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+```
+
+Headless: the surface tests drive the component's message logic
+(`ItemsApp::apply`, the method `update` delegates to) on a
+constructed model and assert on the store and error state; no
+window is opened and no display is required. Widget construction
+and the `RelmApp` run loop are compile-gated only.
