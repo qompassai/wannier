@@ -285,11 +285,19 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 6ef184bcd11bf0c7af9f074dd43daba4b2973f27783a7462ffba58b4f0bb8aea
+    freeze: 6796a8b479417cbfc209d50cb7455dce4d7fa6d76cd7d9fe62cc3b1e9d05102e
   - path: cells/rust/templates/rmcp/mcp-salvo-server
     ref: 882385776b6ee399ad983ea3160f85e185ec7d24
     family: template
     freeze: e6b2e19680120e0bfec5a137042967fc6d1b02e8b1bbc303460a73266ca8ed09
+  - path: cells/rust/templates/rmcp/mcp-app-server
+    ref: ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
+    family: template
+    freeze: 60c941798ccdaa87de0bc3f62f914b9c45ff0a77fe5fc794c4a2ffc02a41606e
+  - path: cells/rust/templates/rmcp/mcp-app-repo
+    ref: ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
+    family: template
+    freeze: 44737953123b9fa71a8f3f320f8a8e86aa45f00623d798c3c8e8369547b985bd
   - path: cells/salesforce-template
     ref: 4ffdaef2cc00955bb4150fb4c31e12c47d0e97c8
     source: qompassai/salesforce-template@ed7e22f8d5fff69fb0be55c203fd7f201ae8cb8f
