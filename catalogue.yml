@@ -300,7 +300,7 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 5cf4612ce52d2d7fa15abc67c6dd18060b34f9f79950694f158e88d8df878511
+    freeze: 0f338be381411ce4f86d814dda828214981a62a1f16834ddf5a427ee97180517
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
@@ -547,6 +547,10 @@ cells:
     ref: 6c33077108a87fa7c18060b6aa21cc899c8a8c86
     family: template
     freeze: a654288c82435b1ddccb1be1d2da13adf9f5c7c4168d2e73b68a463cf16ac0a4
+  - path: cells/rust/templates/gpui/dual-app
+    ref: 0e0fd6a39b74baf61394ce623d04f0beb36e61bb
+    family: template
+    freeze: c581ceef2dc770d41be68c43ca0585e41d86ab0857b5740512be9b5e0ab17d9a
   - path: cells/rust/templates/bevy/game-scene
     ref: 5b2566f37ed3648863197492f0c64bfd0d847739
     family: template
