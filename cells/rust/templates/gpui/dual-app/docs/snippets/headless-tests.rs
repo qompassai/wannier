@@ -8,7 +8,7 @@ mod tests {
     use crate::bootstrap::HelloView;
     use crate::entity_ops::StoreOps;
     use crate::tui_frame::draw;
-    use gpui::TestAppContext;
+    use gpui::{AppContext, TestAppContext};
     use ratatui::Terminal;
     use ratatui::backend::TestBackend;
 

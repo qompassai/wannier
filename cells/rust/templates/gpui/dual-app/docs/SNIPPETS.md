@@ -81,9 +81,9 @@ shape, so the parity battery can drive them identically.
 //! methods on the surface's app type, each delegating to the
 //! framework-free core, errors kept as state for the status
 //! line. Presentation (listeners, keys) calls these and only
-//! these.
+//! these. Mirrors the template surfaces' app types.
 
-use gpui_dual_app_core::{ItemStore, StoreError};
+use gpui_dual_app_core::{Item, ItemStore, StoreError};
 
 /// The surface-side app state: the core store plus the two
 /// pieces of presentation state (the draft being edited, the
@@ -91,8 +91,8 @@ use gpui_dual_app_core::{ItemStore, StoreError};
 pub struct StoreOps {
     store: ItemStore,
     draft: String,
-    last_error: Option<StoreError>,
-    next_id: u64,
+    last_error: Option<String>,
+    next_id: u32,
 }
 
 impl StoreOps {
@@ -134,30 +134,29 @@ impl StoreOps {
     /// Insert the current draft as a new item.
     pub fn add_draft(&mut self) -> Result<(), StoreError> {
         let name = self.draft.clone();
-        let id = self.next_id;
-        match self.store.insert(id, &name) {
-            Ok(()) => {
+        match self.store.insert(self.next_id, &name) {
+            Ok(_item) => {
                 self.next_id += 1;
                 self.draft.clear();
                 self.last_error = None;
                 Ok(())
             }
             Err(error) => {
-                self.last_error = Some(error);
+                self.last_error = Some(error.to_string());
                 Err(error)
             }
         }
     }
 
-    /// Remove one item by id.
-    pub fn remove_by_id(&mut self, id: u64) -> Result<(), StoreError> {
+    /// Remove one item by id, returning it.
+    pub fn remove_by_id(&mut self, id: u32) -> Result<Item, StoreError> {
         match self.store.remove(id) {
-            Ok(()) => {
+            Ok(item) => {
                 self.last_error = None;
-                Ok(())
+                Ok(item)
             }
             Err(error) => {
-                self.last_error = Some(error);
+                self.last_error = Some(error.to_string());
                 Err(error)
             }
         }
@@ -226,7 +225,7 @@ mod tests {
     use crate::bootstrap::HelloView;
     use crate::entity_ops::StoreOps;
     use crate::tui_frame::draw;
-    use gpui::TestAppContext;
+    use gpui::{AppContext, TestAppContext};
     use ratatui::Terminal;
     use ratatui::backend::TestBackend;
 
