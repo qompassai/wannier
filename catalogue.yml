@@ -65,7 +65,7 @@ cells:
     ref: 76710c9a2cebdc5b4c544610aed2c32df80895a5
     source: NTRanch/game_templates@b40cc1eacddd338a664fd2a872cd41ce42c36227
     family: template
-    freeze: efdf2715810ced92c8c781ac8ab96cfc249e5b892d65a86558f307ebd4cad201
+    freeze: 079f0f863938224f38354b879eb28daaaf181dfe320ebe2aa4e75e3466b1730d
   - path: cells/git-template
     ref: e04ca905c74d866fe389aa21ca2357ef85f93104
     source: qompassai/git-template@7f772f44c4533af5ee0b919a67601ac049dda919
@@ -295,7 +295,7 @@ cells:
     ref: 185056f2ac3f3149e2e90637e5e491613ff673d6
     source: qompassai/rtemplate@a8be0c6249d060e509006942574a5f5b5e936a64
     family: template
-    freeze: 2f9792d4a3974051b14634f447a1f17994bed2e8f02ef937106abec26f7d2cf4
+    freeze: 9bcb0e0e6cfd7d6eb75dbbffaf331ca6462ec10695de99fc99cf72db399b2dbc
   - path: cells/rust
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
