@@ -1,0 +1,30 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+gpui `dual-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). GPUI `=0.3.0` (exact crates.io
+  pins: `gpui`, and `gpui_platform` with the wayland/x11
+  features; census of record in the cell's landing record) in
+  the GPUI surface crate only. ratatui `=0.30.2` (exact pin,
+  CENSUS.md row 20) in the TUI surface crate only.
+- **Shape law:** the core crate (`gpui-dual-app-core`) never
+  depends on a framework — domain state, validation, and bounds
+  live there and are tested without a window or a terminal.
+  Each surface owns its app type, its presentation, and its
+  entry point (GPUI: the `gpui_platform::application()`
+  bootstrap in `main.rs`; TUI: the `ratatui::run` event loop
+  in `main.rs`).
+- **Parity law:** the two surfaces expose the same factored
+  operations over the core (`scripts/parity-ops.txt` is the
+  list of record). Add an operation to both surfaces and both
+  parity batteries in the same change; `scripts/check-parity.sh`
+  fails by name otherwise.
+- **Testing law:** surface tests run headlessly — GPUI through
+  `TestAppContext` / `VisualTestContext`, the TUI through a
+  `TestBackend` terminal; no test opens a real window or
+  terminal or needs a display.
+- **Licence:** estate code Apache-2.0; GPUI is Apache-2.0;
+  ratatui is MIT.
+- **Skill of record:** `local-gpui` (estate custom skills).

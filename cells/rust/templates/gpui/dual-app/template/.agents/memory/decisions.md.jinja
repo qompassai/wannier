@@ -1,0 +1,16 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: core + N-surfaces split is law — the core crate
+  never depends on a framework (template gate: build + test
+  headless; the core manifest names no framework dependency).
+- 2026-12-15: GPUI pinned `=0.3.0` and ratatui pinned
+  `=0.30.2` as exact crates.io pins (census of record in the
+  cell's landing record / CENSUS.md row 20); a floating or
+  git-form GPUI reference is a defect
+  (`scripts/check-gpui-pin.sh`).
+- 2026-12-15: the two surfaces are held to parity —
+  `scripts/parity-ops.txt` is the operation list of record and
+  both parity batteries run the same scripted sequence.
+- 2026-12-15: headless routes are the test routes of record —
+  GPUI `TestAppContext` / `VisualTestContext`, ratatui
+  `TestBackend`.

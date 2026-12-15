@@ -1,0 +1,60 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - LICENSE
+    - .gitignore
+    - bacon.toml
+    - flake.nix
+    - flake.lock
+    - rust-toolchain.toml
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - crates/gpui-dual-app-core/Cargo.toml
+    - crates/gpui-dual-app-core/src/lib.rs
+    - crates/gpui-dual-app-core/tests/adversarial.rs
+    - crates/gpui-dual-app-surface-gpui/Cargo.toml
+    - crates/gpui-dual-app-surface-gpui/src/lib.rs
+    - crates/gpui-dual-app-surface-gpui/src/main.rs
+    - crates/gpui-dual-app-surface-gpui/tests/headless.rs
+    - crates/gpui-dual-app-surface-gpui/tests/parity.rs
+    - crates/gpui-dual-app-surface-tui/Cargo.toml
+    - crates/gpui-dual-app-surface-tui/src/lib.rs
+    - crates/gpui-dual-app-surface-tui/src/main.rs
+    - crates/gpui-dual-app-surface-tui/tests/headless.rs
+    - crates/gpui-dual-app-surface-tui/tests/parity.rs
+    - scripts/parity-ops.txt
+    - scripts/check-parity.sh
+    - scripts/check-gpui-pin.sh
+_publish:
+  ecosystem: crates-io
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "cargo publish --dry-run -p gpui-dual-app-core"
+questions:
+  project_name:
+    type: str
+    help: Project name (used in the rendered README, AGENTS.md, and flake metadata)
+    default: gpui-dual-app
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A dual-surface desktop + terminal app in the estate core/surface shape (framework-free core, GPUI surface, ratatui surface)"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder and flake metadata
+    choices: [qompassai, ntranch]
+    default: qompassai

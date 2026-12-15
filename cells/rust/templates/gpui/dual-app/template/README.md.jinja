@@ -1,0 +1,56 @@
+# {{ project_name }}
+
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+<!-- BADGE KIT — activate on GitHub publication: substitute
+     {{OWNER}}/{{REPO}}/{{VERSIONS_INCLUDED}}, remove the
+     comment markers, and replace the static licence badge
+     above with the live one.
+[![License](https://img.shields.io/github/license/{{OWNER}}/{{REPO}})](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/{{OWNER}}/{{REPO}}/total)](https://github.com/{{OWNER}}/{{REPO}}/releases)
+[![Visitors](https://komarev.com/ghpvc/?username={{OWNER}}&repo={{REPO}}&label=Visitors&color=blue)](https://github.com/{{OWNER}}/{{REPO}})
+[![Top language](https://img.shields.io/github/languages/top/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Languages](https://img.shields.io/github/languages/count/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}})
+[![Latest release](https://img.shields.io/github/v/release/{{OWNER}}/{{REPO}})](https://github.com/{{OWNER}}/{{REPO}}/releases)
+
+**Versions included:** {{VERSIONS_INCLUDED}} · [all releases](https://github.com/{{OWNER}}/{{REPO}}/releases)
+-->
+
+{{ project_description }}
+
+A dual-surface app in the estate core + N-surfaces shape: a
+framework-free core crate (`gpui-dual-app-core` — a validated,
+bounded in-memory item store) and two surface crates over it —
+`gpui-dual-app-surface-gpui` (the only GPUI dependent, pinned
+`gpui` / `gpui_platform` `=0.3.0` with default features plus the
+wayland/x11 platform features) and
+`gpui-dual-app-surface-tui` (the only ratatui dependent, pinned
+`ratatui = "=0.30.2"` with default features). Both surfaces
+expose the same factored operations over the same core.
+
+Rendered from the wannier cell `cells/rust/templates/gpui/dual-app`.
+Census of record: the cell's landing record (GPUI 0.3.0,
+Apache-2.0, published 2026-12-09) and CENSUS.md row 20
+(ratatui 0.30.2, MIT).
+
+## Gate
+
+```sh
+cargo build --locked
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+cargo fmt --check
+bash scripts/check-parity.sh
+bash scripts/check-gpui-pin.sh
+```
+
+Headless: the GPUI surface tests run on a `TestAppContext`
+(entity behaviour) and a window over a `VisualTestContext`
+(render smoke); the TUI surface tests draw into a `Terminal`
+over a `TestBackend` and assert on the buffer. No test opens a
+real window or terminal. The parity batteries in both surfaces
+run the same scripted operation sequence with the same
+assertions; `check-parity.sh` fails by name when an operation
+from `scripts/parity-ops.txt` is missing from either surface,
+and `check-gpui-pin.sh` fails by name when any GPUI manifest
+entry is not the exact `=0.3.0` crates.io pin.
