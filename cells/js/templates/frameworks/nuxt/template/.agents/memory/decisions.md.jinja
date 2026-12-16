@@ -1,0 +1,19 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: Nuxt pinned `4.7.1` (npm registry, 2026-12-15),
+  resolving Vue `3.5.47`; TypeScript `6.0.3` checked by
+  `vue-tsc` `3.4.2` via `pnpm typecheck` — TS 7 is rejected by
+  the Volar `<7` peer constraint (see the cell's
+  FRAMEWORK-CHOICE.md).
+- 2026-12-15: pages fetch through `useFetch` against
+  `runtimeConfig.apiBase` and validate every payload with
+  `parseItems`; raw responses never reach the template.
+- 2026-12-15: `pnpm-workspace.yaml` carries `allowBuilds` for
+  esbuild and named `minimumReleaseAgeExclude` entries for the
+  two pins pnpm 12's default policy flags as too new —
+  deliberate, per-package, never a blanket policy relaxation.
+- 2026-12-15: dev `/api` traffic goes through Nitro's dev proxy
+  to the Python tier on loopback; production is the Nitro
+  server as BFF — no CORS configuration ships in this template.
+- 2026-12-15: Nitro routes may absorb presentation duties
+  only; the Python tier stays the system of record.

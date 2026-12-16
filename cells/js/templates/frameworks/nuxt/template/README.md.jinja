@@ -1,0 +1,27 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Nuxt 4 + Vue 3 + TypeScript app: the index page
+(`app/pages/index.vue`) fetches `GET /api/items` (shape
+`{ id, name, detail }[]`) with `useFetch`, validates the payload
+through `parseItems` (`app/utils/items.ts`), and renders the
+typed items. In dev, Nitro's dev proxy forwards `/api` to the
+Python tier (Flask sketch in `pairing/server.py`) at
+`http://127.0.0.1:8000`; in production the built Nitro server
+(`.output/server/index.mjs`) fronts the Python tier as a BFF,
+reaching it via `runtimeConfig.apiBase` (`NUXT_API_BASE`).
+
+Rendered from the wannier cell `cells/js/templates/frameworks/nuxt`.
+Pins: nuxt `4.7.1`, vue `3.5.47` (resolved), typescript `6.0.3`,
+vue-tsc `3.4.2`, vitest `5.1.2` (npm registry, 2026-12-15).
+
+## Gate
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build      # nuxt build
+pnpm typecheck  # nuxt typecheck
+pnpm test       # vitest run
+pnpm lint       # biome check .
+```
