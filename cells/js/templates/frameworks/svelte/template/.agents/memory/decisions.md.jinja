@@ -1,0 +1,15 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: Svelte pinned `5.61.1` (npm registry, 2026-12-15);
+  Vite `8.4.4` with `@sveltejs/vite-plugin-svelte` `7.3.3`;
+  TypeScript `6.0.3` checked by `svelte-check` `4.8.1` inside
+  `pnpm build` (the newest stable TypeScript inside
+  svelte-check's peer range — see the cell's
+  FRAMEWORK-CHOICE.md).
+- 2026-12-15: all API access goes through the typed client in
+  `src/api.ts`; components never call `fetch` directly.
+- 2026-12-15: components use the Svelte 5 runes idiom
+  (`$state` / `$effect`); no legacy reactive declarations.
+- 2026-12-15: dev `/api` traffic goes through the Vite proxy to
+  the Python tier on loopback; production is same-origin — no
+  CORS configuration ships in this template.

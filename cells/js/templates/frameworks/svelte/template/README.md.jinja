@@ -1,0 +1,25 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Svelte 5 + Vite + TypeScript single-page app: the typed client
+in `src/api.ts` fetches `GET /api/items` (shape
+`{ id, name, detail }[]`) and `src/App.svelte` (runes idiom:
+`$state` / `$effect`) renders the items. In dev, Vite proxies
+`/api` to the Python tier (FastAPI sketch in `pairing/server.py`)
+at `http://127.0.0.1:8000`; in production the built assets are
+served same-origin with `/api`.
+
+Rendered from the wannier cell
+`cells/js/templates/frameworks/svelte`. Pins: svelte `5.61.1`,
+vite `8.4.4`, typescript `6.0.3`, svelte-check `4.8.1`,
+vitest `5.1.2` (npm registry, 2026-12-15).
+
+## Gate
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build   # svelte-check --tsconfig ./tsconfig.json && vite build
+pnpm test    # vitest run
+pnpm lint    # biome check .
+```

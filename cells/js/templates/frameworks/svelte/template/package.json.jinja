@@ -1,0 +1,31 @@
+{
+  "name": "{{ project_name }}",
+  "version": "0.1.0",
+  "description": "{{ project_description }}",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "svelte-check --tsconfig ./tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "svelte": "5.61.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@testing-library/svelte": "5.4.2",
+    "jsdom": "31.3.0",
+    "svelte-check": "4.8.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}
