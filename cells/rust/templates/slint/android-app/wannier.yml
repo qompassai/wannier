@@ -1,0 +1,56 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - AGENTS.md
+    - LICENSE
+    - Cargo.toml
+    - Cargo.lock
+    - README.md
+    - CHANGELOG.md
+    - flake.nix
+    - flake.lock
+    - .gitignore
+    - rust-toolchain.toml
+    - bacon.toml
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - crates/slint-android-app-core/Cargo.toml
+    - crates/slint-android-app-core/src/lib.rs
+    - crates/slint-android-app-core/tests/adversarial.rs
+    - crates/slint-android-app-surface/Cargo.toml
+    - crates/slint-android-app-surface/build.rs
+    - crates/slint-android-app-surface/src/lib.rs
+    - crates/slint-android-app-surface/src/main.rs
+    - crates/slint-android-app-surface/ui/app-window.slint
+    - crates/slint-android-app-surface/tests/binding.rs
+    - crates/slint-android-app-surface/AndroidManifest.xml
+    - scripts/build-android.sh
+_publish:
+  ecosystem: crates-io
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "cargo publish --dry-run -p slint-android-app-core"
+questions:
+  project_name:
+    type: str
+    help: Project name (used in the rendered README, AGENTS.md, and flake metadata)
+    default: slint-android-app
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A Slint Android application in the estate core/surface shape (framework-free core, Slint surface, NDK APK route)"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder and flake metadata
+    choices: [qompassai, ntranch]
+    default: qompassai

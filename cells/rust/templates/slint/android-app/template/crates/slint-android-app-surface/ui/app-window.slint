@@ -1,0 +1,38 @@
+// Slint Android app window — phone-shaped, the estate game
+// face on mobile. Root properties are the core -> surface
+// direction (set from Rust via the generated set_<name>
+// accessors); callbacks are the surface -> core direction
+// (handled in Rust via the generated on_<name>).
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "Slint Android App";
+    preferred-width: 360px;
+    preferred-height: 640px;
+
+    in-out property <int> count: 0;
+    in-out property <string> message: "Tap the button to begin.";
+
+    callback tap-requested;
+    callback reset-requested;
+
+    VerticalBox {
+        Text {
+            text: "Taps: " + root.count;
+            font-size: 24px;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: root.message;
+            horizontal-alignment: center;
+        }
+        Button {
+            text: "Tap";
+            clicked => { root.tap-requested(); }
+        }
+        Button {
+            text: "Reset";
+            clicked => { root.reset-requested(); }
+        }
+    }
+}

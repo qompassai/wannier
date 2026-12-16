@@ -1,0 +1,30 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Slint Android application in the estate core/surface shape: a
+framework-free deterministic core crate (`slint-android-app-core`)
+and a Slint surface crate (`slint-android-app-surface`, the only
+Slint dependent, pinned `slint = "=1.19.1"` /
+`slint-build = "=1.19.1"`). One `run()` serves both the desktop
+preview binary and the Android activity (cdylib +
+`backend-android-activity-06`).
+
+Rendered from the wannier cell
+`cells/rust/templates/slint/android-app`. Census of record:
+CENSUS.md row 1 (Slint 1.19.1; estate relies on
+LicenseRef-Slint-Royalty-free-2.0 — attribution duty at
+distribution time: AboutSlint widget or the Slint badge on the
+download page).
+
+## Gates
+
+```sh
+cargo build --locked
+cargo test --locked
+scripts/build-android.sh   # APK: target/android/<package-id>.apk
+```
+
+The host gate is headless (build + test). The Android script
+needs the SDK + NDK (defaults: `/opt/android-sdk`, NDK
+30.0.16248370); it signs with the standard debug key.

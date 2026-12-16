@@ -1,0 +1,23 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Slint `android-app` cell).
+
+- **Stack:** Rust, edition 2024, toolchain `rust-toolchain.toml`
+  (estate pin nightly-2026-09-25). Slint `=1.19.1` (exact pin, census
+  of record CENSUS.md row 1) in the surface crate only.
+- **Shape law:** the core crate (`slint-android-app-core`) never
+  depends on Slint or Android — app state and its transitions live
+  there and are tested headlessly. The surface crate owns the
+  `.slint` window, `build.rs`, the binding (properties flow core ->
+  surface, callbacks flow surface -> core), and both entry points:
+  the desktop preview binary and the Android `android_main` cdylib
+  entry. Generated code is never edited.
+- **Android gate:** `scripts/build-android.sh` — plain cargo +
+  NDK clang + aapt2 + apksigner, no Gradle, no cargo-ndk. The
+  manifest of record is
+  `crates/slint-android-app-surface/AndroidManifest.xml`.
+- **Licence:** estate code Apache-2.0; Slint is relied on under
+  LicenseRef-Slint-Royalty-free-2.0 — a distributed binary carries
+  the AboutSlint widget or the Slint badge on its download page.
+- **Skill of record:** `local-slint` (estate custom skills).

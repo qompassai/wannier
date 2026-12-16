@@ -1,0 +1,30 @@
+[package]
+name = "slint-android-app-surface"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Slint surface for the Android app template: the only crate that depends on Slint. Builds a desktop preview binary and the Android cdylib (android-activity 0.6 backend) from the same run(). Census of record: CENSUS.md row 1 — Slint 1.19.1, licence GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0; estate relies on LicenseRef-Slint-Royalty-free-2.0."
+build = "build.rs"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+slint = "=1.19.1"
+slint-android-app-core = { path = "../slint-android-app-core" }
+
+# The Android backend rides on the android-activity crate
+# (0.6 line) and only exists for the Android target; the host
+# build never compiles it.
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "=1.19.1", features = ["backend-android-activity-06"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+# Packaging metadata for cargo-apk-class tooling; the shipped
+# route in this template is scripts/build-android.sh (plain
+# cargo + NDK clang + aapt2), which takes its package id from
+# the environment.
+[package.metadata.android]
+application_id = "ai.qompass.slintandroidapp"

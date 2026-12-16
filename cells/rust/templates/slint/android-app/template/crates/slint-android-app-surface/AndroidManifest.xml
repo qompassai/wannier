@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android manifest for the template's packaging route
+     (scripts/build-android.sh). The activity is the stock
+     NativeActivity: the android-activity 0.6 backend Slint
+     rides on supports exactly that activity type. The
+     android:value below names the cdylib the activity loads —
+     it must match the surface crate's library name with the
+     lib prefix and .so suffix stripped. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="ai.qompass.slintandroidapp">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+
+    <application
+        android:label="Slint Android App"
+        android:hasCode="false">
+        <activity
+            android:name="android.app.NativeActivity"
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="slint_android_app_surface" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
