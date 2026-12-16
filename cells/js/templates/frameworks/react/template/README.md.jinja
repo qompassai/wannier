@@ -1,0 +1,37 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Vite + React 19 + TypeScript items browser: `src/api.ts` is a
+typed client for `GET /api/items` (`{id, name, detail}[]`),
+`src/App.tsx` renders the loading state and then the fetched list,
+and `pairing/server.py` is the FastAPI pairing sketch serving the
+same payload shape.
+
+Rendered from the wannier cell `cells/js/templates/frameworks/react`
+for {% if account == "ntranch" %}Nice Thoughts Ranch{% else %}Qompass AI{% endif %}.
+
+## Develop
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev        # Vite; /api proxies to the Python tier on 127.0.0.1:8000
+```
+
+Run the pairing sketch in a second terminal:
+
+```sh
+uvicorn pairing.server:app --port 8000
+```
+
+## Gate
+
+```sh
+pnpm build      # tsc --noEmit && vite build
+pnpm test       # vitest run (Testing Library, mocked fetch)
+pnpm lint       # biome check .
+```
+
+## Licence
+
+Estate code Apache-2.0; React is MIT.

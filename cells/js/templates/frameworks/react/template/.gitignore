@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.output/
+.next/
+.nuxt/
+.svelte-kit/
+
+# Indexing output
+.scip/
+
+# Agent state — local to a session, never committed
+.claude/settings.local.json
+agent-memory-local/
+**/transcripts/

@@ -1,0 +1,27 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the
+wannier React cell).
+
+- **Stack:** React 19.3.1 + Vite 8.4.4 + TypeScript 7.0.2, all
+  exact pins in `package.json`; Node 22 LTS; pnpm 12.29.0
+  (`packageManager` pin, `pnpm-lock.yaml` is the lockfile of
+  record — regenerate it with `pnpm install` after any pin
+  change, never hand-edit it).
+- **Type posture:** `strict`, `noUncheckedIndexedAccess`,
+  `noImplicitOverride`, `moduleResolution: "bundler"`. Data from
+  the network is `unknown` until a runtime check admits it (see
+  `src/api.ts`); no unchecked casts across the API boundary.
+- **Pairing contract:** the app consumes `GET /api/items` →
+  `{id, name, detail}[]` via the relative path `/api/items` in
+  every topology. Dev: the Vite proxy forwards `/api` to the
+  Python tier on `127.0.0.1:8000` (no CORS). Production: built
+  assets and `/api` share an origin. The contract of record is the
+  cell's `docs/PAIRING.md`.
+- **Testing:** Vitest + Testing Library + jsdom; tests mock
+  `fetch` and assert rendered behaviour (loading state resolving
+  to the fetched list, the error line), never implementation
+  details.
+- **Lint/format:** Biome — `pnpm lint` = `biome check .`
+  (2-space indent, single quotes, semicolons always).
+- **Licence:** estate code Apache-2.0; React is MIT.

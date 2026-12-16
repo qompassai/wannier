@@ -1,0 +1,12 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: the API boundary is typed and checked — network
+  data is `unknown` until the runtime shape check in `src/api.ts`
+  admits it; the client uses the relative path `/api/items` in
+  every topology (Vite proxy in dev, same origin in production).
+- 2026-12-15: exact pins only (react 19.3.1, vite 8.4.4,
+  typescript 7.0.2, vitest 5.1.2, biome 2.6.11);
+  `pnpm-lock.yaml` is generated, never hand-edited.
+- 2026-12-15: tests assert rendered behaviour through Testing
+  Library with a mocked `fetch` — no implementation-detail
+  assertions, no snapshots of record.
