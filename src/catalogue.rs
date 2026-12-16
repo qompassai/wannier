@@ -999,9 +999,63 @@ fn rewrite_manifest(text: &str, entry: &Entry) -> String {
     }
 }
 
+/// The server config file, read under the flag/env overrides:
+/// `$XDG_CONFIG_HOME/wannier/wannier.toml` (env-first, `~/.config`
+/// fallback). Only the behaviour settings live here; the catalogue
+/// itself is a data store and stays where it is.
+#[derive(Debug, Default, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ServerConfig {
+    /// Catalogue root (the directory carrying `catalogue.yml`).
+    catalogue_root: Option<String>,
+}
+
+/// The default server-config path for the given homes (pure, for
+/// tests): `<config-home>/wannier/wannier.toml`, where the config
+/// home is `$XDG_CONFIG_HOME` when set and non-empty, else
+/// `$HOME/.config`.
+fn server_config_path(xdg: Option<&str>, home: Option<&str>) -> PathBuf {
+    let base = match xdg {
+        Some(dir) if !dir.is_empty() => PathBuf::from(dir),
+        _ => match home {
+            Some(home) => PathBuf::from(home).join(".config"),
+            None => PathBuf::from(".config"),
+        },
+    };
+    base.join("wannier").join("wannier.toml")
+}
+
+/// Load the server config at `path`. A missing file is not an
+/// error (no settings); a file that exists but does not parse, or
+/// carries an unknown key, refuses — configuration is never
+/// guessed at.
+fn load_server_config(path: &Path) -> WnrResult<ServerConfig> {
+    if !path.is_file() {
+        return Ok(ServerConfig::default());
+    }
+    let text = std::fs::read_to_string(path)?;
+    toml::from_str(&text).map_err(|e| {
+        WnrError::invalid(format!(
+            "server config {} does not parse: {e}",
+            path.display()
+        ))
+    })
+}
+
+/// The `catalogue_root` named by the default server config file,
+/// when one is set.
+fn config_catalogue_root() -> WnrResult<Option<PathBuf>> {
+    let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+    let home = std::env::var("HOME").ok();
+    let path = server_config_path(xdg.as_deref(), home.as_deref());
+    Ok(load_server_config(&path)?.catalogue_root.map(PathBuf::from))
+}
+
 /// Resolve the catalogue root: explicit flag, else
-/// `$WANNIER_ROOT`, else the nearest ancestor of the
-/// working directory carrying `catalogue.yml`.
+/// `$WANNIER_ROOT`, else the `catalogue_root` of the server config
+/// file at `$XDG_CONFIG_HOME/wannier/wannier.toml`, else the
+/// nearest ancestor of the working directory carrying
+/// `catalogue.yml`.
 pub fn find_root(explicit: Option<&Path>) -> WnrResult<PathBuf> {
     if let Some(p) = explicit {
         return Ok(p.to_path_buf());
@@ -1010,6 +1064,9 @@ pub fn find_root(explicit: Option<&Path>) -> WnrResult<PathBuf> {
         if !env.is_empty() {
             return Ok(PathBuf::from(env));
         }
+    }
+    if let Some(root) = config_catalogue_root()? {
+        return Ok(root);
     }
     let mut dir = std::env::current_dir()?;
     loop {
