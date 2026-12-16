@@ -1,0 +1,32 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A server-rendered page enhanced in place by Alpine.js. The server
+(Python template stack - see `pairing/server.py` and the cell's
+`docs/PAIRING.md`) owns the data and the first render; Alpine owns
+in-page behaviour only:
+
+- a dropdown component (`x-data`, `x-on:click`, `x-show`,
+  `x-transition`);
+- a filter over the rows the server already rendered (`x-model` on
+  the search input, `x-show` per row) - no client-side data fetching,
+  no API.
+
+Alpine.js 3.17.6 (MIT) is vendored at `assets/alpine.min.js` and
+loaded with `defer`, per Alpine's own instruction. There is no build
+step: serve the directory statically and the page works.
+
+Rendered from the wannier cell `cells/js/templates/frameworks/alpine`.
+
+## Gate
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm lint
+```
+
+The tests load `index.html` and the vendored Alpine into jsdom, start
+Alpine, and assert the dropdown toggles and the filter hides
+non-matching rows.

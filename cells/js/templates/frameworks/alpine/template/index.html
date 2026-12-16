@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trailhead - server-rendered, Alpine-enhanced</title>
+    <link rel="stylesheet" href="assets/app.css" />
+    <script defer src="assets/alpine.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Trailhead</h1>
+
+      <!-- Dropdown: Alpine owns the open/close state; the links are
+           plain server-rendered anchors. -->
+      <div class="dropdown" x-data="{ open: false }">
+        <button
+          type="button"
+          class="dropdown-button"
+          x-on:click="open = !open"
+          x-bind:aria-expanded="open.toString()"
+          aria-haspopup="true"
+        >
+          Menu
+        </button>
+        <nav
+          class="dropdown-panel"
+          x-show="open"
+          x-transition
+          x-on:click.outside="open = false"
+        >
+          <a href="#items">Items</a>
+          <a href="#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Items: rendered by the server into the page (see
+           pairing/server.py for the template loop). Alpine filters
+           the rows already in the DOM; nothing is fetched. -->
+      <section id="items" x-data="{ query: '' }">
+        <label>
+          Filter items
+          <input
+            type="search"
+            class="filter-input"
+            x-model="query"
+            placeholder="Type to filter"
+          />
+        </label>
+        <ul class="item-list">
+          <li
+            class="item-row"
+            data-name="Trail Map"
+            x-show="query.trim() === '' || $el.dataset.name.toLowerCase().includes(query.toLowerCase())"
+          >
+            Trail Map
+          </li>
+          <li
+            class="item-row"
+            data-name="Summit Pass"
+            x-show="query.trim() === '' || $el.dataset.name.toLowerCase().includes(query.toLowerCase())"
+          >
+            Summit Pass
+          </li>
+          <li
+            class="item-row"
+            data-name="River Guide"
+            x-show="query.trim() === '' || $el.dataset.name.toLowerCase().includes(query.toLowerCase())"
+          >
+            River Guide
+          </li>
+          <li
+            class="item-row"
+            data-name="River Permit"
+            x-show="query.trim() === '' || $el.dataset.name.toLowerCase().includes(query.toLowerCase())"
+          >
+            River Permit
+          </li>
+        </ul>
+      </section>
+
+      <section id="about">
+        <p>
+          This page shipped from a Python template stack; Alpine.js
+          enhances it in place.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

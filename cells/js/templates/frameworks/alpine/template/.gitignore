@@ -1,0 +1,8 @@
+# Dependencies and tooling output
+node_modules/
+.scip/
+
+# Agent state - local to a session, never committed
+.claude/settings.local.json
+agent-memory-local/
+**/transcripts/

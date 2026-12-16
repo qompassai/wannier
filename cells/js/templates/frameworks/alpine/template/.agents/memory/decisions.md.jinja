@@ -1,0 +1,10 @@
+# Decisions - {{ project_name }}
+
+- 2026-12-15: the server owns data and first render; Alpine owns
+  in-page behaviour only - no client-side fetching, no API.
+- 2026-12-15: Alpine.js pinned `3.17.6` and vendored at
+  `assets/alpine.min.js` (no CDN, no build step); a replacement
+  artefact is recorded by sha256 in the cell's FRAMEWORK-CHOICE.md.
+- 2026-12-15: tooling pins are exact (vitest `5.1.2`, jsdom
+  `31.3.0`, @biomejs/biome `2.6.11`) and dev-only - package.json
+  carries no runtime dependency.

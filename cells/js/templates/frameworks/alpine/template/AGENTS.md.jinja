@@ -1,0 +1,19 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+Alpine `template-bridge` cell).
+
+- **Stack:** plain JavaScript, no build step. Alpine.js `3.17.6`
+  (exact pin, MIT) vendored at `assets/alpine.min.js` - never load it
+  from a CDN, never replace the vendored file without recording the
+  new artefact's sha256 in the cell's `docs/FRAMEWORK-CHOICE.md`.
+- **Shape law:** the server owns data and first render; Alpine owns
+  in-page behaviour only. No client-side data fetching, no API. Rows
+  are rendered by the server template (see `pairing/server.py`); the
+  filter hides rows already in the DOM.
+- **Tooling:** Node 22, pnpm 12.29.0, exact pins only. `pnpm test`
+  (Vitest + jsdom, real DOM behaviour assertions), `pnpm lint`
+  (Biome; the vendored minified artefact is excluded by name in
+  `biome.json`).
+- **Licence:** estate code Apache-2.0; Alpine.js is MIT.
+- **Account:** {% if account == "ntranch" %}Nice Thoughts Ranch (ntranch){% else %}Qompass AI (qompassai){% endif %}.
