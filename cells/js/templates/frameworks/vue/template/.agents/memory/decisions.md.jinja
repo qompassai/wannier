@@ -1,0 +1,14 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: Vue pinned `3.5.47` (npm registry, 2026-12-15);
+  Vite `8.4.4` with `@vitejs/plugin-vue` `6.1.1`; TypeScript
+  `6.0.3` checked by `vue-tsc` `3.4.2` inside `pnpm build`.
+- 2026-12-15: all API access goes through the typed client in
+  `src/api.ts`; components never call `fetch` directly.
+- 2026-12-15: `pnpm-workspace.yaml` carries named
+  `minimumReleaseAgeExclude` entries for the three pins pnpm
+  12's default policy flags as too new — deliberate, per-package,
+  never a blanket policy relaxation.
+- 2026-12-15: dev `/api` traffic goes through the Vite proxy to
+  the Python tier on loopback; production is same-origin — no
+  CORS configuration ships in this template.
