@@ -1,0 +1,36 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+An items browser whose frontend is Python: PyScript (vendored at
+`assets/pyscript/`, `@pyscript/core` 0.7.31, Apache-2.0) boots a
+Pyodide interpreter in the browser — pinned by URL in
+`pyscript.toml` — and `main.py` fetches `/api/items`, maps the
+payload, and renders the list into the page. The Refresh button
+re-runs the fetch from the same Python.
+
+There is no build step and no runtime npm dependency — the vendored
+dist is the runtime. `package.json` exists for the gate tooling only
+(Vitest + jsdom tests, Biome lint). The interpreter itself is the
+one thing fetched at page runtime, from the pinned CDN URL: that is
+PyScript's own design, recorded in the cell's
+`docs/FRAMEWORK-CHOICE.md`.
+
+Rendered from the wannier cell `cells/js/templates/frameworks/pyscript`.
+Python pairing contract: `docs/PAIRING.md` in the cell; the Django
+sketch ships in this render at `pairing/server.py`.
+
+## Gate
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm lint
+python3 -m py_compile main.py pairing/server.py
+python3 -m unittest discover -s tests -v
+```
+
+The Vitest battery checks the wiring (py script tag, vendored core
+hashes, the interpreter pin); the Python battery unit-tests
+`main.py`'s payload mapping under CPython with the `pyscript`
+module stubbed.

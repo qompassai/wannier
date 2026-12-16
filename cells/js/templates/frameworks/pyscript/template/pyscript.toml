@@ -1,0 +1,17 @@
+# PyScript configuration for the items browser.
+#
+# interpreter: pinned to the exact Pyodide release that
+# @pyscript/core 0.7.31 pairs with by default (see
+# docs/FRAMEWORK-CHOICE.md in the cell for the provenance). The
+# interpreter itself is fetched from the CDN at page runtime — that
+# network fetch is PyScript's own design; everything else the page
+# loads is vendored locally under assets/pyscript/.
+interpreter = "https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.mjs"
+
+# No third-party packages: main.py uses the standard library and the
+# pyscript module only, so the package list is empty by design.
+packages = []
+
+# No extra files to fetch into the interpreter's virtual filesystem:
+# the single module arrives via the script tag's src attribute.
+[files]

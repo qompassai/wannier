@@ -1,0 +1,7 @@
+# Decisions — {{ project_name }}
+
+- PyScript core is vendored (assets/pyscript/), never loaded from a
+  CDN; the Pyodide interpreter is pinned by URL in pyscript.toml —
+  that one runtime fetch is PyScript's own design.
+- The browser-side Python stays dependency-free: standard library
+  plus the pyscript module only.

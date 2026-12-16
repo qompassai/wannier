@@ -1,0 +1,53 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - .gitignore
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - package.json
+    - pnpm-lock.yaml
+    - biome.json
+    - jsconfig.json
+    - vitest.config.js
+    - index.html
+    - main.py
+    - pyscript.toml
+    - assets/app.css
+    - assets/pyscript/core.js
+    - assets/pyscript/core.css
+    - tests/pyscript.test.js
+    - tests/test_main.py
+    - pairing/server.py
+_publish:
+  ecosystem: npm
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "npm publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (used in the rendered README, AGENTS.md, and package.json)
+    default: pyscript-items-browser
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "An items browser whose frontend is Python in the browser (PyScript on Pyodide), paired with a Django sketch"
+  account:
+    type: str
+    help: Owning account — parameterises copyright holder and flake metadata
+    choices: [qompassai, ntranch]
+    default: qompassai

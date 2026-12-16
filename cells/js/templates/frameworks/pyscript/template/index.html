@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Items browser</title>
+    <link rel="stylesheet" href="assets/app.css" />
+    <link rel="stylesheet" href="assets/pyscript/core.css" />
+    <script type="module" src="assets/pyscript/core.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Items</h1>
+      <p>
+        This page's frontend is Python. PyScript (vendored at
+        <code>assets/pyscript/</code>) boots a Pyodide interpreter in the browser, and
+        <code>main.py</code> fetches <code>/api/items</code>, then renders the list into the
+        region below. The button asks the same Python to fetch again.
+      </p>
+      <button type="button" id="refresh">Refresh items</button>
+      <section id="items">
+        <p>Loading items...</p>
+      </section>
+    </main>
+    <script type="py" src="./main.py" config="./pyscript.toml"></script>
+  </body>
+</html>

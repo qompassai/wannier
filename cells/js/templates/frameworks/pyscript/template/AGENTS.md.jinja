@@ -1,0 +1,24 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+pyscript cell).
+
+- **Stack:** PyScript `@pyscript/core` 0.7.31 (Apache-2.0), vendored
+  at `assets/pyscript/` — never a CDN copy of the core; estate
+  templates are self-contained. The Pyodide interpreter (314.0.2) is
+  pinned by exact URL in `pyscript.toml` and fetched at page runtime;
+  that fetch is the framework's design, not a defect to "fix" by
+  vendoring an interpreter this cell does not pin.
+- **Shape law:** the server owns the data (`GET /api/items`, a JSON
+  list of `{"name", "stock"}` objects); the browser-side Python owns
+  presentation only. `main.py` stays dependency-free — standard
+  library plus the `pyscript` module.
+- **Pure-logic law:** anything in `main.py` that does not need the
+  DOM stays a pure function (like `items_from_payload`) and stays
+  covered by `tests/test_main.py`, which imports the module under
+  CPython with `pyscript` stubbed.
+- **TS posture:** PyScript cells are Python-in-browser by nature; the
+  only authored JS is tests and tooling. `jsconfig.json` carries the
+  compiler posture for editors and indexing; there is deliberately
+  no tsconfig and no TypeScript dependency.
+- **Licence:** estate code Apache-2.0; PyScript is Apache-2.0.
