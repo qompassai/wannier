@@ -1,0 +1,28 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the
+wannier SvelteKit `full-stack-web` cell).
+
+- **Stack:** SvelteKit `3.5.3` (exact pin) with Svelte
+  `5.61.1`, `@sveltejs/adapter-node` `6.0.7`, Vite `8.4.4`;
+  TypeScript `6.0.3`, strict + `noUncheckedIndexedAccess`;
+  Node >=22 <23; pnpm `12.29.0`.
+- **Shape law:** all API access goes through the typed client
+  in `src/lib/server/api.ts` — pages and components never call the
+  Python API directly. The payload type in `api.ts` is the
+  contract with the Python tier; change it together with
+  `pairing/server.py`.
+- **BFF law:** the Python API is the system of record and
+  stays off the public internet. `API_BASE` comes from
+  `$app/env/private` (server-only); browser-side data
+  goes through kit endpoints, never to the Python origin.
+- **Build gate:** `pnpm build` runs `svelte-kit sync` and
+  `svelte-check` before `vite build` — type errors fail the
+  build.
+- **Testing:** Vitest (node environment); `fetch` is mocked,
+  no server is left running, no port is bound.
+- **Lint/format:** Biome (`biome check .`) — 2-space indent,
+  single quotes, semicolons always.
+- **LSP:** ts_ls, plus svelte_ls for `.svelte` components.
+- **Licence:** estate code Apache-2.0; SvelteKit and Svelte
+  are MIT.

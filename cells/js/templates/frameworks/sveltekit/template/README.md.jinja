@@ -1,0 +1,28 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A SvelteKit + TypeScript items browser: the server load in
+`src/routes/+page.server.ts` fetches items through the typed
+client in `src/lib/server/api.ts` from a Python API (plain Django sketch in
+`pairing/server.py`), and `src/routes/+page.svelte` renders
+them. The kit server is a BFF in front of the Python API:
+server-side loads call it at `API_BASE` (default
+`http://127.0.0.1:8000`); browsers only ever talk to the kit
+origin. Production serve is the Node adapter: `node build`.
+
+Rendered from the wannier cell
+`cells/js/templates/frameworks/sveltekit`.
+Pins: @sveltejs/kit `3.5.3`, svelte `5.61.1`,
+@sveltejs/adapter-node `6.0.7`, typescript `6.0.3`,
+svelte-check `4.8.1`, vitest `5.1.2` (npm registry, 2026-12-15).
+
+## Gate
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build   # svelte-kit sync && svelte-check && vite build
+pnpm test    # vitest run
+pnpm lint    # biome check .
+pnpm start   # node build
+```

@@ -1,0 +1,12 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: SvelteKit pinned `3.5.3`, Svelte `5.61.1`
+  (npm registry, 2026-12-15); adapter-node `6.0.7` is the
+  serve shape (`node build`); TypeScript `6.0.3` checked by
+  svelte-check `4.8.1` inside `pnpm build` (TS 7.0.2 is
+  outside both kit's and svelte-check's peer ranges).
+- 2026-12-15: all API access goes through the typed client in
+  `src/lib/server/api.ts`; the Python API is the system of record
+  and is never called from the browser.
+- 2026-12-15: `API_BASE` is server-only configuration from
+  `$app/env/private` (declared in `src/env.ts`), default `http://127.0.0.1:8000`.
