@@ -1,0 +1,9 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: htmx 2.0.11 is vendored (`assets/htmx.min.js`), never
+  loaded from a CDN — estate templates are self-contained.
+- 2026-12-15: fragments are the contract: the server returns a full
+  page without `HX-Request` and the partial fragment with it.
+- 2026-12-15: no build step and no runtime npm dependency; the
+  vendored file is the runtime, package.json carries gate tooling
+  only.

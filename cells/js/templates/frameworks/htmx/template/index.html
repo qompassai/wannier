@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Items browser</title>
+    <link rel="stylesheet" href="assets/app.css" />
+    <script src="assets/htmx.min.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Items</h1>
+      <p>
+        A server-rendered page, as it ships from a Python template stack. The items region below
+        is filled by an htmx fragment swap on load, and the button re-fetches the same fragment on
+        demand.
+      </p>
+      <button type="button" hx-get="/items/" hx-target="#items" hx-swap="innerHTML">
+        Reload items
+      </button>
+      <section id="items" hx-get="/items/" hx-trigger="load" hx-swap="innerHTML">
+        <p>Loading items...</p>
+      </section>
+    </main>
+  </body>
+</html>

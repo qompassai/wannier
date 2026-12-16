@@ -1,0 +1,29 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A server-rendered items browser in the htmx shape: the server owns
+the HTML, htmx (vendored at `assets/htmx.min.js`, version 2.0.11,
+0BSD) swaps fragments into the page. `index.html` is the full page;
+`partials/items.html` is the fragment the server returns for
+`GET /items/` when the request carries `HX-Request`.
+
+There is no build step and no runtime npm dependency — the vendored
+file is the runtime. `package.json` exists for the gate tooling only
+(Vitest + jsdom tests, Biome lint).
+
+Rendered from the wannier cell `cells/js/templates/frameworks/htmx`.
+Python pairing contract: `docs/PAIRING.md` in the cell; the Django
+sketch ships in this render at `pairing/server.py`.
+
+## Gate
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm lint
+```
+
+The tests load the page into jsdom, check the htmx wiring, and drive
+the vendored htmx with a stubbed XMLHttpRequest: a click must issue
+`GET /items/` and swap the returned fragment into `#items`.

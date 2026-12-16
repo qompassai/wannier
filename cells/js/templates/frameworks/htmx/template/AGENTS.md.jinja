@@ -1,0 +1,22 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the wannier
+htmx cell).
+
+- **Stack:** server-rendered HTML + htmx 2.0.11 (0BSD), vendored at
+  `assets/htmx.min.js` — never a CDN copy; estate templates are
+  self-contained. No build step, no bundler, no runtime npm
+  dependency.
+- **Shape law:** the server returns a full page without `HX-Request`
+  and the partial fragment with it. Every htmx element names its
+  `hx-target` and `hx-swap` explicitly; fragments never contain an
+  `<html>` element.
+- **TS posture:** htmx cells are plain JS by nature (the framework is
+  attribute-driven; the only authored JS is tests and tooling).
+  `jsconfig.json` carries the compiler posture for editors and
+  indexing; there is deliberately no tsconfig and no TypeScript
+  dependency.
+- **Testing:** Vitest + jsdom. The behaviour test loads the vendored
+  htmx with a stubbed XMLHttpRequest and asserts the click issues
+  `GET /items/` and swaps the fragment into `#items`.
+- **Licence:** estate code Apache-2.0; htmx is 0BSD (Zero-Clause BSD).
