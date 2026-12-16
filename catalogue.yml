@@ -130,7 +130,7 @@ cells:
     ref: 72e6590bd7d86508d1c1bfc6f080582b05c3048b
     source: qompassai/js@8dc03c21a1956c58520aff833b89a5506262a80d
     family: language
-    freeze: 76014547f7750dc63fb1251e91a82c9e323cdc7267d110248c85fe2e00b4f71c
+    freeze: c17c9ec1dfc2d6e2ed3c8bb892949ec8a62c14ba790fc2de9948b7351394c025
   - path: cells/json
     ref: c14418a82fe3e226e8d4b06542027fedbc83f0e9
     source: qompassai/json@ee9491c8098e371d6dde9d42541389fb53964e87
@@ -559,3 +559,43 @@ cells:
     ref: 5b2566f37ed3648863197492f0c64bfd0d847739
     family: template
     freeze: da347a644bbd028d45aa6d60fe0281d456ff2659241b7295b688a8e979c09102
+  - path: cells/js/templates/frameworks/react
+    ref: 7fdf88c58ddaddc0f14071350ef699adbf138336
+    family: template
+    freeze: f031a47b16b47ec234cfcf1f238df5cdcac97597eeddad6e79efdc95e522fb93
+  - path: cells/js/templates/frameworks/vue
+    ref: 08cb6fa5fa978a65cbfc75a074d1786eb069915f
+    family: template
+    freeze: 3deaf37686be4214f8e4807bba6ef7a997b40a0d994616cc5364ea0e617d2b87
+  - path: cells/js/templates/frameworks/angular
+    ref: b05aaa83153b673ec65afec30b732f8e00656a2f
+    family: template
+    freeze: ef70abb62eb8e3205e412667991c9c494ab2f6efd435173c36e1a736d2af8df4
+  - path: cells/js/templates/frameworks/htmx
+    ref: 906ee0fbcaa003af0238de80417e8e9b90125fec
+    family: template
+    freeze: a26647f91c6c4e49a72df303307019f73a276c970c7153b695d9ef617823dc0f
+  - path: cells/js/templates/frameworks/alpine
+    ref: e24d93475d4857095ea0d3cab8ed3ae85397a37c
+    family: template
+    freeze: 73da1ed458d93114dcb1e86f369e3857aacdff1e62a242ab6088d5f4192473e5
+  - path: cells/js/templates/frameworks/svelte
+    ref: 3adff10397dea090da08d47e284399d9b2b1cbfe
+    family: template
+    freeze: 232f4f0c70914508e6c3bddcc6155c54749a3f84b98e14bc7b8c6028d2128b86
+  - path: cells/js/templates/frameworks/sveltekit
+    ref: a41b30ae197e59a59c137b9161895aeec32b07d0
+    family: template
+    freeze: 9f4c34415d025fdd3ac8cba28a936e164dcefe107c772cd4d169f8d1755b18bb
+  - path: cells/js/templates/frameworks/nuxt
+    ref: 5192107fe701a9d3addf93d90f1abb2cdcc3a759
+    family: template
+    freeze: 1e0a7b5e45875a5197e6d895c260620968ea39ed3ab8843fce33503c18a4e60a
+  - path: cells/js/templates/frameworks/nextjs
+    ref: 3e13761e3ac3ef0b96d87100972f7f114211f445
+    family: template
+    freeze: 1870fb0d5e873995cd4c4d252b73b381b40d2e7ba7e5180a18b7031384b61464
+  - path: cells/js/templates/frameworks/pyscript
+    ref: 2b3bfcf297ddbc6ce4a558fd0603d4fec790b94b
+    family: template
+    freeze: d06eca159df1b051b18c02625ef9b535bd86863985bd4514cfcf29c7b9316db3
