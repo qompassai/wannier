@@ -300,7 +300,7 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 921b7754c3fb3248ea5de13da4f1852ebbe9609b278ecd9d9316df355a8502b9
+    freeze: d6fdb842d915f07129f19e6be9dd79f7377a3429d69f5f0d31a92b313972f8d3
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
@@ -333,6 +333,10 @@ cells:
     ref: 11191df60f5568bad96770f8d1fe0ed6dc1abee3
     family: template
     freeze: 64f9dacc92e2df8e5b94c40e5a1b46b536e034b2c7b54eafe8b3abb839f07232
+  - path: cells/rust/templates/slint/android-app
+    ref: 7622492465e47f0fac573a4c3ac4e0584fad12a4
+    family: template
+    freeze: 89b566257ea9142384eb75bc5588fc16b6928ef71d4ff4444df0a09e0ffa4581
   - path: cells/rust/templates/rocket/web-service
     ref: c4c3c25a7ae7130f26979b371852f6da5fb65c6f
     family: template
