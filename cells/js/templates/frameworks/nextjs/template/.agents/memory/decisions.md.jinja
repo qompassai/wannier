@@ -1,0 +1,15 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: the API boundary is typed and checked — network
+  data is `unknown` until the runtime shape check in
+  `src/lib/api.ts` admits it; the server fetch targets
+  `API_BASE` (default `http://127.0.0.1:8000`) with
+  `cache: 'no-store'`, and `next.config.ts` rewrites
+  `/api/:path*` to the same origin so browser calls stay
+  same-origin in every topology.
+- 2026-12-15: exact pins only (next 16.5.2, react 19.3.1,
+  typescript 7.0.2, vitest 5.1.2, biome 2.6.11);
+  `pnpm-lock.yaml` is generated, never hand-edited.
+- 2026-12-15: tests assert the client's behaviour with a
+  mocked `fetch` (payload mapping, non-OK and malformed
+  payload error paths) — no implementation-detail assertions.

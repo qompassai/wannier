@@ -1,0 +1,43 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A Next.js 16 App Router + React 19 + TypeScript items browser:
+`app/page.tsx` is an async Server Component fetching through
+`src/lib/api.ts` (typed `GET /api/items` → `{id, name, detail}[]`,
+`cache: 'no-store'`), `app/error.tsx` is the error boundary,
+`next.config.ts` rewrites `/api/:path*` to the Python tier, and
+`pairing/server.py` is the Django Ninja pairing sketch serving
+the same payload shape.
+
+Rendered from the wannier cell `cells/js/templates/frameworks/nextjs`
+for {% if account == "ntranch" %}Nice Thoughts Ranch{% else %}Qompass AI{% endif %}.
+
+## Develop
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev        # Next dev server; /api rewrites to the Python tier on 127.0.0.1:8000
+```
+
+Run the pairing sketch in a second terminal (Django project with
+the sketch's NinjaAPI mounted):
+
+```sh
+python manage.py runserver 127.0.0.1:8000
+```
+
+Set `API_BASE` to point the server-side fetch at a different API
+origin; it defaults to `http://127.0.0.1:8000`.
+
+## Gate
+
+```sh
+pnpm build      # next build (includes the TypeScript check)
+pnpm test       # vitest run (mocked fetch: mapping + error paths)
+pnpm lint       # biome check .
+```
+
+## Licence
+
+Estate code Apache-2.0; Next.js is MIT.

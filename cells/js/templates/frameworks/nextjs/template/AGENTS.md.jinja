@@ -1,0 +1,33 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the
+wannier Next.js cell).
+
+- **Stack:** Next.js 16.5.2 (App Router, Turbopack build) +
+  React 19.3.1 + TypeScript 7.0.2, all exact pins in
+  `package.json`; Node 22 LTS; pnpm 12.29.0 (`packageManager`
+  pin, `pnpm-lock.yaml` is the lockfile of record — regenerate
+  it with `pnpm install` after any pin change, never hand-edit
+  it). `pnpm-workspace.yaml` carries the pnpm 12
+  minimum-release-age exclusions for the next 16.5.2 packages;
+  keep it in step with the pins.
+- **Type posture:** `strict`, `noUncheckedIndexedAccess`,
+  `noImplicitOverride`, `moduleResolution: "bundler"`, plus the
+  values Next mandates in `tsconfig.json` (see the cell's
+  `docs/FRAMEWORK-CHOICE.md`). Data from the network is
+  `unknown` until a runtime check admits it (see
+  `src/lib/api.ts`); no unchecked casts across the API boundary.
+- **Pairing contract:** the app consumes `GET /api/items` →
+  `{id, name, detail}[]`. The Server Component fetches through
+  `src/lib/api.ts` against `API_BASE` (default
+  `http://127.0.0.1:8000`, the rewrite origin); `next.config.ts`
+  rewrites `/api/:path*` to the same origin so browser-side
+  calls stay same-origin in dev and production. The contract
+  of record is the cell's `docs/PAIRING.md`.
+- **Testing:** Vitest + jsdom; the test mocks `fetch` and
+  asserts the client's mapping and error paths, never
+  implementation details.
+- **Lint/format:** Biome — `pnpm lint` = `biome check .`
+  (2-space indent, single quotes, semicolons always).
+  `next-env.d.ts` is Next-generated and excluded from Biome.
+- **Licence:** estate code Apache-2.0; Next.js is MIT.
