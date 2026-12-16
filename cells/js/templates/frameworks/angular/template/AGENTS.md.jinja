@@ -1,0 +1,31 @@
+# AGENTS.md
+
+Agent-facing pointer for {{ project_name }} (rendered from the
+wannier Angular `web-frontend` cell).
+
+- **Stack:** Angular `22.3.0` (all `@angular/*` packages pinned at
+  the one aligned version) on its own CLI/build system
+  (`@angular/build:application` — no Vite); TypeScript `6.0.3`,
+  strict + `noUncheckedIndexedAccess` (the newest TS inside
+  `@angular/compiler-cli`'s peer range `>=6.0 <6.1` — do not force
+  TS 7); Node >=22 <23; pnpm `12.29.0`.
+- **Shape law:** all API access goes through `ItemsService`
+  (`src/app/items.service.ts`) — components never call `HttpClient`
+  directly. The `Item` type and `mapItems` validator there are the
+  contract with the Python tier; change them together with
+  `pairing/server.py`.
+- **Components:** standalone only, `inject()` over constructor
+  injection, signals for view state, built-in `@if`/`@for` control
+  flow. No NgModules, no zone.js (zoneless change detection).
+- **Build gate:** `pnpm build` = `ng build`; strict templates are
+  on (`strictTemplates` in `tsconfig.json`), so a template type
+  error is a red build.
+- **Testing:** `pnpm test` = `ng test` — the
+  `@angular/build:unit-test` builder under Vitest; HTTP is faked
+  with `HttpTestingController`, no server is left running, no port
+  is bound.
+- **Lint/format:** Biome (`biome check .`, scoped to `src/` by
+  `biome.json` — Angular owns `angular.json`/`tsconfig*.json`
+  formatting) — 2-space indent, single quotes, semicolons always.
+- **LSP:** ts_ls.
+- **Licence:** estate code Apache-2.0; Angular is MIT.

@@ -1,0 +1,54 @@
+_min_version: "0.1.0"
+_templates_suffix: ".jinja"
+_spine:
+  version: "1"
+  required:
+    - .agents/lane
+    - .agents/roadmap.md
+    - .agents/memory/INDEX.md
+    - .agents/memory/current.md
+    - .agents/memory/decisions.md
+    - .agents/memory/patterns.md
+    - .agents/memory/attempts.jsonl
+    - .agents/memory/inbox/.gitkeep
+    - .agents/memory/archive/.gitkeep
+    - .agents/skills/README.md
+    - .gitignore
+    - AGENTS.md
+    - LICENSE
+    - README.md
+    - CHANGELOG.md
+    - package.json
+    - pnpm-lock.yaml
+    - pnpm-workspace.yaml
+    - biome.json
+    - angular.json
+    - proxy.conf.json
+    - tsconfig.json
+    - tsconfig.app.json
+    - tsconfig.spec.json
+    - src/main.ts
+    - src/index.html
+    - src/app/app.component.ts
+    - src/app/items.service.ts
+    - src/app/items.service.spec.ts
+    - pairing/server.py
+_publish:
+  ecosystem: npm
+  identity: per-render account (Qompass AI | Nice Thoughts Ranch)
+  cues:
+    - "npm publish --dry-run"
+questions:
+  project_name:
+    type: str
+    help: Project name (used as the package.json name, the angular.json project key, and in the rendered README/AGENTS.md)
+    default: angular-items-browser
+  project_description:
+    type: str
+    help: One-line description of the rendered project
+    default: "A minimal Angular + TypeScript items browser (typed client for GET /api/items)"
+  account:
+    type: str
+    help: Owning account — parameterises the rendered project identity
+    choices: [qompassai, ntranch]
+    default: qompassai

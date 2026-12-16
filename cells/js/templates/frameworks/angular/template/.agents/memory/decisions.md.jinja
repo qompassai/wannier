@@ -1,0 +1,15 @@
+# Decisions — {{ project_name }}
+
+- 2026-12-15: Angular's own CLI/build system is the toolchain —
+  `@angular/build:application` for the build, the
+  `@angular/build:unit-test` builder (Vitest) for tests; no Vite.
+- 2026-12-15: every `@angular/*` package pinned at the one
+  aligned version `22.3.0` (newest version present for all of
+  them; the runtime packages' 22.3.3 and the CLI's 22.3.1 have
+  no common newer release).
+- 2026-12-15: TypeScript pinned `6.0.3`, the newest inside
+  `@angular/compiler-cli`'s peer range `>=6.0 <6.1`; TS 7 is
+  excluded by that range and is not forced.
+- 2026-12-15: all API access flows through `ItemsService`; its
+  payload validation (`mapItems`) fails loudly on a malformed
+  response.

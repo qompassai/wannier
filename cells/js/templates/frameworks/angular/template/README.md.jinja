@@ -1,0 +1,30 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+A minimal Angular 22 single-page app in current idiom: a standalone
+root component (`src/app/app.component.ts`) bootstrapped with
+`bootstrapApplication` (`src/main.ts`), and an injectable
+`ItemsService` (`src/app/items.service.ts`) that fetches
+`GET /api/items` through `HttpClient` and validates/maps the payload
+to `{ id, name, detail }[]`. In dev, `ng serve` proxies `/api` to
+the Python tier (Django REST framework sketch in
+`pairing/server.py`) at `http://127.0.0.1:8000` via
+`proxy.conf.json`; in production the `ng build` output is served
+same-origin with `/api`.
+
+Rendered from the wannier cell
+`cells/js/templates/frameworks/angular`. Pins: all `@angular/*`
+packages `22.3.0` (one aligned version), typescript `6.0.3` (newest
+inside `@angular/compiler-cli`'s peer range `>=6.0 <6.1`),
+vitest `5.1.2`, `@biomejs/biome` `2.6.11` (npm registry,
+2026-12-15).
+
+## Gate
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build   # ng build (application builder)
+pnpm test    # ng test (@angular/build:unit-test, Vitest + HttpTestingController)
+pnpm lint    # biome check . (scoped to src/ by biome.json)
+```
