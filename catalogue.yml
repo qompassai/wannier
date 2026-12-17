@@ -300,7 +300,7 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: d6fdb842d915f07129f19e6be9dd79f7377a3429d69f5f0d31a92b313972f8d3
+    freeze: 056523799ebfb0345e1a3c6c57611d4bdf8f2ab89275a2068577612bca90b83d
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     family: template
@@ -324,11 +324,11 @@ cells:
   - path: cells/rust/templates/rmcp/mcp-app-server
     ref: ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
     family: template
-    freeze: 60c941798ccdaa87de0bc3f62f914b9c45ff0a77fe5fc794c4a2ffc02a41606e
+    freeze: bd8d2960851ef2b7e46406d321a99799fe626b7e4e76b1c070a8dbb744c17a69
   - path: cells/rust/templates/rmcp/mcp-app-repo
     ref: ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
     family: template
-    freeze: 44737953123b9fa71a8f3f320f8a8e86aa45f00623d798c3c8e8369547b985bd
+    freeze: 9fecd39dae635aaa36624ebc6dc59c17de71c01fd55cf2d917e258fc5b0f5345
   - path: cells/rust/templates/slint/game-shell
     ref: 11191df60f5568bad96770f8d1fe0ed6dc1abee3
     family: template

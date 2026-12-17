@@ -16,7 +16,7 @@ use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ExtensionCapabilities,
     Implementation, InitializeResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
     ProtocolVersion, ReadResourceRequestParams, ReadResourceResult, ResourceContents,
-    ServerCapabilities, Tool,
+    ServerCapabilities, Tool, ToolAnnotations,
 };
 use rmcp::service::RequestContext;
 use rmcp::{ErrorData, RoleServer, ServerHandler};
@@ -36,18 +36,68 @@ fn empty_schema() -> Map<String, Value> {
     schema
 }
 
-fn tool_definitions() -> Vec<Tool> {
+/// The annotation hints for a tool. Fleet law (2026-12-12): every
+/// tool is annotated at birth, with all five annotation fields set.
+struct ToolHints {
+    read_only: bool,
+    destructive: bool,
+    idempotent: bool,
+    open_world: bool,
+}
+
+/// Read tools: read-only, non-destructive, idempotent, closed-world.
+const READ_HINTS: ToolHints = ToolHints {
+    read_only: true,
+    destructive: false,
+    idempotent: true,
+    open_world: false,
+};
+
+/// One tool in the template's spec table: name, human title,
+/// description, and its honest annotation hints. New tools are
+/// added as a spec row here and in `tool_definitions`; annotation
+/// is by construction, never bolted on at a call site.
+struct ToolSpec {
+    name: &'static str,
+    title: &'static str,
+    description: &'static str,
+    hints: ToolHints,
+    ui_meta: bool,
+}
+
+fn tool_from_spec(spec: &ToolSpec) -> Tool {
     let mut tool = Tool::default();
-    tool.name = "dashboard_data".into();
-    tool.description = Some(
-        "Return the server's data document (title + items) as JSON text. \
-         This is the complete data the dashboard App renders; it is \
-         identical whether or not the client declared the Apps extension."
-            .into(),
-    );
+    tool.name = spec.name.into();
+    tool.title = Some(spec.title.to_string());
+    tool.description = Some(spec.description.into());
     tool.input_schema = Arc::new(empty_schema());
-    tool.meta = Some(app::tool_ui_meta());
-    vec![tool]
+    tool.annotations = Some(ToolAnnotations::from_raw(
+        Some(spec.title.to_string()),
+        Some(spec.hints.read_only),
+        Some(spec.hints.destructive),
+        Some(spec.hints.idempotent),
+        Some(spec.hints.open_world),
+    ));
+    if spec.ui_meta {
+        tool.meta = Some(app::tool_ui_meta());
+    }
+    tool
+}
+
+fn tool_definitions() -> Vec<Tool> {
+    // dashboard_data is a pure read: it returns the server's data
+    // document, re-read from local disk, and mutates nothing, so
+    // it is read-only, non-destructive, idempotent, closed-world.
+    let specs = [ToolSpec {
+        name: "dashboard_data",
+        title: "Dashboard data",
+        description: "Return the server's data document (title + items) as JSON text. \
+         This is the complete data the dashboard App renders; it is \
+         identical whether or not the client declared the Apps extension.",
+        hints: READ_HINTS,
+        ui_meta: true,
+    }];
+    specs.iter().map(tool_from_spec).collect()
 }
 
 /// The server. Its only state is the data configuration; the
