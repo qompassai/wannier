@@ -1,0 +1,108 @@
+//! Template battery §5 probe (xdg-standard/1): the scaffolded
+//! server, launched under a fresh HOME with all five XDG bases
+//! pointed at a scratch tree and a trap CWD, must write nothing
+//! in the trap and nothing at the sandbox HOME top level.
+//! Born-conformant gate for every member scaffolded from this
+//! template; see STANDARD.md §5 in the xdg-full-conformance lane.
+
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+fn collect(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) {
+    if let Ok(rd) = std::fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                collect(&p, base, out);
+            } else if let Ok(rel) = p.strip_prefix(base) {
+                out.push(rel.to_path_buf());
+            }
+        }
+    }
+}
+
+#[test]
+fn xdg_sandbox_probe_writes_nothing_outside_declared_homes() {
+    let root = std::env::temp_dir().join(format!(
+        "wannier-xdg-probe-{}",
+        std::process::id()
+    ));
+    let home = root.join("home");
+    let trap = root.join("trap");
+    let mut envs: Vec<(&str, PathBuf)> = Vec::new();
+    for (var, sub) in [
+        ("XDG_CONFIG_HOME", "config"),
+        ("XDG_DATA_HOME", "data"),
+        ("XDG_STATE_HOME", "state"),
+        ("XDG_CACHE_HOME", "cache"),
+        ("XDG_RUNTIME_DIR", "runtime"),
+    ] {
+        let d = root.join("xdg").join(sub);
+        envs.push((var, d));
+    }
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::create_dir_all(&trap).unwrap();
+    for (_, d) in &envs {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_{{ project_name | replace('-', '_') }}"));
+    cmd.current_dir(&trap)
+        .env("HOME", &home)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    for (var, d) in &envs {
+        cmd.env(var, d);
+    }
+    let mut child = cmd.spawn().expect("server launches");
+    {
+        let mut stdin = child.stdin.take().unwrap();
+        // Frames are built with serde_json (the template idiom, as
+        // in tests/apps.rs): literal JSON text would put jinja
+        // brace sequences into this .jinja source.
+        let meta = serde_json::json!({
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+        });
+        for (id, method) in [(1, "server/discover"), (2, "tools/list")] {
+            let frame = serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "method": method,
+                "params": {"_meta": meta},
+            });
+            writeln!(stdin, "{frame}").unwrap();
+        }
+        stdin.flush().unwrap();
+        let stdout = child.stdout.take().unwrap();
+        let mut reader = BufReader::new(stdout);
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let mut line = String::new();
+        while Instant::now() < deadline {
+            line.clear();
+            match reader.read_line(&mut line) {
+                Ok(0) => break,
+                Ok(_) => {
+                    if line.contains("\"id\":2") {
+                        break;
+                    }
+                }
+                Err(_) => break,
+            }
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    let mut writes = Vec::new();
+    collect(&root, &root, &mut writes);
+    let trap_writes: Vec<_> = writes.iter().filter(|w| w.starts_with("trap")).collect();
+    let home_top: Vec<_> = writes
+        .iter()
+        .filter(|w| w.starts_with("home") && w.components().count() == 2)
+        .collect();
+    let _ = std::fs::remove_dir_all(&root);
+    assert!(trap_writes.is_empty(), "CWD scatter (QUARANTINED-class): {trap_writes:?}");
+    assert!(home_top.is_empty(), "HOME-top-level scatter: {home_top:?}");
+}

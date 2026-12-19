@@ -25,3 +25,10 @@ rmcp = { version = "=3.8.0", default-features = false, features = ["server"] }
 tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "io-std", "io-util", "sync", "time"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
+# xdg-resolve/1 — the estate XDG path resolver (xdg-standard/1 S1
+# resolution order + S2.2 mode rule), housed as an internal crate
+# of the gunsmith repo and consumed by rev-pinned git dependency
+# (the signet pattern). The `paths` doctor verb in src/main.rs
+# prints its resolutions; the paths block in server.json declares
+# against it.
+xdg-resolve = { version = "1", git = "https://github.com/qompassai/gunsmith", rev = "31df95d60562377b94ad193e4458a5ea13bd2b78" }
