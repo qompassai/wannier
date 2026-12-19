@@ -326,9 +326,9 @@ cells:
     family: template
     freeze: bd8d2960851ef2b7e46406d321a99799fe626b7e4e76b1c070a8dbb744c17a69
   - path: cells/rust/templates/rmcp/mcp-app-repo
-    ref: ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
+    ref: 0ddb2b8940c4b02556996bb236caf34331c6d843
     family: template
-    freeze: 9fecd39dae635aaa36624ebc6dc59c17de71c01fd55cf2d917e258fc5b0f5345
+    freeze: 020b8a42c9041c44f9b2fd1fd03d38a93677a380e63cd46177d05042b128c372
   - path: cells/rust/templates/slint/game-shell
     ref: 11191df60f5568bad96770f8d1fe0ed6dc1abee3
     family: template
