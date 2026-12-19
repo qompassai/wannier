@@ -8,6 +8,10 @@
 //!   at the guard with `-32022`.
 //! - `{{ project_name }} data`: print the data document as JSON
 //!   text — exactly what the `dashboard_data` tool returns.
+//! - `{{ project_name }} paths`: the XDG doctor verb — print the
+//!   five resolved XDG homes (xdg-resolve/1) with the mode and
+//!   the deciding rule for each. Serve mode prints the same
+//!   report to stderr at start (stdout is protocol-only there).
 //!
 //! `--tasks-fixture` is a proof surface, never a deployment
 //! mode: it serves with the fixture task policy (the modelled
@@ -18,7 +22,7 @@
 //! Stdout carries protocol frames in serve mode and nothing
 //! else; diagnostics go to stderr.
 //!
-//! Usage: `{{ project_name }} [--data <file.json>] [--tasks-fixture] [serve | data]`
+//! Usage: `{{ project_name }} [--data <file.json>] [--tasks-fixture] [serve | data | paths]`
 
 #![forbid(unsafe_code)]
 
@@ -59,6 +63,13 @@ fn main() -> ExitCode {
     }
     match rest.first().map(String::as_str) {
         None | Some("serve") => serve(cfg, tasks_fixture),
+        Some("paths") => {
+            if report_paths(false) {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
+        }
         Some("data") => match data_text(&cfg) {
             Ok(text) => {
                 println!("{text}");
@@ -72,14 +83,57 @@ fn main() -> ExitCode {
         Some(other) => {
             eprintln!("{{ project_name }}: unknown command `{other}`");
             eprintln!(
-                "usage: {{ project_name }} [--data <file.json>] [--tasks-fixture] [serve | data]"
+                "usage: {{ project_name }} [--data <file.json>] [--tasks-fixture] [serve | data | paths]"
             );
             ExitCode::from(2)
         }
     }
 }
 
+/// The XDG doctor report (xdg-resolve/1): where this member's
+/// five homes resolve, the mode each landed in, and which rule
+/// decided it. The `paths` verb prints it on stdout and fails if
+/// any category refuses; serve mode prints it on stderr at
+/// start as diagnostics only — a refusal is named for the
+/// operator, never silently served over.
+fn report_paths(stderr: bool) -> bool {
+    let resolver = xdg_resolve::Resolver::new(
+        "{{ project_name }}",
+        "{{ project_name | replace('-', '_') | upper }}",
+    );
+    let mut all_ok = true;
+    for result in resolver.resolve_all(&[]) {
+        match result {
+            Ok(r) => {
+                let line = format!(
+                    "{}: {} (mode {:?}, decided by {:?}, source {:?})",
+                    r.category.name(),
+                    r.path.display(),
+                    r.mode,
+                    r.mode_decider,
+                    r.source
+                );
+                if stderr {
+                    eprintln!("{{ project_name }}: {line}");
+                } else {
+                    println!("{line}");
+                }
+            }
+            Err(e) => {
+                all_ok = false;
+                if stderr {
+                    eprintln!("{{ project_name }}: {e}");
+                } else {
+                    println!("{e}");
+                }
+            }
+        }
+    }
+    all_ok
+}
+
 fn serve(cfg: Config, tasks_fixture: bool) -> ExitCode {
+    report_paths(true);
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
