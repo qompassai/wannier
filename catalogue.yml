@@ -303,106 +303,132 @@ cells:
     freeze: 056523799ebfb0345e1a3c6c57611d4bdf8f2ab89275a2068577612bca90b83d
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
+    source: qompassai/wannier@35225366f4c21496f299553308ef0067f9079f09
     family: template
     freeze: 502ad5e9941171ac87df9a9f1fa1726ce665725bd1328403f7fdf5dc5ab8d4a3
   - path: cells/rust/templates/axum/web-service
     ref: 40e13939ffdc1f61b4921a4ef54cc61493e89e82
+    source: qompassai/wannier@40e13939ffdc1f61b4921a4ef54cc61493e89e82
     family: template
     freeze: 00d7748490a0a2284cf9d91e1ea5a6adcc56c8d75db6e0a49b9cf54198cda4d6
   - path: cells/rust/templates/leptos/web-app
     ref: 7cf0a52c64e01e2597057e8b447f8eb48a2d5b04
+    source: qompassai/wannier@7cf0a52c64e01e2597057e8b447f8eb48a2d5b04
     family: template
     freeze: 0eed6eb332a6bb680743d25f515a2b758decc07b17ae34b97c9a4269988120c7
   - path: cells/rust/templates/yew/web-app
     ref: f5b2861836878e03a2e2e83dc250eb4e7ac53e3d
+    source: qompassai/wannier@f5b2861836878e03a2e2e83dc250eb4e7ac53e3d
     family: template
     freeze: 10a348604ab98559e4b2de4763a2d0717a38f4766d28736b5e58ed432af67798
   - path: cells/rust/templates/rmcp/mcp-salvo-server
     ref: 882385776b6ee399ad983ea3160f85e185ec7d24
+    source: qompassai/wannier@882385776b6ee399ad983ea3160f85e185ec7d24
     family: template
     freeze: e6b2e19680120e0bfec5a137042967fc6d1b02e8b1bbc303460a73266ca8ed09
   - path: cells/rust/templates/rmcp/mcp-app-server
     ref: ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
+    source: qompassai/wannier@ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
     family: template
     freeze: bd8d2960851ef2b7e46406d321a99799fe626b7e4e76b1c070a8dbb744c17a69
   - path: cells/rust/templates/rmcp/mcp-app-repo
     ref: 0ddb2b8940c4b02556996bb236caf34331c6d843
+    source: qompassai/wannier@0ddb2b8940c4b02556996bb236caf34331c6d843
     family: template
     freeze: 020b8a42c9041c44f9b2fd1fd03d38a93677a380e63cd46177d05042b128c372
   - path: cells/rust/templates/slint/game-shell
     ref: 11191df60f5568bad96770f8d1fe0ed6dc1abee3
+    source: qompassai/wannier@11191df60f5568bad96770f8d1fe0ed6dc1abee3
     family: template
     freeze: 64f9dacc92e2df8e5b94c40e5a1b46b536e034b2c7b54eafe8b3abb839f07232
   - path: cells/rust/templates/slint/android-app
     ref: 7622492465e47f0fac573a4c3ac4e0584fad12a4
+    source: qompassai/wannier@7622492465e47f0fac573a4c3ac4e0584fad12a4
     family: template
     freeze: 89b566257ea9142384eb75bc5588fc16b6928ef71d4ff4444df0a09e0ffa4581
   - path: cells/rust/templates/rocket/web-service
     ref: c4c3c25a7ae7130f26979b371852f6da5fb65c6f
+    source: qompassai/wannier@c4c3c25a7ae7130f26979b371852f6da5fb65c6f
     family: template
     freeze: a215b0d4b5d7bbd5dfc319b8e7189dc6da44b872282899f2817ed1aae3c20d22
   - path: cells/rust/templates/loco/web-service
     ref: e38ccd4075ad4229bc2b3ce976b2a2d73232a6cb
+    source: qompassai/wannier@e38ccd4075ad4229bc2b3ce976b2a2d73232a6cb
     family: template
     freeze: 243b9cf68cf2f231675c1e9868ece41627ac6a4e096d70026496e89419c9a083
   - path: cells/rust/templates/poem/web-service
     ref: fc62f3b1a92b3e95b51137cb607f5e3a293c7156
+    source: qompassai/wannier@fc62f3b1a92b3e95b51137cb607f5e3a293c7156
     family: template
     freeze: 9b42eb83d8ae765c6508600c68b73941dca39603b96daffc9aa24db0755ee1f3
   - path: cells/rust/templates/warp/web-service
     ref: bccc1f8a27fe7c8e53ec9b238587c5ab59513ea4
+    source: qompassai/wannier@bccc1f8a27fe7c8e53ec9b238587c5ab59513ea4
     family: template
     freeze: fe9e576edd6c3e71405cad9f213d469511f4affeb539572c790d3a7e297c6d91
   - path: cells/rust/templates/egui/desktop-app
     ref: d0a98436fc4f46ba6b3d0a453e5f189fe9afe6af
+    source: qompassai/wannier@d0a98436fc4f46ba6b3d0a453e5f189fe9afe6af
     family: template
     freeze: f640f0dddd00d6ef34f1ee593347d6f5edee83a5aa8748a74cd617ef06de630e
   - path: cells/rust/templates/fyrox/game-scene
     ref: 9677a6739ebcff4a88852217f97e9042a06826b8
+    source: qompassai/wannier@9677a6739ebcff4a88852217f97e9042a06826b8
     family: template
     freeze: 1c321953760e2c77e55fbc2963460607feda7d5e35e8b21514a032a39b05c767
   - path: cells/rust/templates/embassy/embedded-task
     ref: 6e4fc566752a44410407ee9e8a9df745b6375df8
+    source: qompassai/wannier@6e4fc566752a44410407ee9e8a9df745b6375df8
     family: template
     freeze: b1e909d008e638e5228d42ea13ff4d8cce20cb7066296315dcc9f7f8e7ff5451
   - path: cells/rust/templates/relm4/desktop-app
     ref: ddc035fd0b7f172be925a724227e5bc4a4210d48
+    source: qompassai/wannier@ddc035fd0b7f172be925a724227e5bc4a4210d48
     family: template
     freeze: 931b8cbb8582950b7e6188e9d2b7e4a31fb02b16404772b27ea47ec8a93e9351
   - path: cells/rust/templates/macroquad/game-loop
     ref: 68adaa3b4774d984aeaffcf7b44af533ff715f61
+    source: qompassai/wannier@68adaa3b4774d984aeaffcf7b44af533ff715f61
     family: template
     freeze: ede3e38e5fe4bccc9b0bb1870ab53916403c23cd07374c5f8b4692299f039657
   - path: cells/rust/templates/uniffi/bindings
     ref: 72f3311976a2696be0936dab74c18c08345be081
+    source: qompassai/wannier@72f3311976a2696be0936dab74c18c08345be081
     family: template
     freeze: e0df12560bd9a7f1c03340891546fdd7aef6522c9cd21ae0c645f383c12265dd
   - path: cells/rust/templates/sycamore/web-app
     ref: 3e6d3b2dafd2617a7432351e6182b91e8fadc9fb
+    source: qompassai/wannier@3e6d3b2dafd2617a7432351e6182b91e8fadc9fb
     family: template
     freeze: 168671c358a61dd7b0bda024b182deae6c0651b8b956fa7be57f20ee600cc414
   - path: cells/rust/templates/iced/desktop-app
     ref: e52ccfee20c675417e3e3602dc2416857283efb7
+    source: qompassai/wannier@e52ccfee20c675417e3e3602dc2416857283efb7
     family: template
     freeze: 4212b1498d896fc11947f0f3cf67630a27b91ea4f1067579081218ceae42c033
   - path: cells/rust/templates/rtic/embedded-task
     ref: 6f8eeef4a822b0e6791918a0e0261dc7c0c4b98d
+    source: qompassai/wannier@6f8eeef4a822b0e6791918a0e0261dc7c0c4b98d
     family: template
     freeze: e550cba96063af3afda2c649484a2b95d27338de43851bd1e10d876eafc9f0b8
   - path: cells/rust/templates/salvo/web-service
     ref: 4e337603506ebc6803688af8dd6f341294336b7b
+    source: qompassai/wannier@4e337603506ebc6803688af8dd6f341294336b7b
     family: template
     freeze: 18ad65f4d1efa23a1ee0025df71bf2797712c863852509dc3c3a5f038d484ed6
   - path: cells/rust/templates/dioxus/web-app
     ref: 8bc569eeaf7afc577e2549155ecc150f1201529d
+    source: qompassai/wannier@8bc569eeaf7afc577e2549155ecc150f1201529d
     family: template
     freeze: 9e810cb012df17f1ce165aad2491ab89a5ddea5aea1e26dc346b5c62325abf1b
   - path: cells/rust/templates/tauri/desktop-app
     ref: 9fe49c1763411827d40328c1b53dc0ee0e234655
+    source: qompassai/wannier@9fe49c1763411827d40328c1b53dc0ee0e234655
     family: template
     freeze: 25b0915b2766b0a9f454da31812a49121120cab8f9ba7ca54c4f53ca7be0bfa1
   - path: cells/rust/templates/clap/cli-tool
     ref: 21d4d1755ec65bbbfb352255ad93035371eda6cd
+    source: qompassai/wannier@21d4d1755ec65bbbfb352255ad93035371eda6cd
     family: template
     freeze: 4df45cf6600526fdcaa2524344d09999b1533560c5fe6060cae7c71ee8b0105f
   - path: cells/salesforce-template
@@ -549,53 +575,66 @@ cells:
     freeze: d6711ad21bf38cc57577bbd154cf1e23f3eff48f37892e53b68ff5f1d00dea4a
   - path: cells/rust/templates/ratatui/tui-app
     ref: 6c33077108a87fa7c18060b6aa21cc899c8a8c86
+    source: qompassai/wannier@6c33077108a87fa7c18060b6aa21cc899c8a8c86
     family: template
     freeze: a654288c82435b1ddccb1be1d2da13adf9f5c7c4168d2e73b68a463cf16ac0a4
   - path: cells/rust/templates/gpui/dual-app
     ref: 0e0fd6a39b74baf61394ce623d04f0beb36e61bb
+    source: qompassai/wannier@0e0fd6a39b74baf61394ce623d04f0beb36e61bb
     family: template
     freeze: e332c4920e86c8ad02fcc499ad8d32af0e376ad275fd93b1f7aa669f37c8f01e
   - path: cells/rust/templates/bevy/game-scene
     ref: 5b2566f37ed3648863197492f0c64bfd0d847739
+    source: qompassai/wannier@5b2566f37ed3648863197492f0c64bfd0d847739
     family: template
     freeze: da347a644bbd028d45aa6d60fe0281d456ff2659241b7295b688a8e979c09102
   - path: cells/js/templates/frameworks/react
     ref: 7fdf88c58ddaddc0f14071350ef699adbf138336
+    source: qompassai/wannier@7fdf88c58ddaddc0f14071350ef699adbf138336
     family: template
     freeze: f031a47b16b47ec234cfcf1f238df5cdcac97597eeddad6e79efdc95e522fb93
   - path: cells/js/templates/frameworks/vue
     ref: 08cb6fa5fa978a65cbfc75a074d1786eb069915f
+    source: qompassai/wannier@08cb6fa5fa978a65cbfc75a074d1786eb069915f
     family: template
     freeze: 3deaf37686be4214f8e4807bba6ef7a997b40a0d994616cc5364ea0e617d2b87
   - path: cells/js/templates/frameworks/angular
     ref: b05aaa83153b673ec65afec30b732f8e00656a2f
+    source: qompassai/wannier@b05aaa83153b673ec65afec30b732f8e00656a2f
     family: template
     freeze: ef70abb62eb8e3205e412667991c9c494ab2f6efd435173c36e1a736d2af8df4
   - path: cells/js/templates/frameworks/htmx
     ref: 906ee0fbcaa003af0238de80417e8e9b90125fec
+    source: qompassai/wannier@906ee0fbcaa003af0238de80417e8e9b90125fec
     family: template
     freeze: a26647f91c6c4e49a72df303307019f73a276c970c7153b695d9ef617823dc0f
   - path: cells/js/templates/frameworks/alpine
     ref: e24d93475d4857095ea0d3cab8ed3ae85397a37c
+    source: qompassai/wannier@e24d93475d4857095ea0d3cab8ed3ae85397a37c
     family: template
     freeze: 73da1ed458d93114dcb1e86f369e3857aacdff1e62a242ab6088d5f4192473e5
   - path: cells/js/templates/frameworks/svelte
     ref: 3adff10397dea090da08d47e284399d9b2b1cbfe
+    source: qompassai/wannier@3adff10397dea090da08d47e284399d9b2b1cbfe
     family: template
     freeze: 232f4f0c70914508e6c3bddcc6155c54749a3f84b98e14bc7b8c6028d2128b86
   - path: cells/js/templates/frameworks/sveltekit
     ref: a41b30ae197e59a59c137b9161895aeec32b07d0
+    source: qompassai/wannier@a41b30ae197e59a59c137b9161895aeec32b07d0
     family: template
     freeze: 9f4c34415d025fdd3ac8cba28a936e164dcefe107c772cd4d169f8d1755b18bb
   - path: cells/js/templates/frameworks/nuxt
     ref: 5192107fe701a9d3addf93d90f1abb2cdcc3a759
+    source: qompassai/wannier@5192107fe701a9d3addf93d90f1abb2cdcc3a759
     family: template
     freeze: 1e0a7b5e45875a5197e6d895c260620968ea39ed3ab8843fce33503c18a4e60a
   - path: cells/js/templates/frameworks/nextjs
     ref: 3e13761e3ac3ef0b96d87100972f7f114211f445
+    source: qompassai/wannier@3e13761e3ac3ef0b96d87100972f7f114211f445
     family: template
     freeze: 1870fb0d5e873995cd4c4d252b73b381b40d2e7ba7e5180a18b7031384b61464
   - path: cells/js/templates/frameworks/pyscript
     ref: 2b3bfcf297ddbc6ce4a558fd0603d4fec790b94b
+    source: qompassai/wannier@2b3bfcf297ddbc6ce4a558fd0603d4fec790b94b
     family: template
     freeze: d06eca159df1b051b18c02625ef9b535bd86863985bd4514cfcf29c7b9316db3
