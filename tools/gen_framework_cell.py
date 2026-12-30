@@ -205,6 +205,14 @@ def parse_parameters(body, framework):
             if not m:
                 continue
             name, rest = m.group(1), m.group(2)
+            if rest.startswith(","):
+                # multi-name bullet: a, b, c — one parameter each
+                names = [name] + [p.strip().strip("`") for p in rest[1:].split(",")]
+                names = [n.split(" ")[0] for n in names if n.strip()]
+                for n in names:
+                    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", n):
+                        params.append((n, {"type": "str"}))
+                continue
             fields["required"] = "required" in rest and "not required" not in rest
             dm = re.search(r"default[:\s]+`?([^`',\)]+)`?", rest)
             if dm:
@@ -257,8 +265,10 @@ STUB_COMMENT = {".py": "#", ".toml": "#", ".yaml": "#", ".yml": "#", ".sh": "#",
 
 
 def stub_content(path, skill, scaffold_first):
+    route = f"the scaffold route: {scaffold_first}" if scaffold_first else \
+        "the scaffold route named in the spec"
     note = (f"Stub from the layout of framework-template spec {skill}; "
-            f"real content comes from the scaffold route: {scaffold_first}")
+            f"real content comes from {route}")
     suffix = Path(path).suffix.lower()
     if suffix == ".json":
         return "{}\n"
@@ -325,6 +335,11 @@ def collect_files(sections, skill, scaffold_first, defaults):
             blocks = fenced_blocks(body)
             if blocks:
                 files[title.strip()] = blocks[0][1]
+        fm = re.search(r"file:\s*(\S+)", title)
+        if fm and lvl == 3:
+            blocks = fenced_blocks(body)
+            if blocks:
+                files.setdefault(fm.group(1), blocks[0][1])
         for info, content in fenced_blocks(body):
             pm = re.search(r"path=(\S+)", info)
             if pm and pm.group(1) != "tree":
@@ -407,7 +422,8 @@ def build_cell(spec_path, staging):
         f"from framework-template spec {skill} (docs_version: {docs_version}).")
 
     params = []
-    for key in ("parameters", "template_parameters", "template_binding_parameters", "answers"):
+    for key in ("parameters", "template_parameters", "template_binding_parameters",
+                "parameters_a_template_binding_needs", "answers"):
         if key in by_norm:
             params = parse_parameters(by_norm[key][2], framework)
             if params:
@@ -417,10 +433,19 @@ def build_cell(spec_path, staging):
     defaults = {name: f.get("default", "") for name, f in params}
 
     scaffold_cmds = []
+    scaffold_tree_body = ""
     for key in ("scaffold_commands", "scaffold_command", "scaffold"):
         if key in by_norm:
-            scaffold_cmds = [c for _, c in fenced_blocks(by_norm[key][2])]
-            if scaffold_cmds:
+            blocks = fenced_blocks(by_norm[key][2])
+            cmds = []
+            for _, c in blocks:
+                first = c.strip().splitlines()[0] if c.strip() else ""
+                if first.endswith("/") and not scaffold_tree_body:
+                    scaffold_tree_body = "```text\n" + c + "```\n"
+                else:
+                    cmds.append(c)
+            scaffold_cmds = cmds
+            if scaffold_cmds or scaffold_tree_body:
                 break
     scaffold_first = scaffold_cmds[0].strip().splitlines()[0] if scaffold_cmds else ""
 
@@ -431,6 +456,8 @@ def build_cell(spec_path, staging):
             layout = layout_paths(by_norm[key][2], defaults)
             if layout:
                 break
+    if not layout and scaffold_tree_body:
+        layout = layout_paths(scaffold_tree_body, defaults)
     for p in layout:
         if p not in files:
             files[p] = stub_content(p, skill, scaffold_first)
