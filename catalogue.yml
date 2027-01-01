@@ -300,7 +300,7 @@ cells:
     ref: cc14c4569f697009f14d1a07c8295f3363432a10
     source: qompassai/Rust@332c1ee5dac9a09bd8c8dc4ed3a1470af8f62798
     family: language
-    freeze: 79a4bfc0865b73058e8497cc5f0b2b63975e1232f9e1a4476ce07f7d8213e69d
+    freeze: 82114abd1ec3f87225618fa921ac5a9c7341c7dafe05ed1715ad38ea30124261
   - path: cells/rust/templates/actix/web-service
     ref: 35225366f4c21496f299553308ef0067f9079f09
     source: qompassai/wannier@35225366f4c21496f299553308ef0067f9079f09
@@ -322,20 +322,20 @@ cells:
     family: template
     freeze: 10a348604ab98559e4b2de4763a2d0717a38f4766d28736b5e58ed432af67798
   - path: cells/rust/templates/rmcp/mcp-salvo-server
-    ref: 74ae7137670187ff599303a737108583131c4fe8
+    ref: a47d6743584d057f43ab3b28462924572296fc5a
     source: qompassai/wannier@882385776b6ee399ad983ea3160f85e185ec7d24
     family: template
-    freeze: 0fe73028f941a0f4225a786334ac6c7e298b933696a98ee5d5689ecae88f0b52
+    freeze: 2e09086626e4b64ca524662e7dfb8babeb3c865331c287a9328884fbc8e680a7
   - path: cells/rust/templates/rmcp/mcp-app-server
-    ref: 74ae7137670187ff599303a737108583131c4fe8
+    ref: a47d6743584d057f43ab3b28462924572296fc5a
     source: qompassai/wannier@ed68d9b07f6b1486687e2f9bf64a62d7e2f95c1c
     family: template
-    freeze: f891b6804439b28ff6adcd618c9adf4e8cc2f672a17927a78809e813c770c57c
+    freeze: 8309f262bf113e4da414ad311deaa3f330a30158410a71cb5d834fcab87a954a
   - path: cells/rust/templates/rmcp/mcp-app-repo
-    ref: 74ae7137670187ff599303a737108583131c4fe8
+    ref: a47d6743584d057f43ab3b28462924572296fc5a
     source: qompassai/wannier@0ddb2b8940c4b02556996bb236caf34331c6d843
     family: template
-    freeze: 0edba25336de87431a38ecec773befee403aa3cbaf5c036d743ba941f19d4a4a
+    freeze: eec781f33ced66bcff4e31948b557a2570d874ae51c91dba0db8e2e927aa1acc
   - path: cells/rust/templates/slint/game-shell
     ref: 11191df60f5568bad96770f8d1fe0ed6dc1abee3
     source: qompassai/wannier@11191df60f5568bad96770f8d1fe0ed6dc1abee3
