@@ -172,6 +172,15 @@ Each card carries the server's DOI element:
     apply to them. The exception is scoped to Zenodo furniture
     only: it does not license the identifier in any other card
     furniture.
+    **Extension (Owner ruling, 2027-01-01):** the same
+    exception also covers, as Zenodo furniture of the same
+    class in `.zenodo.json` `related_identifiers`, same-repo
+    release-tag URLs (`isIdenticalTo`) and GitHub Actions URLs
+    (`isCompiledBy`), and the author's person identifiers at
+    Frontiers Loop, Scopus, and Web of Science — the
+    scholarly-identity and release-provenance furniture that
+    Zenodo publishing carries for these repos. The scope limit
+    stands: Zenodo furniture only, qompassai repos only.
 - Identity sync: the identity data (ORCID iD, the Zenodo
   community, the public identity links) is drawn from the
   same source the qompass.ai About page uses — the site's
