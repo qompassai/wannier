@@ -1,0 +1,35 @@
+# .gitattributes — the tree's line-ending, binary, linguist, and
+# export rules (MCP Repo Checklist §7). Every rule here is
+# load-bearing for a fleet that works across Linux, Windows, and
+# Android: endings are normalised once, binaries are never
+# line-converted or text-diffed, generated trees are marked for
+# linguist, and agent working state stays out of release archives.
+
+# Line-ending discipline: LF in the repo, LF on checkout.
+* text=auto eol=lf
+*.sh text eol=lf
+
+# Binary marks: artefacts are never converted or text-diffed.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.gguf binary
+*.onnx binary
+*.safetensors binary
+*.blend binary
+
+# Linguist marks: generated and lock trees are not authored prose.
+.claude/skills/** linguist-generated
+Cargo.lock linguist-generated
+flake.lock linguist-generated
+
+# export-ignore: lane working state and session debris never
+# enter a packaged archive (git archive / release tarballs).
+.agents/lane export-ignore
+**/transcripts/ export-ignore

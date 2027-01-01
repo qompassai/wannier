@@ -9,18 +9,32 @@ Rust × rmcp `mcp-app-server` cell).
   never a drift). Toolchain: `rust-toolchain` in this directory.
   Transport: stdio only.
 - **Protocol era:** modern only (2026-07-28). The era guard
-  (`src/guard.rs`) fronts the SDK: `resources/list` is forwarded,
-  `resources/read` is shape-validated (a missing or non-string
-  `uri` is refused at the guard with `-32602`); unknown methods
-  get `-32601` at the guard. Do not remove the resource methods
-  from the guard's forward list — without them no App resource
-  can ever reach the SDK.
+  (`src/guard.rs`) fronts the SDK: `resources/list` and
+  `prompts/list` are forwarded, `resources/read` and
+  `prompts/get` are shape-validated (a missing or non-string
+  `uri` / `name` is refused at the guard with `-32602`); unknown
+  methods get `-32601` at the guard. Do not remove the resource
+  or prompt methods from the guard's forward list — without
+  them no App resource and no prompt can ever reach the SDK.
 - **Apps law (SEP-1865):** the dashboard is an enhancement, never
   the only path. `dashboard_data` must return byte-identical text
   whether or not the client declared `io.modelcontextprotocol/ui`
   — its implementation never inspects the negotiated extensions.
   The two-session proof in `tests/apps.rs` is the gate; do not
   weaken it.
+- **Instructions law (Convention 1):** the served instructions
+  string is authored in `src/instructions.md`, embedded with
+  `include_str!`, and set in `get_info` — never inline it in the
+  handler. The limits tests at the bottom of `src/server.rs`
+  hold it inside the client facts: non-empty, ≤ 2,048 chars
+  total, first line ≤ 250 chars and self-sufficient, and no
+  tool names that do not exist. Guidance:
+  `docs/INSTRUCTIONS-AUTHORING.md`.
+- **Prompts law:** the prompts primitive is served
+  (`prompts/list` forwarded, `prompts/get` shape-validated at
+  the guard). The shipped prompt is `summarize_dashboard`. A
+  prompt is an enhancement in the Apps sense — never the only
+  path to the data.
 - **CSP law:** the dashboard resource's `_meta.ui.csp` allows no
   external origins and requests no host permissions. The page is
   one self-contained HTML file; payload JSON is embedded with

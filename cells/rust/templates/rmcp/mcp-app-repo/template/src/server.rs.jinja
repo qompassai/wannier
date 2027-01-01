@@ -19,14 +19,23 @@
 //! tool; the proof fixture (`--tasks-fixture`) augments
 //! `fixture_work` only.
 
+//!
+//! The prompts primitive rides the same handler: the
+//! capabilities enable prompts, `summarize_dashboard` is the
+//! one shipped prompt (a summary request over the document
+//! `dashboard_data` serves), and the era guard forwards
+//! `prompts/list` and shape-validated `prompts/get` frames.
+//! A prompt is an enhancement in the Apps sense — the tool's
+//! text result remains the complete path to the data.
 use std::borrow::Cow;
 use std::sync::Arc;
 
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, CancelTaskParams, ClientCapabilities,
-    ContentBlock, CreateTaskResult, ExtensionCapabilities, GetTaskParams, GetTaskResult,
-    Implementation, InitializeResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
-    ProtocolVersion, ReadResourceRequestParams, ReadResourceResult, ResourceContents,
+    ContentBlock, CreateTaskResult, ExtensionCapabilities, GetTaskParams, GetTaskResult, GetPromptRequestParams, GetPromptResult,
+    GetPromptResponse, Implementation, InitializeResult, ListPromptsResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
+    ProtocolVersion, Prompt, PromptArgument, PromptMessage,
+    ReadResourceRequestParams, ReadResourceResult, ResourceContents, Role,
     ServerCapabilities, Tool, ToolAnnotations, UpdateTaskParams,
 };
 use rmcp::service::RequestContext;
@@ -36,13 +45,13 @@ use serde_json::{Map, Value, json};
 
 use crate::{Config, app, load_data, tasks};
 
-const INSTRUCTIONS: &str = "An rmcp MCP server with one MCP Apps dashboard (SEP-1865) \
-    and the MCP Tasks extension wired (SEP-2663). \
-    The dashboard_data tool returns the server's data document as ordinary text; \
-    the same document is rendered as a ui:// App resource for hosts that support \
-    io.modelcontextprotocol/ui. The text result is complete without the App. \
-    No shipped tool is task-augmented; tasks/get, tasks/update, and tasks/cancel \
-    are served for clients that declare io.modelcontextprotocol/tasks.";
+/// The server instructions (Convention 1): authored in
+/// `src/instructions.md`, embedded at compile time, and set in
+/// `get_info` below. The tests at the bottom of this file enforce
+/// the surveyed pattern — non-empty, at most 2,048 chars total,
+/// first line at most 250 chars and self-sufficient, and no tool
+/// names that do not exist in this server's tool list.
+pub const INSTRUCTIONS: &str = include_str!("instructions.md");
 
 fn empty_schema() -> Map<String, Value> {
     let mut schema = Map::new();
@@ -226,6 +235,28 @@ fn bool_arg(args: &Map<String, Value>, name: &str) -> Result<bool, ErrorData> {
     }
 }
 
+/// The one prompt this server ships: a summary request over
+/// the document `dashboard_data` serves. A prompt is an
+/// enhancement in the Apps sense — a client that never calls
+/// it loses nothing; the tool's text result is the complete
+/// data either way. The prompt steers the client to the tool
+/// rather than duplicating the data into the prompt text.
+fn prompt_definitions() -> Vec<Prompt> {
+    vec![Prompt::new(
+        "summarize_dashboard",
+        Some(
+            "Ask for a summary of this server's current data document, \
+             optionally restricted to items in one state.",
+        ),
+        Some(vec![PromptArgument::new("state")
+            .with_description(
+                "Only include items whose state equals this value; omit for all items.",
+            )
+            .with_required(false)]),
+    )
+    .with_title("Summarise the current data")]
+}
+
 impl ServerHandler for AppServer {
     fn get_info(&self) -> InitializeResult {
         let mut server_info = Implementation::default();
@@ -237,6 +268,7 @@ impl ServerHandler for AppServer {
         let mut capabilities = ServerCapabilities::builder()
             .enable_tools()
             .enable_resources()
+            .enable_prompts()
             .build();
         let mut extensions = ExtensionCapabilities::new();
         extensions.insert(app::UI_EXTENSION_ID.to_string(), app::extension_settings());
@@ -261,6 +293,52 @@ impl ServerHandler for AppServer {
             tools: tool_definitions(&self.policy),
             ..Default::default()
         })
+    }
+
+    async fn list_prompts(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListPromptsResult, ErrorData> {
+        Ok(ListPromptsResult {
+            prompts: prompt_definitions(),
+            ..Default::default()
+        })
+    }
+
+    /// `prompts/get`: render the one shipped prompt. The
+    /// optional `state` argument narrows the summary to the
+    /// items in that state; the data itself always comes from
+    /// a live `dashboard_data` call by the client.
+    async fn get_prompt(
+        &self,
+        request: GetPromptRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<GetPromptResponse, ErrorData> {
+        if request.name != "summarize_dashboard" {
+            return Err(ErrorData::invalid_params(
+                format!("unknown prompt: {}", request.name),
+                None,
+            ));
+        }
+        let scope = match request
+            .arguments
+            .as_ref()
+            .and_then(|args| args.get("state"))
+            .and_then(Value::as_str)
+        {
+            Some(state) if !state.is_empty() => {
+                format!(" Include only items whose state is \"{state}\".")
+            }
+            _ => String::new(),
+        };
+        let text = format!(
+            "Call dashboard_data to fetch this server's current data document, \
+             then summarise it: the title, how many items it holds, and what \
+             each item's state says.{scope} Report only what the document \
+             contains; if the call returns an error, say so and stop."
+        );
+        Ok(GetPromptResult::new(vec![PromptMessage::new_text(Role::User, text)]).into())
     }
 
     async fn list_resources(
@@ -388,5 +466,68 @@ impl ServerHandler for AppServer {
         _context: RequestContext<RoleServer>,
     ) -> Result<(), ErrorData> {
         self.task_manager.cancel_task(&request.task_id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Convention 1 limits: the served string stays inside the
+    /// client facts — non-empty, at most 2,048 chars total,
+    /// first line at most 250 chars (chars, not bytes: the
+    /// truncating clients count characters).
+    #[test]
+    fn instructions_are_present_and_within_limits() {
+        assert!(
+            !INSTRUCTIONS.trim().is_empty(),
+            "instructions must be non-empty"
+        );
+        assert!(
+            INSTRUCTIONS.chars().count() <= 2_048,
+            "instructions exceed the 2,048-char client truncation ceiling: {} chars",
+            INSTRUCTIONS.chars().count()
+        );
+        let first_line = INSTRUCTIONS.lines().next().unwrap_or_default();
+        assert!(
+            first_line.chars().count() <= 250,
+            "first line exceeds 250 chars: {}",
+            first_line.chars().count()
+        );
+    }
+
+    /// The first line alone must carry the key rule: the call,
+    /// the tool it names, and the skip rule — a client may show
+    /// nothing else of a deferred server.
+    #[test]
+    fn instructions_first_line_is_self_sufficient() {
+        let first_line = INSTRUCTIONS.lines().next().unwrap_or_default();
+        assert!(
+            first_line.contains("dashboard_data"),
+            "first line must name the key tool: {first_line}"
+        );
+        assert!(
+            first_line.contains("skip it when"),
+            "first line must carry the skip rule: {first_line}"
+        );
+    }
+
+    /// Every tool-shaped token in the string must be a tool
+    /// this server actually serves — a named-but-nonexistent
+    /// tool is a steering defect the type system cannot catch.
+    #[test]
+    fn instructions_name_only_real_tools() {
+        let real: Vec<String> = tool_definitions(&tasks::TaskPolicy::shipped())
+            .iter()
+            .map(|t| t.name.to_string())
+            .collect();
+        for token in INSTRUCTIONS.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
+            if token.contains('_') {
+                assert!(
+                    real.iter().any(|name| name == token),
+                    "instructions name a tool that does not exist: {token}"
+                );
+            }
+        }
     }
 }

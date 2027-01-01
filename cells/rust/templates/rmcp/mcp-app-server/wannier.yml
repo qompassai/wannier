@@ -4,24 +4,35 @@ _spine:
   version: "1"
   required:
     - AGENTS.md
+    - CLAUDE.md
     - LICENSE
     - Cargo.toml
     - Cargo.lock
     - README.md
     - CHANGELOG.md
+    - CITATION.cff
+    - .zenodo.json
     - server.json
     - manifest.json
     - .mcp.json
+    - .well-known/agent-card.json
     - flake.nix
     - .gitignore
+    - .gitattributes
     - rust-toolchain
+    - .agents/skills/README.md
+    - .claude/skills/README.md
     - src/main.rs
     - src/lib.rs
     - src/server.rs
+    - src/instructions.md
     - src/app.rs
     - src/guard.rs
     - tests/apps.rs
     - tests/comparison.rs
+    - docs/EXTENSIONS.md
+    - docs/ADOPTIONS.md
+    - docs/INSTRUCTIONS-AUTHORING.md
 _publish:
   ecosystem: crates-io
   identity: Qompass AI

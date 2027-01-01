@@ -171,7 +171,7 @@ fn classify(line: &[u8]) -> Action {
                 .map_or(Value::Null, |v| Value::String(v.to_string()));
             Action::Respond(unsupported_version_frame(id, requested))
         }
-        "server/discover" | "ping" | "tools/list" | "resources/list" => {
+        "server/discover" | "ping" | "tools/list" | "resources/list" | "prompts/list" => {
             Action::Forward(normalize_params(value))
         }
         "tools/call" => match validate_call(object) {
@@ -179,6 +179,10 @@ fn classify(line: &[u8]) -> Action {
             Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
         },
         "resources/read" => match validate_read(object) {
+            Ok(()) => Action::Forward(value),
+            Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
+        },
+        "prompts/get" => match validate_prompt_get(object) {
             Ok(()) => Action::Forward(value),
             Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
         },
@@ -211,6 +215,19 @@ fn validate_read(object: &serde_json::Map<String, Value>) -> Result<(), String> 
     match params.get("uri").and_then(Value::as_str) {
         Some(uri) if !uri.is_empty() => Ok(()),
         _ => Err("resources/read requires a uri".to_string()),
+    }
+}
+
+/// Shape-check a `prompts/get` frame: the params contract is
+/// a non-empty string `name`, refused here with `-32602` on
+/// the same shape as `resources/read`'s `uri` contract.
+fn validate_prompt_get(object: &serde_json::Map<String, Value>) -> Result<(), String> {
+    let Some(params) = object.get("params").filter(|p| p.is_object()) else {
+        return Err("prompts/get requires a name".to_string());
+    };
+    match params.get("name").and_then(Value::as_str) {
+        Some(name) if !name.is_empty() => Ok(()),
+        _ => Err("prompts/get requires a name".to_string()),
     }
 }
 
@@ -434,7 +451,7 @@ mod tests {
 
     #[test]
     fn unknown_methods_are_method_not_found() {
-        match classify_str("{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"prompts/list\"}") {
+        match classify_str("{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"resources/subscribe\"}") {
             Action::Respond(f) => {
                 assert_eq!(f["error"]["code"], METHOD_NOT_FOUND);
                 assert_eq!(f["error"]["message"], "method not found");
@@ -443,6 +460,33 @@ mod tests {
         }
     }
 
+
+    #[test]
+    fn prompts_frames_are_forwarded_and_validated() {
+        match classify_str("{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"prompts/list\"}") {
+            Action::Forward(_) => {}
+            other => panic!("expected forward, got {other:?}"),
+        }
+        match classify_str(
+            "{\"id\":1,\"method\":\"prompts/get\",\"params\":{\"name\":\"summarize_dashboard\"}}",
+        ) {
+            Action::Forward(_) => {}
+            other => panic!("expected forward, got {other:?}"),
+        }
+        for frame in [
+            "{\"id\":1,\"method\":\"prompts/get\",\"params\":{}}",
+            "{\"id\":1,\"method\":\"prompts/get\"}",
+            "{\"id\":1,\"method\":\"prompts/get\",\"params\":{\"name\":7}}",
+        ] {
+            match classify_str(frame) {
+                Action::Respond(f) => {
+                    assert_eq!(f["error"]["code"], INVALID_PARAMS);
+                    assert_eq!(f["error"]["message"], "prompts/get requires a name");
+                }
+                other => panic!("expected respond for {frame}, got {other:?}"),
+            }
+        }
+    }
     #[test]
     fn malformed_calls_get_baseline_params_errors() {
         for (frame, message) in [

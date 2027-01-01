@@ -1,0 +1,26 @@
+{
+  "access_right": "open",
+{% if account == "ntranch" %}  "creators": [
+    {
+      "name": "Nice Thoughts Ranch",
+      "type": "Author"
+    }
+  ],
+{% else %}  "creators": [
+    {
+      "affiliation": "Qompass AI",
+      "name": "Porter, Matthew A.",
+      "orcid": "0000-0002-0302-4812",
+      "type": "Author"
+    }
+  ],
+{% endif %}  "description": "{{ project_description }}",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "rust"
+  ],
+  "license": "Apache-2.0",
+  "title": "{{ project_name }}",
+  "upload_type": "software"
+}

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "{{ project_name }}"
+message: "If you use this software, please cite it as below."
+authors:
+{% if account == "ntranch" %}
+  - name: "Nice Thoughts Ranch"
+{% else %}
+  - family-names: "Porter"
+    given-names: "Matthew A."
+    orcid: "https://orcid.org/0000-0002-0302-4812"
+    affiliation: "Qompass AI"
+{% endif %}
+version: "0.1.0"
+repository-code: "https://github.com/{% if account == "ntranch" %}NTRanch{% else %}qompassai{% endif %}/{{ project_name }}"
+license: "Apache-2.0"
+abstract: "{{ project_description }}"

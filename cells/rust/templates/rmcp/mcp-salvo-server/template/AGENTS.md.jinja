@@ -18,6 +18,18 @@ Rust × rmcp `mcp-salvo-server` cell (the Salvo-hosted fleet-shape template)).
   no stdio era guard on this face — do not port `guard.rs`
   from the stdio cell; the refusal legs in `tests/http.rs` are
   the gate instead.
+- **Instructions law (Convention 1):** the served instructions
+  string is authored in `src/instructions.md`, embedded with
+  `include_str!`, and set in `get_info` — never inline it in the
+  handler. The limits tests at the bottom of `src/server.rs`
+  hold it inside the client facts: non-empty, ≤ 2,048 chars
+  total, first line ≤ 250 chars and self-sufficient, and no
+  tool names that do not exist. Guidance:
+  `docs/INSTRUCTIONS-AUTHORING.md`.
+- **Prompts law:** the prompts primitive is served by the
+  handler (`prompts/list`, `prompts/get`). The shipped prompt
+  is `summarize_dashboard`. A prompt is an enhancement in the
+  Apps sense — never the only path to the data.
 - **Hosting seam:** the MCP endpoint is rmcp's
   `StreamableHttpService` (a tower service) mounted through
   Salvo's `TowerServiceCompat` with Salvo's `ReqBody`. That is

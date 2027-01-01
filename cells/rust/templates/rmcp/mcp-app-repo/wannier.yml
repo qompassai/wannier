@@ -10,12 +10,15 @@ _spine:
     - Cargo.lock
     - README.md
     - CHANGELOG.md
+    - CITATION.cff
+    - .zenodo.json
     - server.json
     - manifest.json
     - .mcp.json
     - flake.nix
     - flake.lock
     - .gitignore
+    - .gitattributes
     - rust-toolchain.toml
     - .well-known/agent-card.json
     - .agents/lane
@@ -28,11 +31,16 @@ _spine:
     - .agents/memory/inbox/.gitkeep
     - .agents/memory/archive/.gitkeep
     - .agents/skills/README.md
+    - .claude/skills/README.md
     - scripts/scip-index.sh
     - docs/INDEXING.md
+    - docs/EXTENSIONS.md
+    - docs/ADOPTIONS.md
+    - docs/INSTRUCTIONS-AUTHORING.md
     - src/main.rs
     - src/lib.rs
     - src/server.rs
+    - src/instructions.md
     - src/app.rs
     - src/guard.rs
     - src/tasks.rs
