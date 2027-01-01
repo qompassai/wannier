@@ -1,0 +1,38 @@
+_min_version: "0.1.0"
+origin:
+  kind: estate-authored
+  source: Owner commission 2026-12-24 — the unified MCP card
+    standard for qompass.ai (template of record:
+    template/SPEC.md in this cell)
+  note: Estate-authored SFW template; no folded source repo.
+    Payload lives under template/ (SPEC.md — the standard;
+    mcp-card.rs.jinja — the Leptos card component skeleton;
+    mcp-card.css — the card styles; check_mcp_card.py — the
+    mechanical conformance checker, SPEC §7). The qompass.ai
+    site implementation is generated from the estate registries
+    and held to this cell by the checker.
+questions:
+  server_name:
+    type: str
+    help: Display name of the MCP server (e.g. Bloch).
+    default: Example
+  slug:
+    type: str
+    help: Roster slug — the /solutions/mcp/<slug> path segment.
+    default: example
+  one_line:
+    type: str
+    help: The server's one-line description (its registry role line).
+    default: An MCP server.
+  version:
+    type: str
+    help: Version of record, without the leading v; empty when none exists.
+    default: ""
+  transport:
+    type: str
+    help: Transport of record from server.json (e.g. stdio); empty when the registry carries none.
+    default: ""
+  tool_count:
+    type: str
+    help: Tool count of record; empty when the census carries none.
+    default: ""

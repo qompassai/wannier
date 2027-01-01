@@ -58,7 +58,7 @@ project-specific details belong in the instantiated repository.
 This repo uses Markdown files as the canonical shared memory.
 
 ```
-.ai/memory/
+.agents/memory/
 ├── INDEX.md       # what's in each file, what to read first
 ├── current.md     # active work — read this at session start
 ├── decisions.md   # durable decisions + rationale

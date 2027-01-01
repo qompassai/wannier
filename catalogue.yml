@@ -486,6 +486,9 @@ cells:
     source: CloudAI-X/threejs-skills (intake, re-derived against three r187)
     family: template
     freeze: 092ac2b7ef5db5cb13cd52f10cf41ee5776e9daec4a070349103ac6a6b6bac41
+  - path: cells/mcp-card
+    ref: 627ec1a44cfef6b9d6a99a1a6e931e5c0e4c4b13
+    source: estate-authored Owner commission 2026-12-24 (unified MCP card standard)
 
   - path: cells/unreal-template
     ref: 9316fbb0026429d7fd2642d947c6f6fd072eabe1

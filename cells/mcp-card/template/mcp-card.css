@@ -1,0 +1,72 @@
+/* — MCP card standard: badges, tabs, security (wannier cells/mcp-card) — */
+.mcp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+  margin: 0.6rem 0 0.4rem;
+}
+.mcp-badge {
+  border: 1px solid var(--chart-line);
+  border-radius: 999px;
+  color: var(--starlight);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 0.15rem 0.65rem;
+}
+.mcp-tabs {
+  margin-top: 1.2rem;
+  position: relative;
+}
+.mcp-tabs > input {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.mcp-tabs > label {
+  border: 1px solid var(--chart-line);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: var(--fog);
+  cursor: pointer;
+  display: inline-block;
+  font-family: var(--font-display);
+  margin-right: 0.3rem;
+  padding: 0.45rem 0.95rem;
+}
+.mcp-tabs > input:checked + label {
+  color: var(--brass);
+  text-decoration: underline;
+}
+.mcp-tabs > .mcp-panel {
+  border-top: 1px solid var(--chart-line);
+  display: none;
+  padding-top: 0.6rem;
+}
+.mcp-tabs > #mcp-tab-overview:checked ~ .mcp-panel-overview {
+  display: block;
+}
+.mcp-tabs > #mcp-tab-tools:checked ~ .mcp-panel-tools {
+  display: block;
+}
+.mcp-tabs > #mcp-tab-versions:checked ~ .mcp-panel-versions {
+  display: block;
+}
+.mcp-tabs > #mcp-tab-security:checked ~ .mcp-panel-security {
+  display: block;
+}
+.mcp-tabs > #mcp-tab-playground:checked ~ .mcp-panel-playground {
+  display: block;
+}
+.mcp-tabs > #mcp-tab-skills:checked ~ .mcp-panel-skills {
+  display: block;
+}
+.mcp-score {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+.mcp-playground-note {
+  border: 1px dashed var(--chart-line);
+  border-radius: 4px;
+  padding: 1rem 1.2rem;
+}

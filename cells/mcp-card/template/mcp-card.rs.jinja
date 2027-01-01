@@ -1,0 +1,93 @@
+//! The unified MCP card for {{ server_name }} — an instance of the
+//! wannier `cells/mcp-card` standard (see SPEC.md in this cell).
+//!
+//! Header block with the badges the registry honestly carries,
+//! then six tabs: Overview · Tools · Versions · Security ·
+//! Playground · Skills. No price tab exists in the standard.
+//! The Playground tab is a labelled placeholder with no
+//! controls. The Security tab posts the RATINGS.md §4 shelf
+//! check-by-check plus the deterministic security score.
+
+use leptos::prelude::*;
+
+/// One scored check on the Security tab: (name, result, basis),
+/// result one of "pass" / "fail" / "not-checked".
+pub struct CardCheck {
+    pub name: &'static str,
+    pub result: &'static str,
+    pub basis: &'static str,
+}
+
+/// The security score (SPEC §3): floor(100 × P / (P + F + U))
+/// over the scored families. Not-applicable checks are excluded
+/// before counting; an unrun family contributes exactly one
+/// not-yet-checked check. Pure: same rows in, same score out.
+pub fn security_score(checks: &[CardCheck]) -> (u32, u32, u32, u32) {
+    let pass = checks.iter().filter(|c| c.result == "pass").count() as u32;
+    let fail = checks.iter().filter(|c| c.result == "fail").count() as u32;
+    let unchecked = checks.iter().filter(|c| c.result == "not-checked").count() as u32;
+    let total = pass + fail + unchecked;
+    let score = if total == 0 { 0 } else { 100 * pass / total };
+    (score, pass, fail, unchecked)
+}
+
+#[component]
+pub fn McpCard() -> impl IntoView {
+    view! {
+        <section class="page mcp-page">
+            <h1>{{ server_name }}</h1>
+            <p class="page-lede">{{ one_line }}</p>
+            <p class="mcp-badges">
+                // One badge per fact the registry carries — never invented.
+                {% if version %}<span class="mcp-badge">"v{{ version }}"</span>{% endif %}
+                {% if transport %}<span class="mcp-badge">{{ transport }}</span>{% endif %}
+                {% if tool_count %}<span class="mcp-badge">{{ tool_count }}" tools"</span>{% endif %}
+            </p>
+            <div class="mcp-tabs">
+                <input type="radio" name="mcp-tab" id="mcp-tab-overview" checked="checked" />
+                <label for="mcp-tab-overview">"Overview"</label>
+                <input type="radio" name="mcp-tab" id="mcp-tab-tools" />
+                <label for="mcp-tab-tools">"Tools"</label>
+                <input type="radio" name="mcp-tab" id="mcp-tab-versions" />
+                <label for="mcp-tab-versions">"Versions"</label>
+                <input type="radio" name="mcp-tab" id="mcp-tab-security" />
+                <label for="mcp-tab-security">"Security"</label>
+                <input type="radio" name="mcp-tab" id="mcp-tab-playground" />
+                <label for="mcp-tab-playground">"Playground"</label>
+                <input type="radio" name="mcp-tab" id="mcp-tab-skills" />
+                <label for="mcp-tab-skills">"Skills"</label>
+
+                <div class="mcp-panel mcp-panel-overview">
+                    // Facts table · diagram · registry/install section ·
+                    // "What it does" · "Quickstart" · spec compliance.
+                </div>
+                <div class="mcp-panel mcp-panel-tools">
+                    // The tool list of record.
+                </div>
+                <div class="mcp-panel mcp-panel-versions">
+                    // Version of record + census currency as found, and
+                    // the DOI element (SPEC §6): concept DOI preferred
+                    // for citation, version DOI beside it, each linking
+                    // doi.org — rendered only when the DOI census has
+                    // verified the record resolving at Zenodo.
+                </div>
+                <div class="mcp-panel mcp-panel-security">
+                    // Score line with its P/F/U counts, then the family
+                    // blocks A–G of SPEC §3, check rows verbatim.
+                </div>
+                <div class="mcp-panel mcp-panel-playground">
+                    <h2>"Playground"</h2>
+                    <p class="mcp-playground-note">
+                        <strong>"Coming soon — not functional yet."</strong>
+                        // No controls. Nothing here connects to a server.
+                    </p>
+                </div>
+                <div class="mcp-panel mcp-panel-skills">
+                    // Aligned skills from generated registry data,
+                    // each linked to its registry page + machine record;
+                    // an empty alignment states so plainly.
+                </div>
+            </div>
+        </section>
+    }
+}
