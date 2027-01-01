@@ -164,6 +164,14 @@ Each card carries the server's DOI element:
   - `related_identifiers` carrying **only** the repo URL as
     `isSupplementTo` — never an ORCID "person" related
     identifier (that shape broke the Oct-2026 deposits).
+    **Exception (Owner ruling, 2027-01-01):** for **qompassai**
+    repos the ORCID person related identifier is retained in
+    Zenodo furniture — the `.zenodo.json` creators and
+    `related_identifiers` — because publishing those repos to
+    Zenodo requires the identifier; the removal above does not
+    apply to them. The exception is scoped to Zenodo furniture
+    only: it does not license the identifier in any other card
+    furniture.
 - Identity sync: the identity data (ORCID iD, the Zenodo
   community, the public identity links) is drawn from the
   same source the qompass.ai About page uses — the site's
