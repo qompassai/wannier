@@ -460,7 +460,6 @@ mod tests {
         }
     }
 
-
     #[test]
     fn prompts_frames_are_forwarded_and_validated() {
         match classify_str("{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"prompts/list\"}") {

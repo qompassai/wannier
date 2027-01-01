@@ -32,11 +32,12 @@ use std::sync::Arc;
 
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, CancelTaskParams, ClientCapabilities,
-    ContentBlock, CreateTaskResult, ExtensionCapabilities, GetTaskParams, GetTaskResult, GetPromptRequestParams, GetPromptResult,
-    GetPromptResponse, Implementation, InitializeResult, ListPromptsResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
-    ProtocolVersion, Prompt, PromptArgument, PromptMessage,
-    ReadResourceRequestParams, ReadResourceResult, ResourceContents, Role,
-    ServerCapabilities, Tool, ToolAnnotations, UpdateTaskParams,
+    ContentBlock, CreateTaskResult, ExtensionCapabilities, GetPromptRequestParams,
+    GetPromptResponse, GetPromptResult, GetTaskParams, GetTaskResult, Implementation,
+    InitializeResult, ListPromptsResult, ListResourcesResult, ListToolsResult,
+    PaginatedRequestParams, Prompt, PromptArgument, PromptMessage, ProtocolVersion,
+    ReadResourceRequestParams, ReadResourceResult, ResourceContents, Role, ServerCapabilities,
+    Tool, ToolAnnotations, UpdateTaskParams,
 };
 use rmcp::service::RequestContext;
 use rmcp::task_manager::{TaskFuture, TaskManager};
@@ -296,19 +297,23 @@ fn bool_arg(args: &Map<String, Value>, name: &str) -> Result<bool, ErrorData> {
 /// data either way. The prompt steers the client to the tool
 /// rather than duplicating the data into the prompt text.
 fn prompt_definitions() -> Vec<Prompt> {
-    vec![Prompt::new(
-        "summarize_dashboard",
-        Some(
-            "Ask for a summary of this server's current data document, \
+    vec![
+        Prompt::new(
+            "summarize_dashboard",
+            Some(
+                "Ask for a summary of this server's current data document, \
              optionally restricted to items in one state.",
-        ),
-        Some(vec![PromptArgument::new("state")
-            .with_description(
-                "Only include items whose state equals this value; omit for all items.",
-            )
-            .with_required(false)]),
-    )
-    .with_title("Summarise the current data")]
+            ),
+            Some(vec![
+                PromptArgument::new("state")
+                    .with_description(
+                        "Only include items whose state equals this value; omit for all items.",
+                    )
+                    .with_required(false),
+            ]),
+        )
+        .with_title("Summarise the current data"),
+    ]
 }
 
 impl ServerHandler for AppServer {
