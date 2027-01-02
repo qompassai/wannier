@@ -212,3 +212,50 @@ For every MCP page on the built site:
 5. DOI element state matches the DOI census: a resolving
    server shows concept + version DOIs linking doi.org; a
    server with no verified DOI shows no DOI link.
+
+## 8. Card files — the generator of record (delegation)
+
+This standard governs the card **page**. It does not define,
+and no part of this cell generates, the repo card files —
+`.well-known/agent-card.json` and `server.json`. Those files
+have exactly one author per org (Owner ruling, 2027-01-01):
+
+- **qompassai** — gunsmith, via its `card_regenerate` tool,
+  which rebuilds the card from the member's **live** surface:
+  it writes `/opt/<name>/specs/agent-card.json` (the previous
+  kept as a dated `.bak`), re-stamps `server.json` where the
+  member ships one, and stages the repo copy in the member's
+  mirror without committing.
+- **NTRanch** — bespoke, by the same shape. This cell is the
+  qompassai template home; the delegation is stated for both
+  orgs so a scaffold is never pointed at the other org's
+  generator.
+
+A repo scaffolded from this cell obtains its card files by
+that route, in this order:
+
+1. The member is enrolled in the generator's fleet manifest
+   — name, invocation, and install home are the manifest
+   inputs of record.
+2. Once the member's binary is installed and serving,
+   `card_regenerate` is called for the member (optional
+   `profiles` for env-selected launches; optional
+   `source_commit` for deploy provenance).
+3. The staged repo copy is committed by the member's own
+   landing act; the generator never commits it.
+
+Consequences for this standard:
+
+- The page's Tools tab renders the tool list of record from
+  the generated card — the fleet interface extension's
+  `params.tools` array — never a hand-typed list.
+- A template, scaffold, or hand-authored file that emits a
+  card pair in its own shape is a conformance failure under
+  §7, exactly as an invented badge is under §1: the fact has
+  one source, and the source is the live surface through the
+  generator of record.
+- Where this page and the generated card disagree, the
+  generated card governs the facts it carries (tool list,
+  version stamp, invocation); the page's own census facts
+  (standing, currency, checks) are governed by their own
+  records as stated above.

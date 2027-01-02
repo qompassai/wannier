@@ -7,6 +7,13 @@
 //! The Playground tab is a labelled placeholder with no
 //! controls. The Security tab posts the RATINGS.md §4 shelf
 //! check-by-check plus the deterministic security score.
+//!
+//! Card files are NOT generated here. This component is the
+//! page's serving/renderer shape only: the repo's
+//! `.well-known/agent-card.json` and `server.json` are built
+//! by the generator of record — gunsmith's `card_regenerate`
+//! from the member's live surface (bespoke for NTRanch) —
+//! per SPEC §8.
 
 use leptos::prelude::*;
 
@@ -62,7 +69,9 @@ pub fn McpCard() -> impl IntoView {
                     // "What it does" · "Quickstart" · spec compliance.
                 </div>
                 <div class="mcp-panel mcp-panel-tools">
-                    // The tool list of record.
+                    // The tool list of record — the generated
+                    // card's params.tools (SPEC §8), rendered,
+                    // never hand-typed.
                 </div>
                 <div class="mcp-panel mcp-panel-versions">
                     // Version of record + census currency as found, and
