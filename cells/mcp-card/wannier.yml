@@ -10,7 +10,10 @@ origin:
     mcp-card.css — the card styles; check_mcp_card.py — the
     mechanical conformance checker, SPEC §7). The qompass.ai
     site implementation is generated from the estate registries
-    and held to this cell by the checker.
+    and held to this cell by the checker. Card files delegate
+    to the generator of record (SPEC §8) — gunsmith
+    card_regenerate for qompassai, bespoke for NTRanch — and
+    this cell emits no card pair of its own.
 questions:
   server_name:
     type: str
